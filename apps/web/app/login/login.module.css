@@ -114,7 +114,7 @@
 }
 .character {
   --hover-lift: 0px;
-  transform-origin: 240px 400px;
+  transform-origin: 0px 40px;
   transform: skewX(calc(var(--pointer-lean) + var(--mood-lean)))
     translateY(var(--hover-lift));
   transition:
@@ -135,7 +135,7 @@
   outline-offset: 6px;
 }
 .navyCharacter {
-  transform-origin: 302px 400px;
+  transform-origin: 0px 40px;
   transition-delay: 50ms;
 }
 .lilacCharacter {
