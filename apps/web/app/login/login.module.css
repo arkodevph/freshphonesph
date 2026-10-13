@@ -149,6 +149,14 @@
 .face {
   fill: var(--login-ink);
 }
+.cheeks {
+  fill: #ffcadc;
+  opacity: 0.4;
+}
+.navyCharacter .cheeks {
+  fill: #a4b5df;
+  opacity: 0.25;
+}
 .expression {
   transition: transform 0.35s ease;
 }
