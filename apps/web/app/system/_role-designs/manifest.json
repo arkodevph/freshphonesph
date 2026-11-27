@@ -63,7 +63,10 @@
         "app/system/_role-designs/ceo/app/system/CloudMark.tsx",
         "app/system/_role-designs/ceo/app/system/cloud-mark.module.css",
         "app/system/_role-designs/ceo/app/system/AssistantStreamingText.tsx",
-        "app/system/_role-designs/ceo/app/system/AssistantSidebar.tsx"
+        "app/system/_role-designs/ceo/app/system/AssistantSidebar.tsx",
+        "app/system/_role-designs/ceo/app/system/reports/CategoryCharts.tsx",
+        "app/system/_role-designs/ceo/app/system/reports/category-charts.module.css",
+        "app/system/_role-designs/ceo/app/system/reports/InstallmentCharts.tsx"
       ]
     },
     "system_admin": {
@@ -314,7 +317,13 @@
         "app/system/_role-designs/system_admin/app/system/retention/RetentionRequestsPanel.tsx",
         "app/system/_role-designs/system_admin/app/system/tasks/TaskDetailPanel.tsx",
         "app/system/_role-designs/system_admin/app/system/tasks/TaskActivity.tsx",
-        "app/system/_role-designs/system_admin/app/system/tasks/task-detail-panel.module.css"
+        "app/system/_role-designs/system_admin/app/system/tasks/task-detail-panel.module.css",
+        "app/system/_role-designs/system_admin/app/system/reports/CategoryCharts.tsx",
+        "app/system/_role-designs/system_admin/app/system/reports/category-charts.module.css",
+        "app/system/_role-designs/system_admin/app/system/reports/InstallmentCharts.tsx",
+        "app/system/_role-designs/system_admin/app/system/catalog/catalog-controls.module.css",
+        "app/system/_role-designs/system_admin/app/system/catalog/CatalogPhotoField.tsx",
+        "app/system/_role-designs/system_admin/app/system/catalog/CatalogPlanSwitch.tsx"
       ]
     },
     "coo": {
@@ -567,7 +576,13 @@
         "app/system/_role-designs/coo/components/workspace-progress.module.css",
         "app/system/_role-designs/coo/app/system/tasks/TaskDetailPanel.tsx",
         "app/system/_role-designs/coo/app/system/tasks/TaskActivity.tsx",
-        "app/system/_role-designs/coo/app/system/tasks/task-detail-panel.module.css"
+        "app/system/_role-designs/coo/app/system/tasks/task-detail-panel.module.css",
+        "app/system/_role-designs/coo/app/system/reports/CategoryCharts.tsx",
+        "app/system/_role-designs/coo/app/system/reports/category-charts.module.css",
+        "app/system/_role-designs/coo/app/system/reports/InstallmentCharts.tsx",
+        "app/system/_role-designs/coo/app/system/catalog/catalog-controls.module.css",
+        "app/system/_role-designs/coo/app/system/catalog/CatalogPhotoField.tsx",
+        "app/system/_role-designs/coo/app/system/catalog/CatalogPlanSwitch.tsx"
       ]
     },
     "batch_manager": {
@@ -751,7 +766,13 @@
         "app/system/_role-designs/batch_manager/app/system/batch-manager-dashboard/BatchManagerBatchCard.tsx",
         "app/system/_role-designs/batch_manager/app/system/tasks/TaskDetailPanel.tsx",
         "app/system/_role-designs/batch_manager/app/system/tasks/TaskActivity.tsx",
-        "app/system/_role-designs/batch_manager/app/system/tasks/task-detail-panel.module.css"
+        "app/system/_role-designs/batch_manager/app/system/tasks/task-detail-panel.module.css",
+        "app/system/_role-designs/batch_manager/app/system/reports/CategoryCharts.tsx",
+        "app/system/_role-designs/batch_manager/app/system/reports/category-charts.module.css",
+        "app/system/_role-designs/batch_manager/app/system/reports/InstallmentCharts.tsx",
+        "app/system/_role-designs/batch_manager/app/system/catalog/catalog-controls.module.css",
+        "app/system/_role-designs/batch_manager/app/system/catalog/CatalogPhotoField.tsx",
+        "app/system/_role-designs/batch_manager/app/system/catalog/CatalogPlanSwitch.tsx"
       ]
     },
     "hr_payroll": {
@@ -850,7 +871,10 @@
         "app/system/_role-designs/hr_payroll/components/workspace-progress.module.css",
         "app/system/_role-designs/hr_payroll/app/system/tasks/TaskDetailPanel.tsx",
         "app/system/_role-designs/hr_payroll/app/system/tasks/TaskActivity.tsx",
-        "app/system/_role-designs/hr_payroll/app/system/tasks/task-detail-panel.module.css"
+        "app/system/_role-designs/hr_payroll/app/system/tasks/task-detail-panel.module.css",
+        "app/system/_role-designs/hr_payroll/app/system/reports/CategoryCharts.tsx",
+        "app/system/_role-designs/hr_payroll/app/system/reports/category-charts.module.css",
+        "app/system/_role-designs/hr_payroll/app/system/reports/InstallmentCharts.tsx"
       ]
     },
     "finance_officer": {
@@ -1038,7 +1062,10 @@
         "app/system/_role-designs/finance_officer/app/system/finance-dashboard/useFinanceActivity.ts",
         "app/system/_role-designs/finance_officer/app/system/records/records.module.css",
         "app/system/_role-designs/finance_officer/app/system/payments/finance-payments.module.css",
-        "app/system/_role-designs/finance_officer/app/system/clients/ClientsLoading.tsx"
+        "app/system/_role-designs/finance_officer/app/system/clients/ClientsLoading.tsx",
+        "app/system/_role-designs/finance_officer/app/system/reports/CategoryCharts.tsx",
+        "app/system/_role-designs/finance_officer/app/system/reports/category-charts.module.css",
+        "app/system/_role-designs/finance_officer/app/system/reports/InstallmentCharts.tsx"
       ]
     },
     "records": {
@@ -1222,7 +1249,13 @@
         "app/system/_role-designs/records/app/system/customer-work/page.tsx",
         "app/system/_role-designs/records/app/system/tasks/TaskDetailPanel.tsx",
         "app/system/_role-designs/records/app/system/tasks/TaskActivity.tsx",
-        "app/system/_role-designs/records/app/system/tasks/task-detail-panel.module.css"
+        "app/system/_role-designs/records/app/system/tasks/task-detail-panel.module.css",
+        "app/system/_role-designs/records/app/system/reports/CategoryCharts.tsx",
+        "app/system/_role-designs/records/app/system/reports/category-charts.module.css",
+        "app/system/_role-designs/records/app/system/reports/InstallmentCharts.tsx",
+        "app/system/_role-designs/records/app/system/catalog/catalog-controls.module.css",
+        "app/system/_role-designs/records/app/system/catalog/CatalogPhotoField.tsx",
+        "app/system/_role-designs/records/app/system/catalog/CatalogPlanSwitch.tsx"
       ]
     },
     "kpi_officer": {
@@ -1304,7 +1337,10 @@
         "app/system/_role-designs/kpi_officer/app/system/tasks/coo/CooTaskAssignment.tsx",
         "app/system/_role-designs/kpi_officer/app/system/tasks/TaskDetailPanel.tsx",
         "app/system/_role-designs/kpi_officer/app/system/tasks/TaskActivity.tsx",
-        "app/system/_role-designs/kpi_officer/app/system/tasks/task-detail-panel.module.css"
+        "app/system/_role-designs/kpi_officer/app/system/tasks/task-detail-panel.module.css",
+        "app/system/_role-designs/kpi_officer/app/system/reports/CategoryCharts.tsx",
+        "app/system/_role-designs/kpi_officer/app/system/reports/category-charts.module.css",
+        "app/system/_role-designs/kpi_officer/app/system/reports/InstallmentCharts.tsx"
       ]
     },
     "operations_coordinator": {
@@ -1406,7 +1442,10 @@
         "app/system/_role-designs/operations_coordinator/app/system/tasks/coo/CooTaskAssignment.tsx",
         "app/system/_role-designs/operations_coordinator/app/system/tasks/TaskDetailPanel.tsx",
         "app/system/_role-designs/operations_coordinator/app/system/tasks/TaskActivity.tsx",
-        "app/system/_role-designs/operations_coordinator/app/system/tasks/task-detail-panel.module.css"
+        "app/system/_role-designs/operations_coordinator/app/system/tasks/task-detail-panel.module.css",
+        "app/system/_role-designs/operations_coordinator/app/system/reports/CategoryCharts.tsx",
+        "app/system/_role-designs/operations_coordinator/app/system/reports/category-charts.module.css",
+        "app/system/_role-designs/operations_coordinator/app/system/reports/InstallmentCharts.tsx"
       ]
     },
     "csr": {
@@ -1493,7 +1532,10 @@
         "app/system/_role-designs/csr/app/system/customer-work/page.tsx",
         "app/system/_role-designs/csr/app/system/tasks/TaskDetailPanel.tsx",
         "app/system/_role-designs/csr/app/system/tasks/TaskActivity.tsx",
-        "app/system/_role-designs/csr/app/system/tasks/task-detail-panel.module.css"
+        "app/system/_role-designs/csr/app/system/tasks/task-detail-panel.module.css",
+        "app/system/_role-designs/csr/app/system/reports/CategoryCharts.tsx",
+        "app/system/_role-designs/csr/app/system/reports/category-charts.module.css",
+        "app/system/_role-designs/csr/app/system/reports/InstallmentCharts.tsx"
       ]
     },
     "pioneer_agent": {
@@ -1601,25 +1643,6 @@
         "app/system/_role-designs/pioneer_agent/components/enrollment-form/FormFields.tsx",
         "app/system/_role-designs/pioneer_agent/components/enrollment-form/QuestionFields.tsx",
         "app/system/_role-designs/pioneer_agent/components/enrollment-form/enrollment-form.module.css",
-        "app/system/_role-designs/pioneer_agent/app/system/enrollments/forms/EnrollmentFormEditor.tsx",
-        "app/system/_role-designs/pioneer_agent/app/system/enrollments/forms/QuestionEditor.tsx",
-        "app/system/_role-designs/pioneer_agent/app/system/enrollments/forms/form-editor.module.css",
-        "app/system/_role-designs/pioneer_agent/app/system/enrollments/enrollment-workspace.module.css",
-        "app/system/_role-designs/pioneer_agent/app/system/enrollments/applications/EnrollmentApplications.tsx",
-        "app/system/_role-designs/pioneer_agent/app/system/enrollments/applications/EnrollmentApplicationDetail.tsx",
-        "app/system/_role-designs/pioneer_agent/app/system/enrollments/applications/ForwardApplicationForm.tsx",
-        "app/system/_role-designs/pioneer_agent/app/system/enrollments/applications/ApplicationRouting.tsx",
-        "app/system/_role-designs/pioneer_agent/app/system/tasks/page.tsx",
-        "app/system/_role-designs/pioneer_agent/app/system/tasks/StaffTasksDashboard.tsx",
-        "app/system/_role-designs/pioneer_agent/app/system/tasks/staff-tasks.module.css",
-        "app/system/_role-designs/pioneer_agent/app/system/tasks/StaffTaskDialog.tsx",
-        "app/system/_role-designs/pioneer_agent/app/system/tasks/coo/CooTaskDetail.tsx",
-        "app/system/_role-designs/pioneer_agent/components/SolarIcons.tsx",
-        "app/system/_role-designs/pioneer_agent/app/system/tasks/task-view.tsx",
-        "app/system/_role-designs/pioneer_agent/app/system/tasks/coo/coo-tasks.module.css",
-        "app/system/_role-designs/pioneer_agent/app/system/tasks/TaskFiltersPanel.tsx",
-        "app/system/_role-designs/pioneer_agent/app/system/tasks/coo/CooTasksView.tsx",
-        "app/system/_role-designs/pioneer_agent/app/system/tasks/coo/CooTaskAssignment.tsx",
         "app/system/_role-designs/pioneer_agent/app/system/tasks/TaskDetailPanel.tsx",
         "app/system/_role-designs/pioneer_agent/app/system/tasks/TaskActivity.tsx",
         "app/system/_role-designs/pioneer_agent/app/system/tasks/task-detail-panel.module.css",
@@ -1628,7 +1651,10 @@
         "app/system/_role-designs/pioneer_agent/components/staff-alerts.module.css",
         "app/system/_role-designs/pioneer_agent/components/workspace-native-select.module.css",
         "app/system/_role-designs/pioneer_agent/components/workspace-progress.module.css",
-        "app/system/_role-designs/pioneer_agent/workspace.css"
+        "app/system/_role-designs/pioneer_agent/workspace.css",
+        "app/system/_role-designs/pioneer_agent/app/system/reports/CategoryCharts.tsx",
+        "app/system/_role-designs/pioneer_agent/app/system/reports/category-charts.module.css",
+        "app/system/_role-designs/pioneer_agent/app/system/reports/InstallmentCharts.tsx"
       ]
     },
     "agent": {
@@ -1734,7 +1760,43 @@
         "app/system/_role-designs/agent/app/system/tasks/coo/CooTaskAssignment.tsx",
         "app/system/_role-designs/agent/app/system/tasks/TaskDetailPanel.tsx",
         "app/system/_role-designs/agent/app/system/tasks/TaskActivity.tsx",
-        "app/system/_role-designs/agent/app/system/tasks/task-detail-panel.module.css"
+        "app/system/_role-designs/agent/app/system/tasks/task-detail-panel.module.css",
+        "app/system/_role-designs/agent/app/system/reports/CategoryCharts.tsx",
+        "app/system/_role-designs/agent/app/system/reports/category-charts.module.css",
+        "app/system/_role-designs/agent/app/system/reports/InstallmentCharts.tsx",
+        "app/system/_role-designs/agent/app/system/agent-dashboard/agent-dashboard.module.css",
+        "app/system/_role-designs/agent/app/system/agent-dashboard/useAgentDesk.ts",
+        "app/system/_role-designs/agent/app/system/agent-dashboard/AgentDeskRail.tsx",
+        "app/system/_role-designs/agent/app/system/agent-dashboard/AgentProfileCard.tsx",
+        "app/system/_role-designs/agent/app/system/agent-dashboard/AgentDashboard.tsx",
+        "app/system/_role-designs/agent/app/system/agent-dashboard/AgentDeskQueues.tsx",
+        "app/system/_role-designs/agent/app/system/agent-network/agent-batches.module.css",
+        "app/system/_role-designs/agent/app/system/agent-network/AgentBatchTable.tsx",
+        "app/system/_role-designs/agent/app/system/agent-network/useAgentBatches.ts",
+        "app/system/_role-designs/agent/app/system/agent-network/AgentBatchWorkspace.tsx",
+        "app/system/_role-designs/agent/app/system/agent-network/batch-query.ts",
+        "app/system/_role-designs/agent/app/system/agent-dashboard/AgentReadFailure.tsx",
+        "app/system/_role-designs/agent/app/system/enrollments/enrollment-location.ts",
+        "app/system/_role-designs/agent/app/system/enrollments/EnrollmentSubmission.tsx",
+        "app/system/_role-designs/agent/app/system/enrollments/useEnrollmentDraftGuard.ts",
+        "app/system/_role-designs/agent/app/system/enrollments/useEnrollmentLocation.ts",
+        "app/system/_role-designs/agent/app/system/enrollments/AgentRequestList.tsx",
+        "app/system/_role-designs/agent/app/system/enrollments/AgentRequestDetail.tsx",
+        "app/system/_role-designs/agent/app/system/enrollments/useEnrollmentSubmission.ts",
+        "app/system/_role-designs/agent/app/system/enrollments/AgentEnrollmentRequests.tsx",
+        "app/system/_role-designs/agent/app/system/enrollments/submission-attempt.ts",
+        "app/system/_role-designs/agent/app/system/enrollments/applications/useAgentApplication.ts",
+        "app/system/_role-designs/agent/app/system/enrollments/applications/CloseApplicationForm.tsx",
+        "app/system/_role-designs/agent/components/withdrawals/agent-withdrawal.ts",
+        "app/system/_role-designs/agent/components/withdrawals/AgentWithdrawalWorkspace.tsx",
+        "app/system/_role-designs/agent/components/withdrawals/ReplacementEnrollmentLink.tsx",
+        "app/system/_role-designs/agent/components/withdrawals/useAgentWithdrawal.ts",
+        "app/system/_role-designs/agent/app/system/notifications/agent-notifications.ts",
+        "app/system/_role-designs/agent/app/system/tasks/AgentTaskDialog.tsx",
+        "app/system/_role-designs/agent/app/system/tasks/AgentTaskWork.tsx",
+        "app/system/_role-designs/agent/app/system/tasks/AgentTasksWorkspace.tsx",
+        "app/system/_role-designs/agent/app/system/tasks/agent-task.ts",
+        "app/system/_role-designs/agent/app/system/tasks/useAgentTask.ts"
       ]
     },
     "batch_handler": {
@@ -1899,7 +1961,10 @@
         "app/system/_role-designs/batch_handler/app/system/tasks/task-detail-panel.module.css",
         "app/system/_role-designs/batch_handler/app/system/handler/HandlerClaimQueues.tsx",
         "app/system/_role-designs/batch_handler/app/system/handler/HandlerDeskAside.tsx",
-        "app/system/_role-designs/batch_handler/app/system/handler/HandlerResourceState.tsx"
+        "app/system/_role-designs/batch_handler/app/system/handler/HandlerResourceState.tsx",
+        "app/system/_role-designs/batch_handler/app/system/reports/CategoryCharts.tsx",
+        "app/system/_role-designs/batch_handler/app/system/reports/category-charts.module.css",
+        "app/system/_role-designs/batch_handler/app/system/reports/InstallmentCharts.tsx"
       ]
     },
     "analytics": {
@@ -1971,7 +2036,10 @@
         "app/system/_role-designs/analytics/app/system/tasks/coo/CooTaskAssignment.tsx",
         "app/system/_role-designs/analytics/app/system/tasks/TaskDetailPanel.tsx",
         "app/system/_role-designs/analytics/app/system/tasks/TaskActivity.tsx",
-        "app/system/_role-designs/analytics/app/system/tasks/task-detail-panel.module.css"
+        "app/system/_role-designs/analytics/app/system/tasks/task-detail-panel.module.css",
+        "app/system/_role-designs/analytics/app/system/reports/CategoryCharts.tsx",
+        "app/system/_role-designs/analytics/app/system/reports/category-charts.module.css",
+        "app/system/_role-designs/analytics/app/system/reports/InstallmentCharts.tsx"
       ]
     }
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import CatalogPhotoField from "@/app/system/catalog/CatalogPhotoField";
+import CatalogPhotoField from "./CatalogPhotoField";
 import { useSpringDialog } from "@/lib/useSpringDialog";
 import ModalCloseButton from "@/app/system/_role-designs/records/components/ModalCloseButton";
 import WorkspaceNativeSelect from "@/app/system/_role-designs/records/components/WorkspaceNativeSelect";

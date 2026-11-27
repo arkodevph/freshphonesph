@@ -4,7 +4,7 @@ import WorkspaceNativeSelect from "@/app/system/_role-designs/coo/components/Wor
 import { catalogPrice } from "@/lib/catalog";
 import { catalogPlanLabels, type CatalogInput } from "@freshphones/contracts";
 import type { Dispatch, SetStateAction } from "react";
-import CatalogPlanSwitch from "@/app/system/catalog/CatalogPlanSwitch";
+import CatalogPlanSwitch from "./CatalogPlanSwitch";
 import styles from "@/app/system/_role-designs/coo/app/system/catalog/catalog.module.css";
 
 type Props = {

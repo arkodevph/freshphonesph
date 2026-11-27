@@ -59,7 +59,7 @@
 .sectionHead h2 {
   margin-top: 2px;
   font-size: 19px;
-  font-weight: 800;
+  font-weight: 500;
 }
 .assignForm {
   display: grid;
@@ -200,20 +200,20 @@
   color: var(--system-muted);
 }
 .priority[data-priority="HIGH"] {
-  background: #ffe7e7;
-  color: #ad3434;
+  background: var(--agent-danger-bg);
+  color: var(--agent-danger);
 }
 .priority[data-priority="MEDIUM"] {
-  background: #fff1d7;
-  color: #9a6200;
+  background: var(--agent-warning-bg);
+  color: var(--agent-warning);
 }
 .badge {
   background: var(--system-accent-soft);
   color: var(--system-accent);
 }
 .badge[data-status="DONE"] {
-  background: #e2f6eb;
-  color: #16824a;
+  background: var(--agent-success-bg);
+  color: var(--agent-success);
 }
 .timing {
   color: var(--system-muted);
@@ -376,12 +376,12 @@
   font-weight: 700;
 }
 .error {
-  background: #ffe7e7;
-  color: #a42525;
+  background: var(--agent-danger-bg);
+  color: var(--agent-danger);
 }
 .success {
-  background: #dff5e9;
-  color: #136e42;
+  background: var(--agent-success-bg);
+  color: var(--agent-success);
 }
 .dialogAlert,
 .dialogNotice {
@@ -392,12 +392,12 @@
   font-weight: 700;
 }
 .dialogAlert {
-  background: #ffe7e7;
-  color: #a42525;
+  background: var(--agent-danger-bg);
+  color: var(--agent-danger);
 }
 .dialogNotice {
-  background: #dff5e9;
-  color: #136e42;
+  background: var(--agent-success-bg);
+  color: var(--agent-success);
 }
 @media (max-width: 850px) {
   .reviewGrid {
@@ -429,5 +429,54 @@
   }
   .facts {
     grid-template-columns: 1fr;
+  }
+}
+
+.page .header h1 {
+  font-size: clamp(1.6rem, 2.4vw, 2rem);
+  line-height: 1.15;
+  font-weight: 650;
+}
+.page .header p {
+  max-width: 72ch;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.page .sectionHead {
+  flex-wrap: wrap;
+}
+.page .taskRow {
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: 1rem;
+}
+.page .taskMain {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.page .taskMain h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.page .taskMain span {
+  white-space: normal;
+}
+.page :is(button, select) {
+  min-height: 44px;
+}
+@media (max-width: 800px) {
+  .page .taskRow {
+    grid-template-columns: 1fr 1fr;
+  }
+  .page .taskMain {
+    grid-column: 1 / -1;
+  }
+  .page .taskRow > button {
+    grid-column: 1 / -1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page button:active {
+    transform: scale(0.97);
   }
 }
