@@ -201,3 +201,5 @@ The scheduled installment report is documented in [Scheduled installment earning
 - [145 — COO portal remodel continuation](145-coo-portal-remodel.md): searchable People directories, earnings containment, Analysis, shared controls and route verification.
 - [156 — Independent role designs](156-independent-role-designs.md): separate page components and styles for each staff role, with shared business behavior and authorization.
 - [157 — Cloud workspace and retrieval](157-cloud-workspace-and-retrieval.md): live 3D mascot, conversation/project controls, safe answer formatting, live-data recovery and browser deletion fix.
+
+- [System Admin home](174-system-admin-dashboard.md): account overview, exact-account links, retention requests and permission-aware maintenance tools.

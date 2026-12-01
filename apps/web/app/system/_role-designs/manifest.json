@@ -333,7 +333,12 @@
         "app/system/_role-designs/system_admin/app/system/catalog/CatalogPhotoField.tsx",
         "app/system/_role-designs/system_admin/app/system/catalog/CatalogPlanSwitch.tsx",
         "app/system/_role-designs/system_admin/components/AccountAvatar.tsx",
-        "app/system/_role-designs/system_admin/components/account-avatar.module.css"
+        "app/system/_role-designs/system_admin/components/account-avatar.module.css",
+        "app/system/_role-designs/system_admin/app/system/admin-dashboard/AdminDashboard.tsx",
+        "app/system/_role-designs/system_admin/app/system/admin-dashboard/AdminAccountsPanel.tsx",
+        "app/system/_role-designs/system_admin/app/system/admin-dashboard/AdminMaintenancePanel.tsx",
+        "app/system/_role-designs/system_admin/app/system/admin-dashboard/useAdminOverview.ts",
+        "app/system/_role-designs/system_admin/app/system/admin-dashboard/admin-dashboard.module.css"
       ]
     },
     "coo": {
