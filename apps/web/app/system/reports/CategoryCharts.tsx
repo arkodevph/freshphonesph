@@ -40,7 +40,9 @@ export function ChartFrame({
 
     spring.to({ "--chart-reveal": 1 });
 
-    return () => spring.dispose();
+    return () => {
+      return spring.dispose();
+    };
   }, [pending]);
 
   return (
@@ -70,7 +72,10 @@ export function chartValue(value: string | number, unit: "money" | "count") {
 }
 
 function Empty({ rows }: { rows: BarDatum[] }) {
-  return rows.length && rows.some((row) => Number(row.value) !== 0) ? null : (
+  return rows.length &&
+    rows.some((row) => {
+      return Number(row.value) !== 0;
+    }) ? null : (
     <p className={styles.empty}>
       {rows.length
         ? "No activity in this selection."
@@ -86,11 +91,21 @@ export function ColumnChart({
   unit,
   pending,
 }: BarChartModel & { pending?: boolean }) {
-  const values = rows.map((row) => Number(row.value));
+  const values = rows.map((row) => {
+    return Number(row.value);
+  });
 
-  const minimum = -chartMaximum(values.map((value) => Math.max(0, -value)));
+  const minimum = -chartMaximum(
+    values.map((value) => {
+      return Math.max(0, -value);
+    }),
+  );
 
-  const maximum = chartMaximum(values.map((value) => Math.max(0, value)));
+  const maximum = chartMaximum(
+    values.map((value) => {
+      return Math.max(0, value);
+    }),
+  );
 
   const span = maximum - minimum || 1;
 
@@ -110,55 +125,61 @@ export function ColumnChart({
           }}
         >
           <div className={styles.axis} aria-hidden="true">
-            {[1, 0.75, 0.5, 0.25, 0].map((fraction) => (
-              <span key={fraction}>
-                {unit === "money" ? "₱" : ""}
-                {new Intl.NumberFormat("en-PH", {
-                  notation: "compact",
-                  maximumFractionDigits: 1,
-                }).format(minimum + span * fraction)}
-              </span>
-            ))}
+            {[1, 0.75, 0.5, 0.25, 0].map((fraction) => {
+              return (
+                <span key={fraction}>
+                  {unit === "money" ? "₱" : ""}
+                  {new Intl.NumberFormat("en-PH", {
+                    notation: "compact",
+                    maximumFractionDigits: 1,
+                  }).format(minimum + span * fraction)}
+                </span>
+              );
+            })}
           </div>
           <div
             className={styles.columns}
             style={{ "--columns": Math.max(rows.length, 1) } as CSSProperties}
           >
             <div className={styles.gridLines} aria-hidden="true">
-              {[0, 25, 50, 75, 100].map((top) => (
-                <i key={top} style={{ top: `${top}%` }} />
-              ))}
+              {[0, 25, 50, 75, 100].map((top) => {
+                return <i key={top} style={{ top: `${top}%` }} />;
+              })}
             </div>
             <i
               className={styles.columnZero}
               style={{ top: `${(maximum / span) * 180}px` }}
               aria-hidden="true"
             />
-            {rows.map((row, index) => (
-              <div
-                className={styles.column}
-                key={`${row.label}-${index}`}
-                tabIndex={0}
-                aria-label={`${row.label}: ${chartValue(row.value, unit)}`}
-              >
-                <div className={styles.columnSpace}>
-                  <span
-                    data-tone={row.tone ?? "blue"}
-                    style={{
-                      height: `${(Math.abs(Number(row.value)) / span) * 100}%`,
-                      bottom: `${((Math.min(0, Number(row.value)) - minimum) / span) * 100}%`,
-                      transformOrigin:
-                        Number(row.value) < 0 ? "center top" : "center bottom",
-                    }}
-                  />
-                  <strong className={styles.tooltip}>
-                    {chartValue(row.value, unit)}
-                  </strong>
+            {rows.map((row, index) => {
+              return (
+                <div
+                  className={styles.column}
+                  key={`${row.label}-${index}`}
+                  tabIndex={0}
+                  aria-label={`${row.label}: ${chartValue(row.value, unit)}`}
+                >
+                  <div className={styles.columnSpace}>
+                    <span
+                      data-tone={row.tone ?? "blue"}
+                      style={{
+                        height: `${(Math.abs(Number(row.value)) / span) * 100}%`,
+                        bottom: `${((Math.min(0, Number(row.value)) - minimum) / span) * 100}%`,
+                        transformOrigin:
+                          Number(row.value) < 0
+                            ? "center top"
+                            : "center bottom",
+                      }}
+                    />
+                    <strong className={styles.tooltip}>
+                      {chartValue(row.value, unit)}
+                    </strong>
+                  </div>
+                  <span className={styles.columnLabel}>{row.label}</span>
+                  <small>{chartValue(row.value, unit)}</small>
                 </div>
-                <span className={styles.columnLabel}>{row.label}</span>
-                <small>{chartValue(row.value, unit)}</small>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>
@@ -181,33 +202,37 @@ export function RankedChart({
 }: BarChartModel & { pending?: boolean }) {
   const maximum = Math.max(
     1,
-    ...rows.map((row) => Math.abs(Number(row.value))),
+    ...rows.map((row) => {
+      return Math.abs(Number(row.value));
+    }),
   );
 
   return (
     <ChartFrame title={title} note={note} pending={pending}>
       <dl className={styles.rankList}>
-        {rows.map((row, index) => (
-          <div key={`${row.label}-${index}`}>
-            <dt>
-              <span className={styles.rank}>
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              {row.label}
-            </dt>
-            <dd>{chartValue(row.value, unit)}</dd>
-            <div className={styles.lollipop} aria-hidden="true">
-              <span
-                data-tone={row.tone ?? "blue"}
-                style={{
-                  width: `${(Math.abs(Number(row.value)) / maximum) * 100}%`,
-                }}
-              >
-                {Number(row.value) !== 0 && <i />}
-              </span>
+        {rows.map((row, index) => {
+          return (
+            <div key={`${row.label}-${index}`}>
+              <dt>
+                <span className={styles.rank}>
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                {row.label}
+              </dt>
+              <dd>{chartValue(row.value, unit)}</dd>
+              <div className={styles.lollipop} aria-hidden="true">
+                <span
+                  data-tone={row.tone ?? "blue"}
+                  style={{
+                    width: `${(Math.abs(Number(row.value)) / maximum) * 100}%`,
+                  }}
+                >
+                  {Number(row.value) !== 0 && <i />}
+                </span>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </dl>
       <Empty rows={rows} />
     </ChartFrame>
@@ -222,7 +247,9 @@ export function SegmentChart({
   pending,
   noun = "records",
 }: BarChartModel & { pending?: boolean; noun?: string }) {
-  const total = rows.reduce((sum, row) => sum + Number(row.value), 0);
+  const total = rows.reduce((sum, row) => {
+    return sum + Number(row.value);
+  }, 0);
 
   return (
     <ChartFrame title={title} note={note} pending={pending}>
@@ -231,42 +258,46 @@ export function SegmentChart({
         <span>{noun}</span>
       </div>
       <div className={styles.segments} aria-hidden="true">
-        {rows.map((row, index) => (
-          <span
-            key={index}
-            data-tone={
-              row.label === "Completed"
-                ? "complete"
-                : (row.tone ?? (index % 2 ? "pending" : "blue"))
-            }
-            hidden={Number(row.value) === 0}
-            style={{ flex: Number(row.value) }}
-          />
-        ))}
+        {rows.map((row, index) => {
+          return (
+            <span
+              key={index}
+              data-tone={
+                row.label === "Completed"
+                  ? "complete"
+                  : (row.tone ?? (index % 2 ? "pending" : "blue"))
+              }
+              hidden={Number(row.value) === 0}
+              style={{ flex: Number(row.value) }}
+            />
+          );
+        })}
       </div>
       <dl className={styles.segmentLegend}>
-        {rows.map((row, index) => (
-          <div key={`${row.label}-${index}`}>
-            <dt>
-              <i
-                data-tone={
-                  row.label === "Completed"
-                    ? "complete"
-                    : (row.tone ?? (index % 2 ? "pending" : "blue"))
-                }
-              />
-              {row.label}
-            </dt>
-            <dd>
-              {chartValue(row.value, unit)}
-              <small>
-                {total
-                  ? `${Math.round((Number(row.value) / total) * 100)}%`
-                  : "—"}
-              </small>
-            </dd>
-          </div>
-        ))}
+        {rows.map((row, index) => {
+          return (
+            <div key={`${row.label}-${index}`}>
+              <dt>
+                <i
+                  data-tone={
+                    row.label === "Completed"
+                      ? "complete"
+                      : (row.tone ?? (index % 2 ? "pending" : "blue"))
+                  }
+                />
+                {row.label}
+              </dt>
+              <dd>
+                {chartValue(row.value, unit)}
+                <small>
+                  {total
+                    ? `${Math.round((Number(row.value) / total) * 100)}%`
+                    : "—"}
+                </small>
+              </dd>
+            </div>
+          );
+        })}
       </dl>
       <Empty rows={rows} />
     </ChartFrame>
@@ -310,15 +341,17 @@ export function TimingChart({
         </div>
       </div>
       <dl className={styles.segmentLegend}>
-        {rows.map((row) => (
-          <div key={row.label}>
-            <dt>
-              <i data-tone={row.tone} />
-              {row.label}
-            </dt>
-            <dd>{row.value}</dd>
-          </div>
-        ))}
+        {rows.map((row) => {
+          return (
+            <div key={row.label}>
+              <dt>
+                <i data-tone={row.tone} />
+                {row.label}
+              </dt>
+              <dd>{row.value}</dd>
+            </div>
+          );
+        })}
       </dl>
       {!submitted && (
         <p className={styles.empty}>No submissions to measure yet.</p>
@@ -336,7 +369,9 @@ export function WaterfallChart({
   // Older snapshots may not capture the original/adjustment components.
   const complete = rows.length === 3;
 
-  const values = rows.map((row) => Number(row.value));
+  const values = rows.map((row) => {
+    return Number(row.value);
+  });
 
   const original = values[0] ?? 0;
 
@@ -359,12 +394,14 @@ export function WaterfallChart({
             The credit bridge was not fully captured in this saved report.
           </p>
           <dl className={styles.segmentLegend}>
-            {rows.map((row) => (
-              <div key={row.label}>
-                <dt>{row.label}</dt>
-                <dd>{formatPeso(row.value)}</dd>
-              </div>
-            ))}
+            {rows.map((row) => {
+              return (
+                <div key={row.label}>
+                  <dt>{row.label}</dt>
+                  <dd>{formatPeso(row.value)}</dd>
+                </div>
+              );
+            })}
           </dl>
         </>
       ) : (
@@ -424,23 +461,25 @@ export function FlagChart({
   return (
     <ChartFrame title={title} note={note} pending={pending}>
       <dl className={styles.flagList}>
-        {rows.map((row) => (
-          <div key={row.label} data-clear={Number(row.value) === 0}>
-            <dt>
-              <i data-tone={Number(row.value) ? row.tone : "muted"} />
-              {row.label}
-            </dt>
-            <dd>
-              {Number(row.value) === 0 ? (
-                <>
-                  <span aria-hidden="true">✓ </span>0
-                </>
-              ) : (
-                row.value
-              )}
-            </dd>
-          </div>
-        ))}
+        {rows.map((row) => {
+          return (
+            <div key={row.label} data-clear={Number(row.value) === 0}>
+              <dt>
+                <i data-tone={Number(row.value) ? row.tone : "muted"} />
+                {row.label}
+              </dt>
+              <dd>
+                {Number(row.value) === 0 ? (
+                  <>
+                    <span aria-hidden="true">✓ </span>0
+                  </>
+                ) : (
+                  row.value
+                )}
+              </dd>
+            </div>
+          );
+        })}
       </dl>
       <p className={styles.footnote}>
         Flags can overlap. Counts are not a share of one total.

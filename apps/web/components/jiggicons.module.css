@@ -1,10 +1,22 @@
 .icon {
+  --jigg-glass-light: #ffd2e7;
+  --jigg-glass-base: #ec85b4;
+  --jigg-glass-core-light: #d64b91;
+  --jigg-glass-core-dark: #862b59;
+  --jigg-glass-pale: #fff3f9;
+  --jigg-glass-soft: #f4b5d4;
   display: inline-block;
   flex-shrink: 0;
   vertical-align: middle;
 }
 
-/* Keep the translucent glass layers visible on the dark workspace canvas. */
+/* Keep pink material and white reflections on dark canvases; inversion turns
+   the rose palette green and reverses the highlights. */
 :global(html[data-system-theme="dark"]) .icon {
-  filter: invert(1);
+  --jigg-glass-light: #ffe0ef;
+  --jigg-glass-base: #f49ac5;
+  --jigg-glass-core-light: #f080b4;
+  --jigg-glass-core-dark: #b9477f;
+  --jigg-glass-pale: #fff6fb;
+  --jigg-glass-soft: #ffc4e0;
 }

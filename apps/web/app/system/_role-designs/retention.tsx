@@ -7,8 +7,9 @@ import RoleDesignLoading from "./RoleDesignLoading";
 
 const views = {
   system_admin: dynamic(
-    () =>
-      import("@/app/system/_role-designs/system_admin/app/system/retention/page"),
+    () => {
+      return import("@/app/system/_role-designs/system_admin/app/system/retention/page");
+    },
     { loading: RoleDesignLoading },
   ),
 };

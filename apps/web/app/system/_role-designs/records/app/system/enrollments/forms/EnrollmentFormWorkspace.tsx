@@ -57,11 +57,8 @@ export default function EnrollmentFormWorkspace() {
     <div className={styles.workspace}>
       <header className={`${styles.panel} ${styles.heading}`}>
         <div>
-          <h1>Enrollment form</h1>
-          <p>
-            COO and Records can prepare and publish the website application. The
-            receiving Agent reviews applications before Manager approval.
-          </p>
+          <h2>Website application</h2>
+          <p>Publish a saved draft to open website applications.</p>
           <p>
             {draft.config.published
               ? `Published version ${draft.config.published.revisionNumber}`

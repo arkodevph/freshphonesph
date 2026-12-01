@@ -186,7 +186,7 @@ export class TasksService {
 
     return this.db.user.findMany({
       where: staffScope(user),
-      select: { id: true, name: true, role: true },
+      select: { id: true, name: true, role: true, image: true },
       orderBy: [{ name: "asc" }, { id: "asc" }],
     });
   }

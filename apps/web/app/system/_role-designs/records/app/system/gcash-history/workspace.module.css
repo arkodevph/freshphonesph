@@ -455,38 +455,99 @@
   background: var(--system-surface, #fff);
   color: var(--system-text, #242438);
 }
+.queueFilters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  padding-bottom: 20px;
+}
+.submissions {
+  border-top: 1px solid var(--system-border);
+}
 .card {
-  padding: 20px;
-  border: 1px solid var(--system-border, #dedfea);
-  border-radius: 16px;
-  background: var(--system-surface, #fff);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 24px;
+  padding: 20px 0;
+  border: 0;
+  border-bottom: 1px solid var(--system-border);
+  border-radius: 0;
+  background: transparent;
   min-width: 0;
 }
 .cardTop {
   display: flex;
+  grid-column: 1 / -1;
   align-items: start;
   justify-content: space-between;
   gap: 12px;
 }
+.cardTop > div:first-child {
+  min-width: 0;
+}
 .cardTop h2 {
-  font-weight: 700;
-  font-size: 1rem;
+  font-weight: 600;
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 .cardTop p {
-  margin-top: 6px;
-  font-size: 0.8125rem;
-  color: var(--system-muted, #626276);
+  margin-top: 5px;
+  font-size: 13px;
+  color: var(--system-muted);
 }
 .cardMeta {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 22px;
-  margin-block: 18px;
-  font-size: 0.75rem;
-  color: var(--system-muted, #626276);
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--system-muted);
 }
 .cardMeta span {
   overflow-wrap: anywhere;
+}
+.card > .toolbar {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  justify-content: flex-end;
+}
+.notes {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  color: var(--system-muted);
+  font-size: 12px;
+}
+.notes > summary {
+  width: fit-content;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.notes .cardNote:first-child {
+  margin-top: 12px;
+}
+@media (max-width: 800px) {
+  .queueFilters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card > .toolbar {
+    grid-column: 1;
+    grid-row: 3;
+    justify-content: flex-start;
+  }
+  .notes {
+    grid-row: 4;
+  }
+}
+@media (max-width: 420px) {
+  .queueFilters {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .badge {
   display: inline-flex;
@@ -570,7 +631,7 @@
     padding: 16px;
   }
   .card {
-    padding: 16px;
+    padding: 18px 0;
   }
   .cardTop {
     flex-wrap: wrap;

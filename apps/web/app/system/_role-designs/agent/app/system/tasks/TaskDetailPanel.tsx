@@ -68,6 +68,7 @@ export default function TaskDetailPanel(props: StaffTaskDialogProps) {
     ) {
       return;
     }
+
     dialog.current?.close();
   }
 
@@ -83,6 +84,7 @@ export default function TaskDetailPanel(props: StaffTaskDialogProps) {
       onClose={clearTask}
       onCancel={(event) => {
         event.preventDefault();
+
         closeTask();
       }}
     >
@@ -171,24 +173,35 @@ export default function TaskDetailPanel(props: StaffTaskDialogProps) {
           </section>
           <div className={styles.detailMain}>
             {active.status === "CANCELLED" && (
-              <section className={styles.instructionBlock} aria-label="Task cancellation">
+              <section
+                className={styles.instructionBlock}
+                aria-label="Task cancellation"
+              >
                 <h3>Cancelled</h3>
                 <p>{active.cancellationReason || "This task was cancelled."}</p>
-                {active.cancelledAt && <p className={styles.submissionTime}>{formatDate(active.cancelledAt)}</p>}
+                {active.cancelledAt && (
+                  <p className={styles.submissionTime}>
+                    {formatDate(active.cancelledAt)}
+                  </p>
+                )}
               </section>
             )}
             <nav className={styles.tabs} aria-label="Task sections">
               <button
                 type="button"
                 aria-pressed={tab === "details"}
-                onClick={() => setTab("details")}
+                onClick={() => {
+                  return setTab("details");
+                }}
               >
                 Details
               </button>
               <button
                 type="button"
                 aria-pressed={tab === "activity"}
-                onClick={() => setTab("activity")}
+                onClick={() => {
+                  return setTab("activity");
+                }}
               >
                 Activity
               </button>

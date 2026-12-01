@@ -29,8 +29,13 @@ export default function WorkspaceNativeSelect({
   onBlur,
   className,
   tabIndex,
+  renderLabel,
+  searchPlaceholder,
   ...props
-}: ComponentProps<"select">) {
+}: ComponentProps<"select"> & {
+  renderLabel?: ComponentProps<typeof Select>["renderLabel"];
+  searchPlaceholder?: string;
+}) {
   const handler = useHandlerDropdowns();
 
   const generated = useId();
@@ -57,7 +62,8 @@ export default function WorkspaceNativeSelect({
     }
 
     const active =
-      (handler ||
+      (Boolean(renderLabel) ||
+        handler ||
         element.closest<HTMLElement>("[data-workspace-role]")?.dataset
           .workspaceRole === "pioneer_agent") &&
       !element.multiple &&
@@ -233,7 +239,10 @@ export default function WorkspaceNativeSelect({
             value={snapshot.value}
             options={snapshot.options}
             disabled={snapshot.disabled}
-            searchable={snapshot.options.length > 8}
+            required={props.required}
+            searchable={Boolean(renderLabel) || snapshot.options.length > 8}
+            searchPlaceholder={searchPlaceholder}
+            renderLabel={renderLabel}
             fitViewport
             onValueChange={(value) => {
               const element = native.current;

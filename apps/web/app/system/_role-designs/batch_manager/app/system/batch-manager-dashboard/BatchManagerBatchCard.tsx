@@ -9,11 +9,13 @@ const date = new Intl.DateTimeFormat("en-PH", {
   year: "numeric",
   timeZone: "Asia/Manila",
 });
+
 function formatDate(value: string | null) {
   return value && !Number.isNaN(Date.parse(value))
     ? date.format(new Date(value))
     : "Not scheduled";
 }
+
 const labels: Record<string, string> = {
   active: "Active",
   forming: "Forming",
@@ -106,7 +108,9 @@ export default function BatchManagerBatchCard({
         <button
           className={styles.batchOpen}
           type="button"
-          onClick={() => onOpen?.(batch.id)}
+          onClick={() => {
+            return onOpen?.(batch.id);
+          }}
         >
           View batch<span className={styles.srOnly}> {batch.batch_number}</span>
         </button>

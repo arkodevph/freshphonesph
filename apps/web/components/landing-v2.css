@@ -33,7 +33,7 @@
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   [data-landing-version="2"]
     :is(a[href], button):not(:disabled):not([aria-disabled="true"]):hover
-    :is(svg[data-doodle], svg[data-button-icon]) {
+    :is(svg[data-doodle], svg[data-button-icon]):not([data-jigg-icon]) {
     animation: v2-button-icon-shake 520ms ease-in-out;
   }
 }

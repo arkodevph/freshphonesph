@@ -7,13 +7,15 @@ import RoleDesignLoading from "./RoleDesignLoading";
 
 const views = {
   system_admin: dynamic(
-    () =>
-      import("@/app/system/_role-designs/system_admin/app/system/hr-actions/page"),
+    () => {
+      return import("@/app/system/_role-designs/system_admin/app/system/hr-actions/page");
+    },
     { loading: RoleDesignLoading },
   ),
   hr_payroll: dynamic(
-    () =>
-      import("@/app/system/_role-designs/hr_payroll/app/system/hr-actions/page"),
+    () => {
+      return import("@/app/system/_role-designs/hr_payroll/app/system/hr-actions/page");
+    },
     { loading: RoleDesignLoading },
   ),
 };

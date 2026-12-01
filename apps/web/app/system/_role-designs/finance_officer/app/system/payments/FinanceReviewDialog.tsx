@@ -70,6 +70,7 @@ export default function FinanceReviewDialog(props: Props) {
         document.activeElement.hasAttribute("data-finance-review-trigger")
           ? document.activeElement
           : null;
+
       const label =
         direct?.getAttribute("aria-label") ??
         `Actions for payment ${String(reviewPayment.id).slice(0, 8)}`;

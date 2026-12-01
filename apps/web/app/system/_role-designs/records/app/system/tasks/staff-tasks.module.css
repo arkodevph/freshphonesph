@@ -12,7 +12,7 @@
 .header h1 {
   margin: 2px 0 3px;
   font-size: 27px;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.03em;
 }
 .header p,
@@ -38,7 +38,7 @@
 .eyebrow {
   color: var(--system-accent);
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -58,8 +58,8 @@
 }
 .sectionHead h2 {
   margin-top: 2px;
-  font-size: 19px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 600;
 }
 .assignForm {
   display: grid;
@@ -128,7 +128,7 @@
   border-radius: 9px;
   padding: 8px 12px;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
   cursor: pointer;
 }
 .page button:disabled,
@@ -142,8 +142,8 @@
   outline-offset: 2px;
 }
 .primary {
-  background: var(--system-accent);
-  color: #fff;
+  background: var(--workspace-action);
+  color: var(--workspace-on-action);
 }
 .primary svg {
   width: 15px;
@@ -193,7 +193,7 @@
   border-radius: 20px;
   padding: 5px 8px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .priority {
   background: var(--system-bg);
@@ -212,8 +212,8 @@
   color: var(--system-accent);
 }
 .badge[data-status="DONE"] {
-  background: #e2f6eb;
-  color: #16824a;
+  background: var(--workspace-inset);
+  color: var(--system-text);
 }
 .timing {
   color: var(--system-muted);
@@ -305,7 +305,7 @@
 .dialogHead h2 {
   margin-top: 3px;
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .iconButton {
   width: 34px;
@@ -330,7 +330,7 @@
 }
 .dialogBody h3 {
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .dialogBody p {
   font-size: 13px;
@@ -380,8 +380,8 @@
   color: #a42525;
 }
 .success {
-  background: #dff5e9;
-  color: #136e42;
+  background: var(--workspace-inset);
+  color: var(--system-text);
 }
 .dialogAlert,
 .dialogNotice {
@@ -396,8 +396,8 @@
   color: #a42525;
 }
 .dialogNotice {
-  background: #dff5e9;
-  color: #136e42;
+  background: var(--workspace-inset);
+  color: var(--system-text);
 }
 @media (max-width: 850px) {
   .reviewGrid {
@@ -430,4 +430,26 @@
   .facts {
     grid-template-columns: 1fr;
   }
+}
+
+.assigneeOption {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.assigneeOption > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.assigneeAvatar {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border: 1px solid var(--system-border);
+  border-radius: 50%;
+  background: var(--system-accent-soft);
+  color: var(--system-accent);
+  font-size: 9px;
+  font-weight: 500;
 }

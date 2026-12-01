@@ -1,7 +1,6 @@
 "use client";
 
 import InstallmentCharts from "@/app/system/reports/InstallmentCharts";
-
 import {
   earningsFrequencies,
   earningsFrequencyLabels,

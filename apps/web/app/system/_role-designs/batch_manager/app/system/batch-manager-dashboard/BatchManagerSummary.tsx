@@ -29,16 +29,19 @@ export default function BatchManagerSummary({
       href: "/system/clients",
     },
   ];
+
   return (
     <section aria-label="Your batch overview" aria-busy={pending}>
       <dl className={styles.summaryGrid}>
-        {metrics.map(({ label, value, note, href }) => (
-          <div className={styles.metric} key={label}>
-            <dt>{label}</dt>
-            <dd>{value != null ? value : error ? "—" : <PendingValue />}</dd>
-            <Link href={href}>{note}</Link>
-          </div>
-        ))}
+        {metrics.map(({ label, value, note, href }) => {
+          return (
+            <div className={styles.metric} key={label}>
+              <dt>{label}</dt>
+              <dd>{value != null ? value : error ? "—" : <PendingValue />}</dd>
+              <Link href={href}>{note}</Link>
+            </div>
+          );
+        })}
       </dl>
       {error && (
         <div className={styles.error} role="alert">

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import styles from "./login.module.css";
+import LoginPetFace from "./LoginPetFace";
 
 export type CharacterMood = "idle" | "typing" | "private" | "error" | "loading";
 
@@ -90,144 +91,7 @@ const pets: Pet[] = [
   },
 ];
 
-function PetFace({ pet, mood }: { pet: Pet; mood: CharacterMood }) {
-  const dog = pet.kind === "dog";
-
-  const dark = pet.name === "navy";
-
-  const outline = dark ? "#f1f5ff" : "#283650";
-
-  return (
-    <>
-      {dog ? (
-        <>
-          <path
-            d="M -44 -42 Q -68 -67 -82 -41 Q -108 -5 -91 27 Q -78 47 -61 20 L -44 -3 M 44 -42 Q 69 -67 82 -41 Q 108 -5 91 27 Q 78 47 61 20 L 44 -3"
-            fill={pet.patch}
-            stroke="#283650"
-            strokeWidth="2.5"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M -58 -34 Q -48 -58 0 -58 Q 49 -58 59 -32 L 65 27 Q 62 67 0 69 Q -61 65 -65 27 Z"
-            fill={pet.fur}
-            stroke="#283650"
-            strokeWidth="2.5"
-          />
-          <ellipse cx="28" cy="-3" rx="24" ry="29" fill={pet.patch} />
-          <path
-            d="M -58 46 Q 0 64 58 50 Q 44 68 0 68 Q -45 65 -58 46 Z"
-            fill="#283650"
-            opacity=".1"
-          />
-          <ellipse cy="34" rx="32" ry="25" fill="#f6f8ff" />
-        </>
-      ) : (
-        <>
-          <path
-            d="M -64 -10 Q -75 -53 -54 -88 Q -34 -83 -18 -49 Q 2 -54 23 -47 Q 44 -88 59 -88 Q 76 -49 64 -7 Q 88 15 72 43 Q 48 62 0 60 Q -52 60 -73 40 Q -87 14 -64 -10 Z"
-            fill={pet.fur}
-            stroke="#283650"
-            strokeWidth="2.5"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M -54 -72 L -37 -47 L -58 -39 Z M 54 -73 L 36 -46 L 60 -36 Z"
-            fill={dark ? "#7b86a4" : "#eaa7c9"}
-          />
-          <g stroke={pet.patch} strokeWidth="7" strokeLinecap="round">
-            <path d="M -17 -43 L -12 -26 M 2 -46 L 2 -24 M 23 -42 L 18 -25" />
-          </g>
-          <path
-            d="M -69 40 Q 0 60 71 41 Q 48 58 0 59 Q -52 59 -69 40 Z"
-            fill="#283650"
-            opacity=".1"
-          />
-        </>
-      )}
-      <g className={styles.expression}>
-        <g className={styles.eyes}>
-          <ellipse
-            cx="-28"
-            cy="9"
-            rx="18"
-            ry="21"
-            fill="#f8fcff"
-            stroke="#283650"
-            strokeWidth="2"
-          />
-          <ellipse
-            cx="28"
-            cy="9"
-            rx="18"
-            ry="21"
-            fill="#f8fcff"
-            stroke="#283650"
-            strokeWidth="2"
-          />
-          <g className={styles.pupils} fill="#283650">
-            <ellipse cx="-28" cy="9" rx={dog ? 8 : 6} ry="14" />
-            <ellipse cx="28" cy="9" rx={dog ? 8 : 6} ry="14" />
-          </g>
-        </g>
-        <g
-          className={styles.closedEyes}
-          stroke={outline}
-          strokeWidth="3"
-          fill="none"
-          strokeLinecap="round"
-        >
-          <path d="M -44 9 Q -28 22 -12 9 M 12 9 Q 28 22 44 9" />
-        </g>
-        <path
-          d={
-            dog
-              ? "M -8 28 Q 0 23 8 28 Q 7 37 0 38 Q -7 37 -8 28 Z"
-              : "M -4 25 L 4 25 L 0 30 Z"
-          }
-          fill={dog ? "#283650" : outline}
-        />
-        <path
-          d={
-            mood === "error"
-              ? "M 0 30 V 36 M -9 42 Q 0 34 9 42"
-              : "M 0 30 V 38 M -10 35 Q -7 44 0 38 Q 8 44 11 35"
-          }
-          fill="none"
-          stroke={dog ? "#283650" : outline}
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </g>
-      {!dog && (
-        <g stroke={outline} strokeWidth="1.6" strokeLinecap="round" fill="none">
-          <path d="M -51 29 L -91 21 M -53 35 L -93 35 M -51 41 L -87 49 M 51 29 L 90 20 M 53 35 L 93 34 M 51 41 L 88 49" />
-        </g>
-      )}
-      <path
-        d={
-          dog
-            ? "M -38 64 Q 0 77 38 64 L 35 74 Q 0 87 -35 74 Z"
-            : "M -38 56 Q 0 68 38 56 L 35 67 Q 0 78 -35 67 Z"
-        }
-        fill={dog ? "#f3a5c9" : "#7c9ee8"}
-        stroke="#283650"
-        strokeWidth="2"
-      />
-      {dog && (
-        <circle
-          cy="80"
-          r="7"
-          fill="#fff4fb"
-          stroke="#283650"
-          strokeWidth="1.5"
-        />
-      )}
-    </>
-  );
-}
-
-const petSpacing = 240;
+const petSpacing = 216;
 
 const petRowWidth = pets.length * petSpacing;
 
@@ -236,6 +100,8 @@ function petCenter(index: number) {
 }
 
 function CardPaws() {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+
   return (
     <svg
       className={styles.characterPaws}
@@ -245,12 +111,29 @@ function CardPaws() {
       focusable="false"
       data-card-paws="true"
     >
+      <defs>
+        {pets.map((pet) => {
+          return (
+            <radialGradient
+              key={pet.name}
+              id={`${id}-${pet.name}-paw`}
+              cx="35%"
+              cy="20%"
+              r="85%"
+            >
+              <stop stopColor={pet.fur} />
+              <stop offset=".6" stopColor={pet.fur} />
+              <stop offset="1" stopColor={pet.patch} />
+            </radialGradient>
+          );
+        })}
+      </defs>
       {pets.map((pet, index) => {
         return (
           <g
             key={pet.name}
-            fill={pet.fur}
-            stroke="#283650"
+            fill={`url(#${id}-${pet.name}-paw)`}
+            stroke={pet.patch}
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -264,7 +147,18 @@ function CardPaws() {
                   data-contact-paw="true"
                 >
                   <path d="M -18 8 V -4 C -18 -20 18 -20 18 -4 V 8 C 18 18 -18 18 -18 8 Z" />
-                  <path d="M -6 6 V 12 M 6 6 V 12" fill="none" />
+                  <path
+                    d="M -6 6 V 12 M 6 6 V 12"
+                    fill="none"
+                    strokeWidth="1.8"
+                  />
+                  <path
+                    d="M -11 -7 Q -3 -14 8 -8"
+                    stroke="white"
+                    opacity=".5"
+                    strokeWidth="2"
+                    fill="none"
+                  />
                 </g>
               );
             })}
@@ -432,7 +326,7 @@ export default function LoginCharacters({ mood }: { mood: CharacterMood }) {
                       fill="transparent"
                     />
                     <g transform={`rotate(${pet.angle})`}>
-                      <PetFace pet={pet} mood={mood} />
+                      <LoginPetFace pet={pet} mood={mood} />
                     </g>
                   </g>
                 </g>

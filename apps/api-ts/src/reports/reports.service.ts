@@ -395,14 +395,16 @@ export class ReportsService {
     });
 
     const byStatus = Object.fromEntries(
-      ["TODO", "IN_PROGRESS", "SUBMITTED", "DONE", "CANCELLED"].map((status) => {
-        return [
-          status,
-          tasks.filter((task) => {
-            return task.status === status;
-          }).length,
-        ];
-      }),
+      ["TODO", "IN_PROGRESS", "SUBMITTED", "DONE", "CANCELLED"].map(
+        (status) => {
+          return [
+            status,
+            tasks.filter((task) => {
+              return task.status === status;
+            }).length,
+          ];
+        },
+      ),
     );
 
     return {

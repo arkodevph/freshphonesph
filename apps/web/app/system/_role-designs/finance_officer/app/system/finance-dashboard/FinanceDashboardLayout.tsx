@@ -1,4 +1,5 @@
 "use client";
+
 import Link from "next/link";
 import type { useExecutiveCharts } from "@/app/system/useExecutiveCharts";
 import type { useFinanceOverview } from "./useFinanceOverview";
@@ -28,8 +29,11 @@ export default function FinanceDashboardLayout({
   activity,
 }: Props) {
   const motion = useWorkspaceMotion();
+
   const { data, error, pending } = overview;
+
   const loading = !data && !error;
+
   return (
     <div className={styles.dashboard} ref={motion}>
       <header className={styles.heading}>
@@ -43,7 +47,9 @@ export default function FinanceDashboardLayout({
           disabled={pending}
           onClick={() => {
             void overview.refresh();
+
             void chart.refresh();
+
             void activity.refresh();
           }}
         >
@@ -62,7 +68,12 @@ export default function FinanceDashboardLayout({
               . These figures may have changed.
             </p>
           ) : null}
-          <button onClick={() => void overview.refresh()} disabled={pending}>
+          <button
+            onClick={() => {
+              return void overview.refresh();
+            }}
+            disabled={pending}
+          >
             Try again
           </button>
         </div>
@@ -131,21 +142,26 @@ export default function FinanceDashboardLayout({
                 </div>
               ) : data?.tasks.items.length ? (
                 <ul>
-                  {data.tasks.items.slice(0, 2).map((task) => (
-                    <li key={task.id}>
-                      <Link href={`/system/tasks?task=${task.id}`}>
-                        <strong>{task.title}</strong>
-                        <small>
-                          Due{" "}
-                          {new Date(task.deadline).toLocaleDateString("en-PH", {
-                            month: "short",
-                            day: "numeric",
-                            timeZone: "Asia/Manila",
-                          })}
-                        </small>
-                      </Link>
-                    </li>
-                  ))}
+                  {data.tasks.items.slice(0, 2).map((task) => {
+                    return (
+                      <li key={task.id}>
+                        <Link href={`/system/tasks?task=${task.id}`}>
+                          <strong>{task.title}</strong>
+                          <small>
+                            Due{" "}
+                            {new Date(task.deadline).toLocaleDateString(
+                              "en-PH",
+                              {
+                                month: "short",
+                                day: "numeric",
+                                timeZone: "Asia/Manila",
+                              },
+                            )}
+                          </small>
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ul>
               ) : (
                 <p className={styles.muted}>
@@ -164,7 +180,9 @@ export default function FinanceDashboardLayout({
 }
 
 const idle = () => {};
+
 const idleRefresh = async () => {};
+
 export function FinanceDashboardLoading() {
   return (
     <FinanceDashboardLayout

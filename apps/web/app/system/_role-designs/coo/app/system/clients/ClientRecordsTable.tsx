@@ -288,7 +288,11 @@ export default function ClientRecordsTable({
                           {canReadDocuments && (
                             <button
                               type="button"
-                              onClick={() => {
+                              aria-expanded={documentClient === c.id}
+                              aria-controls={`client-documents-${c.id}`}
+                              onClick={(event) => {
+                                event.currentTarget.focus();
+
                                 return setDocumentClient((current) => {
                                   return current === c.id ? null : c.id;
                                 });
@@ -462,12 +466,21 @@ export default function ClientRecordsTable({
                       </td>
                     </tr>
                   )}
-                  {canReadDocuments && documentClient === c.id && (
-                    <tr>
-                      <td colSpan={5} className="px-2 pb-3">
-                        <div className="glass-tint rounded-2xl p-4">
-                          <DocumentChecklist clientId={c.id} reviewer />
-                        </div>
+                  {canReadDocuments && (
+                    <tr className={styles.documentRow}>
+                      <td colSpan={5} className={styles.documentCell}>
+                        <AnimatedDisclosure
+                          title="Client documents"
+                          open={documentClient === c.id}
+                          unmountOnExit
+                          indicator={false}
+                          summaryProps={{ hidden: true }}
+                          detailsProps={{ id: `client-documents-${c.id}` }}
+                        >
+                          <div className={styles.documentPanel}>
+                            <DocumentChecklist clientId={c.id} reviewer />
+                          </div>
+                        </AnimatedDisclosure>
                       </td>
                     </tr>
                   )}

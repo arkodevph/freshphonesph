@@ -2,7 +2,6 @@
 
 import styles from "@/app/system/_role-designs/ceo/app/system/ceo-portal.module.css";
 import { CeoPlaceholder } from "@/app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoLoading";
-import { ChartLineUp } from "@phosphor-icons/react";
 import type { ExecutiveChartData } from "@freshphones/contracts";
 export default function CeoPaymentActivity({
   data,
@@ -35,50 +34,32 @@ export default function CeoPaymentActivity({
     >
       <header className={styles.panelHeading}>
         <h2 id="payment-status-title">Payment activity</h2>
-        <ChartLineUp aria-hidden="true" />
       </header>
       <p className={styles.scopeLabel}>Records in the selected period</p>
-      <div className={styles.activityRing}>
-        <svg viewBox="0 0 160 160" aria-hidden="true">
-          <circle cx="80" cy="80" r="65" className={styles.ringTrack} />
-          {statuses.map((status, index) => {
-            const size = total ? ((status.value ?? 0) / total) * 100 : 0;
+      <div className={styles.activityTotal}>
+        <strong>
+          {counts ? (
+            total.toLocaleString("en-PH")
+          ) : loading ? (
+            <CeoPlaceholder width="2ch" />
+          ) : (
+            "—"
+          )}
+        </strong>
+        <span>payment records</span>
+      </div>
+      <div className={styles.statusDistribution} aria-hidden="true">
+        {statuses.map((status) => {
+          const size = total ? ((status.value ?? 0) / total) * 100 : 0;
 
-            const offset = total
-              ? (statuses.slice(0, index).reduce((sum, item) => {
-                  return sum + (item.value ?? 0);
-                }, 0) /
-                  total) *
-                100
-              : 0;
-
-            return (
-              <circle
-                key={status.tone}
-                cx="80"
-                cy="80"
-                r="65"
-                pathLength="100"
-                className={styles.ringSegment}
-                data-tone={status.tone}
-                strokeDasharray={`${size} ${100 - size}`}
-                strokeDashoffset={-offset}
-              />
-            );
-          })}
-        </svg>
-        <div className={styles.ringLabel}>
-          <strong>
-            {counts ? (
-              total.toLocaleString("en-PH")
-            ) : loading ? (
-              <CeoPlaceholder width="2ch" />
-            ) : (
-              "—"
-            )}
-          </strong>
-          <span>payment records</span>
-        </div>
+          return (
+            <span
+              key={status.tone}
+              data-status={status.tone}
+              style={{ width: `${size}%` }}
+            />
+          );
+        })}
       </div>
       <dl className={styles.statusList}>
         {statuses.map((status) => {

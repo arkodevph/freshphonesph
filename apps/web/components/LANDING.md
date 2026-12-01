@@ -10,35 +10,29 @@ The portal catalog has its own `PortalCatalog` component and styles.
   `font.ts` and `typography.module.css` scope the pairing, including the custom 404. Explicit `font-display` paragraphs (prices and author names) keep Sono.
   Font provenance/license is in `fonts/`.
 - The V2 route has its own title and asks search engines not to index it.
-- `StoryDoodles` adds floating pastel SVG accents to the three unnumbered
+- `StoryDoodles` adds floating glass SVG accents to the three unnumbered
   phone-story beats. Their text, doodles, schedule chips and CTA sit behind
   the transparent scroll canvas so the mascot/phone stay in front. The vertical
   Scroll story marker is removed. Smaller screens use a compact doodle strip;
   reduced motion uses static rows. Direct preview: `/#phone-story`. See guide87.
-- `DoodleIcon` supplies the original rounded/heart SVG artwork for V2 buttons
-  and selected details. Master, standalone SVGs and vector preview are in
-  `public/brand/v2/doodles/`; see that folder's README and guide86.
-  Place button/link doodles before their visible labels in JSX so they stay
-  on the left at every screen size, as requested by Jaycee.
-  Match the drawing to the action: `application` for Apply to join and
-  `package-check` for Complete & collect; keep decorative style subordinate to meaning.
-  Catalog inquiry links use the solid pastel-pink `heart`, following Jaycee's
-  correction of the earlier arrow; each still opens the selected device inquiry.
-  Hover fills the entire catalog heart, including its outline, red; leaving
-  restores the pastel-pink/lavender colors.
+- `DoodleIcon` maps every legacy public icon name to the shared animated glass
+  set. Story accents, cards, FAQ, catalog, public forms and the login back-link
+  all use it. Original names remain for compatibility; the old pink-heart sprite
+  is not rendered. Artwork, licensing and per-object motion: `docs/171-jiggicons.md`.
+  Icons stay before labels and keep the size supplied by their existing callers.
 - The decorative cloud divider is omitted in V2. The hero flows directly into
   the existing phone story; its two calls to action use matching glass surfaces.
-- Explore links use calendar/job-badge/chat doodles on the left, including
+- Explore links use calendar/briefcase/headset glass icons on the left, including
   their mobile equivalents. The desktop panel drops in over 340ms and folds
   up over 220ms, with staggered rows and reversible animation. Escape/outside
   dismissal, keyboard focus, reduced motion and native no-JS details remain.
 - Header Log in/Apply and both hero actions have stronger hover feedback:
-  5–6px lift, slight enlargement, brighter glass/rim glow, tilted doodles and
+  5–6px lift, slight enlargement, brighter glass/rim glow, object-specific glass icon motion and
   a press-down state. Hover movement requires a fine pointer; reduced-motion
   settings suppress button/icon movement. Scoped to these V2 CSS Modules.
 - Public icon buttons and links share one brief 520ms shake from
   `landing-v2.css`, using small rotation/translation offsets over their existing
-  hover pose. Doodle SVGs participate automatically; other action icons use
+  hover pose. Glass SVGs keep their object-specific tracks; other action icons use
   `data-button-icon` (support phone/socials, About Messenger and footer actions).
   The shake requires a fine pointer and normal motion; it does not loop while
   hovered. Disabled controls stay still, and standard menu carets are preserved.

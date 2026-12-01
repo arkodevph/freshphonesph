@@ -28,7 +28,9 @@ function useOverviewResource<T>(load: () => Promise<T>, enabled: boolean) {
 
     const request = ++sequence.current;
 
-    setState((current) => ({ ...current, pending: true }));
+    setState((current) => {
+      return { ...current, pending: true };
+    });
 
     try {
       const data = await load();
@@ -38,14 +40,16 @@ function useOverviewResource<T>(load: () => Promise<T>, enabled: boolean) {
       }
     } catch (error) {
       if (request === sequence.current) {
-        setState((current) => ({
-          ...current,
-          error:
-            error instanceof Error
-              ? error.message
-              : "Could not load this overview.",
-          pending: false,
-        }));
+        setState((current) => {
+          return {
+            ...current,
+            error:
+              error instanceof Error
+                ? error.message
+                : "Could not load this overview.",
+            pending: false,
+          };
+        });
       }
     }
   }, [load, enabled]);
@@ -69,7 +73,9 @@ function useOverviewResource<T>(load: () => Promise<T>, enabled: boolean) {
   return { ...state, refresh };
 }
 
-const loadPersonnel = () => tsRequest<Staff[]>("/staff/directory");
+const loadPersonnel = () => {
+  return tsRequest<Staff[]>("/staff/directory");
+};
 
 const loadRecruitment = async () => {
   const [summary, jobs] = await Promise.all([
@@ -80,8 +86,9 @@ const loadRecruitment = async () => {
   return { summary, jobs: jobs.results.slice(0, 3) };
 };
 
-const loadRequests = () =>
-  tsRequest<{ count: number }>("/hr-actions?page=1&status=PENDING");
+const loadRequests = () => {
+  return tsRequest<{ count: number }>("/hr-actions?page=1&status=PENDING");
+};
 
 export function useHrOverview(access: {
   personnel: boolean;

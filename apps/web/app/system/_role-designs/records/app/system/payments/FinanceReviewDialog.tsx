@@ -206,6 +206,7 @@ export default function FinanceReviewDialog({
           <footer className="finance-review-actions">
             <button
               type="submit"
+              data-variant="primary"
               disabled={
                 !reviewDecision ||
                 reviewSaving ||

@@ -57,14 +57,17 @@ export default function CeoDashboardLayout({
           months={months}
           selectMonths={selectMonths}
         />
-        <CeoPaymentActivity data={data} loading={chartsLoading} />
+
         <CeoMonthlyInsight data={data} error={error} />
         <CeoBatchCommitments
           data={data}
           error={error}
           loading={chartsLoading}
         />
-        <CeoAssistantEntry />
+        <div className={styles.executiveRail}>
+          <CeoPaymentActivity data={data} loading={chartsLoading} />
+          <CeoAssistantEntry data={data} error={error} />
+        </div>
       </div>
       <CeoDashboardFooter />
     </div>

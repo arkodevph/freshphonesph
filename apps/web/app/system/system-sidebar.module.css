@@ -131,6 +131,18 @@
   outline-offset: 1px;
 }
 
+.cloudIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cloudIcon > span {
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+
 .sidebar .footer {
   flex: none;
   margin-top: 12px;

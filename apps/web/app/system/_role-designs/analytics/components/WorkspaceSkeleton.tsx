@@ -10,7 +10,6 @@ import {
 import { CurrentUserContext, can } from "@/lib/useMe";
 import ReportsDashboard from "@/app/system/_role-designs/analytics/app/system/reports/ReportsDashboard";
 import { SkeletonLine } from "@/app/system/_role-designs/analytics/components/WorkspaceProgress";
-
 import { AnalyticsDashboardLoading } from "@/app/system/_role-designs/analytics/app/system/AnalyticsDashboardLayout";
 
 /** Reuse the finished page composition whenever identity and route are known. */

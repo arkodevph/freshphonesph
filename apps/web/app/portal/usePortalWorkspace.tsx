@@ -297,6 +297,16 @@ export function usePortalWorkspace({ section }: { section: PortalSection }) {
 
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        for (const id of ["customer-page-search", "customer-profile-menu"]) {
+          const panel = document.getElementById(id);
+
+          if (panel?.contains(document.activeElement)) {
+            topbarActionsRef.current
+              ?.querySelector<HTMLButtonElement>(`[aria-controls="${id}"]`)
+              ?.focus();
+          }
+        }
+
         setSearchOpen(false);
 
         setProfileOpen(false);

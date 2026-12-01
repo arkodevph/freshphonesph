@@ -1,5 +1,6 @@
 "use client";
 
+import AnimatedDisclosure from "@/app/system/_role-designs/records/components/AnimatedDisclosure";
 import { SkeletonLine } from "@/app/system/_role-designs/records/components/WorkspaceProgress";
 import type { GcashHistory } from "@freshphones/contracts";
 import { SubmissionActions } from "@/app/system/_role-designs/records/app/system/gcash-history/SubmissionActions";
@@ -66,26 +67,35 @@ export function SubmissionCard({
         </span>
         <span>
           {row.current.uploadedBy.name} ·{" "}
-          {new Date(row.current.submittedAt).toLocaleDateString()}
+          {new Intl.DateTimeFormat("en-PH", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+            timeZone: "Asia/Manila",
+          }).format(new Date(row.current.submittedAt))}
         </span>
         <span>
           {row.current.reading
-            ? `${row.current.reading.transactionCount} transactions · ${row.current.reading.warningCount ? `${row.current.reading.warningCount} reading warnings` : "No reading flags"}`
+            ? `${row.current.reading.transactionCount} transactions · ${row.current.reading.warningCount ? `${row.current.reading.warningCount} reading ${row.current.reading.warningCount === 1 ? "warning" : "warnings"}` : "No reading flags"}`
             : "Original PDF · no extracted table"}
         </span>
       </div>
-      {row.current.note && (
-        <p className={styles.cardNote}>Handler: {row.current.note}</p>
-      )}
-      {row.current.reviewNote && (
-        <p className={styles.cardNote}>
-          Records: {row.current.reviewNote} · {row.current.reviewedBy?.name}
-        </p>
-      )}
-      {row.archivedAt && (
-        <p className={styles.cardNote}>
-          Archived by {row.archivedBy?.name}: {row.archiveReason}
-        </p>
+      {(row.current.note || row.current.reviewNote || row.archivedAt) && (
+        <AnimatedDisclosure title="Submission notes" className={styles.notes}>
+          {row.current.note && (
+            <p className={styles.cardNote}>Handler: {row.current.note}</p>
+          )}
+          {row.current.reviewNote && (
+            <p className={styles.cardNote}>
+              Records: {row.current.reviewNote} · {row.current.reviewedBy?.name}
+            </p>
+          )}
+          {row.archivedAt && (
+            <p className={styles.cardNote}>
+              Archived by {row.archivedBy?.name}: {row.archiveReason}
+            </p>
+          )}
+        </AnimatedDisclosure>
       )}
       <div className={styles.toolbar}>
         <button
@@ -118,7 +128,7 @@ export function SubmissionCard({
 export function SubmissionCardSkeleton() {
   return (
     <div
-      className="grid gap-3"
+      className={styles.submissions}
       role="status"
       aria-label="Loading GCash history"
       aria-busy="true"

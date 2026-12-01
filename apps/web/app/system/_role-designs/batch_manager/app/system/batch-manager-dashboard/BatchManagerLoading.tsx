@@ -20,9 +20,9 @@ export function BatchCardsSkeleton() {
       aria-label="Loading assigned batches…"
       aria-busy="true"
     >
-      {[0, 1, 2].map((key) => (
-        <BatchManagerBatchCard key={key} />
-      ))}
+      {[0, 1, 2].map((key) => {
+        return <BatchManagerBatchCard key={key} />;
+      })}
     </div>
   );
 }
@@ -35,21 +35,23 @@ export function ReviewRowsSkeleton() {
       aria-label="Loading enrollment reviews…"
       aria-busy="true"
     >
-      {[0, 1].map((key) => (
-        <li key={key} aria-hidden="true">
-          <div className={styles.reviewPlaceholder}>
-            <strong>
-              <SkeletonLine width="17ch" />
-            </strong>
-            <span>
-              <SkeletonLine width="12ch" />
-            </span>
-            <small>
-              <SkeletonLine width="20ch" />
-            </small>
-          </div>
-        </li>
-      ))}
+      {[0, 1].map((key) => {
+        return (
+          <li key={key} aria-hidden="true">
+            <div className={styles.reviewPlaceholder}>
+              <strong>
+                <SkeletonLine width="17ch" />
+              </strong>
+              <span>
+                <SkeletonLine width="12ch" />
+              </span>
+              <small>
+                <SkeletonLine width="20ch" />
+              </small>
+            </div>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -71,15 +73,17 @@ export default function BatchManagerDashboardSkeleton() {
       </div>
       <dl className={styles.summaryGrid} aria-hidden="true">
         {["Active batches", "Assigned members", "Ready for release"].map(
-          (label) => (
-            <div className={styles.metric} key={label}>
-              <dt>{label}</dt>
-              <dd>
-                <PendingValue />
-              </dd>
-              <SkeletonLine width="16ch" />
-            </div>
-          ),
+          (label) => {
+            return (
+              <div className={styles.metric} key={label}>
+                <dt>{label}</dt>
+                <dd>
+                  <PendingValue />
+                </dd>
+                <SkeletonLine width="16ch" />
+              </div>
+            );
+          },
         )}
       </dl>
       <div className={styles.workspace}>

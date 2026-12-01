@@ -1,5 +1,6 @@
 "use client";
 
+import CooActionDisclosure from "@/app/system/_role-designs/records/app/system/CooActionDisclosure";
 import WorkspaceProgress from "@/app/system/_role-designs/records/components/WorkspaceProgress";
 import WorkspaceNativeSelect from "@/app/system/_role-designs/records/components/WorkspaceNativeSelect";
 import { useToastNotice } from "@/lib/useToastNotice";
@@ -11,7 +12,6 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { ListChecks } from "@phosphor-icons/react";
 import { ApiError, tsDownload, tsRequest, tsUpload } from "@/lib/ts-api";
 import { useLiveRecords } from "@/lib/useLiveRecords";
 import { can, useMe } from "@/lib/useMe";
@@ -567,19 +567,6 @@ function TaskWorkspace({ me }: { me: NonNullable<ReturnType<typeof useMe>> }) {
         />
       ) : (
         <>
-          <header className={styles.header}>
-            <div className={styles.icon}>
-              <ListChecks weight="duotone" />
-            </div>
-            <div>
-              <span className={styles.eyebrow}>Staff operations</span>
-              <h1>Tasks &amp; KPI</h1>
-              <p>
-                Assign work, submit evidence, and record a human review of late
-                submissions.
-              </p>
-            </div>
-          </header>
           {error && (
             <p className={styles.error} role="alert">
               {error}
@@ -592,19 +579,20 @@ function TaskWorkspace({ me }: { me: NonNullable<ReturnType<typeof useMe>> }) {
           )}
 
           {canAssign && (
-            <TaskFiltersPanel
-              assign={assign}
-              form={form}
-              setForm={setForm}
-              assignees={assignees}
-              busy={busy}
-            />
+            <CooActionDisclosure role={me.role} title="Assign a task">
+              <TaskFiltersPanel
+                assign={assign}
+                form={form}
+                setForm={setForm}
+                assignees={assignees}
+                busy={busy}
+              />
+            </CooActionDisclosure>
           )}
 
           <section className={styles.card}>
             <div className={styles.sectionHead}>
               <div>
-                <span className={styles.eyebrow}>Work list</span>
                 <h2>{canAssign ? "All staff tasks" : "My tasks"}</h2>
               </div>
               <label className={styles.filter}>
@@ -619,7 +607,13 @@ function TaskWorkspace({ me }: { me: NonNullable<ReturnType<typeof useMe>> }) {
                 >
                   <option value="">All statuses</option>
                   {(
-                    ["TODO", "IN_PROGRESS", "SUBMITTED", "DONE", "CANCELLED"] as Status[]
+                    [
+                      "TODO",
+                      "IN_PROGRESS",
+                      "SUBMITTED",
+                      "DONE",
+                      "CANCELLED",
+                    ] as Status[]
                   ).map((item) => {
                     return (
                       <option key={item} value={item}>

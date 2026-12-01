@@ -60,23 +60,27 @@ export default function EnrollmentHome({
 
   return (
     <div className={styles.workspace}>
-      <nav className={styles.tabs} aria-label="Enrollment workspaces">
-        {tabs
-          .filter((tab) => {
-            return tab.allowed;
-          })
-          .map((tab) => {
-            return (
-              <Link
-                key={tab.id}
-                href={`/system/enrollments?view=${tab.id}`}
-                aria-current={selected === tab.id ? "page" : undefined}
-              >
-                {tab.label}
-              </Link>
-            );
-          })}
-      </nav>
+      {tabs.filter((tab) => {
+        return tab.allowed;
+      }).length > 1 && (
+        <nav className={styles.tabs} aria-label="Enrollment workspaces">
+          {tabs
+            .filter((tab) => {
+              return tab.allowed;
+            })
+            .map((tab) => {
+              return (
+                <Link
+                  key={tab.id}
+                  href={`/system/enrollments?view=${tab.id}`}
+                  aria-current={selected === tab.id ? "page" : undefined}
+                >
+                  {tab.label}
+                </Link>
+              );
+            })}
+        </nav>
+      )}
       {!permitted ? (
         <p className={styles.panel} role="alert">
           Your account does not have access to this enrollment workspace.

@@ -1,5 +1,6 @@
 "use client";
 
+import AccountAvatar from "@/app/system/_role-designs/coo/components/AccountAvatar";
 import ModalCloseButton from "@/app/system/_role-designs/coo/components/ModalCloseButton";
 import DateInput from "@/app/system/_role-designs/coo/components/DateInput";
 import { useRef, useState, type ComponentProps, type FormEvent } from "react";
@@ -117,6 +118,24 @@ export default function CooTaskAssignment({
                 };
               }),
             ]}
+            renderLabel={(option) => {
+              const person = assignees.find((item) => {
+                return item.id === option.value;
+              });
+
+              return person ? (
+                <span className={styles.assigneeOption}>
+                  <AccountAvatar
+                    name={person.name}
+                    image={person.image}
+                    className={styles.avatar}
+                  />
+                  <span>{option.label}</span>
+                </span>
+              ) : (
+                option.label
+              );
+            }}
             onValueChange={(value) => {
               setForm({ ...form, assigneeId: value });
 

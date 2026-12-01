@@ -89,15 +89,17 @@ export function playCreativeIcon(element: SVGSVGElement, icon: JiggiconData) {
     }
 
     effect.setKeyframes(
-      effect.getKeyframes().map((frame) => ({
-        offset: frame.offset,
-        easing: frame.easing,
-        opacity: frame.opacity,
-        transform: String(frame.transform).replace(
-          "rotate(",
-          `perspective(72px) rotate${axis.toUpperCase()}(`,
-        ),
-      })),
+      effect.getKeyframes().map((frame) => {
+        return {
+          offset: frame.offset,
+          easing: frame.easing,
+          opacity: frame.opacity,
+          transform: String(frame.transform).replace(
+            "rotate(",
+            `perspective(72px) rotate${axis.toUpperCase()}(`,
+          ),
+        };
+      }),
     );
   }
 }

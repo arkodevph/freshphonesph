@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import AnimatedDisclosure from "@/app/system/_role-designs/records/components/AnimatedDisclosure";
 
-/** Keeps occasional creation work available without displacing the COO's directory. */
+/** Keep occasional setup work available without displacing the directory. */
 export default function CooActionDisclosure({
   role,
   title,
@@ -11,7 +11,7 @@ export default function CooActionDisclosure({
   title: string;
   children: ReactNode;
 }) {
-  if (role !== "coo") {
+  if (role !== "coo" && role !== "records") {
     return <>{children}</>;
   }
 

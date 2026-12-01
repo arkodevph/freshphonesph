@@ -1200,3 +1200,14 @@
     min-height: 44px;
   }
 }
+
+.assigneeOption {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.assigneeOption > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

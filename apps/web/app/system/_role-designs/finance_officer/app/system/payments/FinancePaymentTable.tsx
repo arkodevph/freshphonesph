@@ -58,81 +58,91 @@ export default function FinancePaymentTable({
       width: 220,
       pin: "primary",
       sortKey: "clientName",
-      render: (p) => (
-        <div className={layout.stacked}>
-          <TableText value={p.client_name || String(p.client)} />
-          <small>
-            <TableText value={p.batch_code || String(p.batch)} />
-          </small>
-        </div>
-      ),
+      render: (p) => {
+        return (
+          <div className={layout.stacked}>
+            <TableText value={p.client_name || String(p.client)} />
+            <small>
+              <TableText value={p.batch_code || String(p.batch)} />
+            </small>
+          </div>
+        );
+      },
     },
     {
       id: "amount",
       label: "Credit / claim",
       width: 125,
       numeric: true,
-      render: (p) => (
-        <div className={layout.stacked}>
-          {formatPeso(p.amount)}
-          {Boolean(p.adjustments?.length) && (
-            <small>
-              Adjusted · original {formatPeso(p.original_amount ?? p.amount)}
-            </small>
-          )}
-        </div>
-      ),
+      render: (p) => {
+        return (
+          <div className={layout.stacked}>
+            {formatPeso(p.amount)}
+            {Boolean(p.adjustments?.length) && (
+              <small>
+                Adjusted · original {formatPeso(p.original_amount ?? p.amount)}
+              </small>
+            )}
+          </div>
+        );
+      },
     },
     {
       id: "reference",
       label: "Reference / proof",
       width: 190,
-      render: (p) => (
-        <div className={layout.stacked}>
-          {p.duplicate_reference && (
-            <span className={layout.signal} data-tone="warning">
-              <WarningCircle aria-hidden="true" />
-              Duplicate?
-            </span>
-          )}
-          <TableText value={p.reference_no} />
-          <small className={layout.proofLine}>
-            <span>{p.method} ·</span>
-            <span
-              className={layout.signal}
-              data-tone={p.proof_file ? "success" : "danger"}
-            >
-              {p.proof_file ? (
-                <CheckCircle aria-hidden="true" />
-              ) : (
+      render: (p) => {
+        return (
+          <div className={layout.stacked}>
+            {p.duplicate_reference && (
+              <span className={layout.signal} data-tone="warning">
                 <WarningCircle aria-hidden="true" />
-              )}
-              {p.proof_file ? "Proof attached" : "Proof missing"}
-            </span>
-          </small>
-        </div>
-      ),
+                Duplicate?
+              </span>
+            )}
+            <TableText value={p.reference_no} />
+            <small className={layout.proofLine}>
+              <span>{p.method} ·</span>
+              <span
+                className={layout.signal}
+                data-tone={p.proof_file ? "success" : "danger"}
+              >
+                {p.proof_file ? (
+                  <CheckCircle aria-hidden="true" />
+                ) : (
+                  <WarningCircle aria-hidden="true" />
+                )}
+                {p.proof_file ? "Proof attached" : "Proof missing"}
+              </span>
+            </small>
+          </div>
+        );
+      },
     },
     {
       id: "stage",
       label: "Review stage",
       width: 190,
-      render: (p) => (
-        <span
-          className={`${layout.signal} ${layout.stage}`}
-          data-tone={stageTones[financePaymentStage(p)] ?? "neutral"}
-        >
-          <span className={layout.signalDot} aria-hidden="true" />
-          <TableText value={financePaymentStage(p)} />
-        </span>
-      ),
+      render: (p) => {
+        return (
+          <span
+            className={`${layout.signal} ${layout.stage}`}
+            data-tone={stageTones[financePaymentStage(p)] ?? "neutral"}
+          >
+            <span className={layout.signalDot} aria-hidden="true" />
+            <TableText value={financePaymentStage(p)} />
+          </span>
+        );
+      },
     },
     {
       id: "date",
       label: "Payment date",
       width: 125,
       sortKey: "paymentDate",
-      render: (p) => <TableText value={p.payment_date} />,
+      render: (p) => {
+        return <TableText value={p.payment_date} />;
+      },
     },
     {
       id: "actions",
@@ -146,7 +156,9 @@ export default function FinancePaymentTable({
               className={layout.reviewAction}
               data-finance-review-trigger
               aria-label={`${financePaymentStage(p) === "Ready for Finance" ? "Review" : "Open"} payment ${String(p.id).slice(0, 8)}`}
-              onClick={() => onReview(p)}
+              onClick={() => {
+                return onReview(p);
+              }}
               disabled={!canReview}
             >
               {financePaymentStage(p) === "Ready for Finance"

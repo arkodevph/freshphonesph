@@ -1,8 +1,6 @@
 "use client";
 
-import WorkspaceProgress, {
-  TableSkeletonRows,
-} from "@/app/system/_role-designs/records/components/WorkspaceProgress";
+import { SkeletonText } from "@/app/system/_role-designs/records/components/WorkspaceProgress";
 import WorkspaceNativeSelect from "@/app/system/_role-designs/records/components/WorkspaceNativeSelect";
 import { useToastNotice } from "@/lib/useToastNotice";
 import { getCatalogItems } from "@/lib/api";
@@ -193,8 +191,21 @@ export function CatalogWorkspace() {
         aria-busy={loading}
         aria-label="Catalog listings"
       >
+        {loading && !result && (
+          <span role="status" className={styles.loadingStatus}>
+            Loading listings…
+          </span>
+        )}
         <div className={styles.tableWrap}>
           <table>
+            <colgroup>
+              <col style={{ width: "26%" }} />
+              <col style={{ width: "12%" }} />
+              <col style={{ width: "26%" }} />
+              <col style={{ width: "15%" }} />
+              <col style={{ width: "9%" }} />
+              <col style={{ width: "12%" }} />
+            </colgroup>
             <thead>
               <tr>
                 <th>Unit</th>
@@ -206,46 +217,99 @@ export function CatalogWorkspace() {
               </tr>
             </thead>
             <tbody>
-              {loading ? (
-                <TableSkeletonRows columns={6} label="Loading listings…" />
-              ) : !result?.items.length ? (
+              {!loading && !result?.items.length ? (
                 <tr>
                   <td colSpan={6}>No listings match your filters.</td>
                 </tr>
               ) : (
-                result.items.map((item) => {
+                (
+                  result?.items ??
+                  Array.from({ length: 6 }, () => {
+                    return null;
+                  })
+                ).map((item, index) => {
                   return (
-                    <tr key={item.id}>
+                    <tr
+                      key={item?.id ?? `pending-${index}`}
+                      aria-hidden={!item || undefined}
+                    >
                       <th scope="row">
-                        {item.name}
+                        {item ? (
+                          item.name
+                        ) : (
+                          <SkeletonText>iPhone 13 Pro</SkeletonText>
+                        )}
                         <small>
-                          {item.code} · {catalogConditionLabels[item.condition]}
+                          {item ? (
+                            <>
+                              {item.code} ·{" "}
+                              {catalogConditionLabels[item.condition]}
+                            </>
+                          ) : (
+                            <SkeletonText>
+                              IPHONE-13-PRO · Pre-Owned
+                            </SkeletonText>
+                          )}
                         </small>
                       </th>
-                      <td>{catalogPrice(item.dailyAmount)}</td>
-                      <td>{catalogAvailabilityLabels[item.availability]}</td>
+                      <td>
+                        {item ? (
+                          catalogPrice(item.dailyAmount)
+                        ) : (
+                          <SkeletonText>₱105</SkeletonText>
+                        )}
+                      </td>
+                      <td>
+                        {item ? (
+                          catalogAvailabilityLabels[item.availability]
+                        ) : (
+                          <SkeletonText>
+                            Contact us for availability
+                          </SkeletonText>
+                        )}
+                      </td>
                       <td>
                         <span
                           className={
-                            item.published ? styles.published : styles.hidden
+                            item?.published ? styles.published : styles.hidden
                           }
                         >
-                          {item.published ? "Published" : "Hidden"}
+                          {item ? (
+                            item.published ? (
+                              "Published"
+                            ) : (
+                              "Hidden"
+                            )
+                          ) : (
+                            <SkeletonText>Published</SkeletonText>
+                          )}
                         </span>
                       </td>
-                      <td>{item.sortOrder}</td>
                       <td>
-                        <button
-                          type="button"
-                          aria-label={`Edit ${item.name}`}
-                          onClick={() => {
-                            setNotice("");
+                        {item ? (
+                          item.sortOrder
+                        ) : (
+                          <SkeletonText>10</SkeletonText>
+                        )}
+                      </td>
+                      <td>
+                        {item ? (
+                          <button
+                            type="button"
+                            aria-label={`Edit ${item.name}`}
+                            onClick={() => {
+                              setNotice("");
 
-                            setEditing(item);
-                          }}
-                        >
-                          Edit
-                        </button>
+                              setEditing(item);
+                            }}
+                          >
+                            Edit
+                          </button>
+                        ) : (
+                          <span className={styles.pendingAction}>
+                            <SkeletonText>Edit</SkeletonText>
+                          </span>
+                        )}
                       </td>
                     </tr>
                   );
@@ -255,7 +319,15 @@ export function CatalogWorkspace() {
           </table>
         </div>
         <nav className={styles.pagination} aria-label="Catalog directory pages">
-          <span>{result ? `${result.total} matching listings` : ""}</span>
+          <span>
+            {result ? (
+              `${result.total} matching listings`
+            ) : loading ? (
+              <SkeletonText>6 matching listings</SkeletonText>
+            ) : (
+              ""
+            )}
+          </span>
           <button
             type="button"
             disabled={loading || query.page <= 1}

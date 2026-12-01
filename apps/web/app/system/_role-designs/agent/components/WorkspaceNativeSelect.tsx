@@ -58,7 +58,10 @@ export default function WorkspaceNativeSelect({
 
     const active =
       (handler ||
-        ["coo", "agent"].includes(element.closest<HTMLElement>("[data-workspace-role]")?.dataset.workspaceRole ?? "")) &&
+        ["coo", "agent"].includes(
+          element.closest<HTMLElement>("[data-workspace-role]")?.dataset
+            .workspaceRole ?? "",
+        )) &&
       !element.multiple &&
       element.size <= 1;
 

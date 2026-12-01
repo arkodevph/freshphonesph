@@ -57,7 +57,7 @@ export function canOpenWorkspace(
     return ["ceo", "owner"].includes(role.toLowerCase());
   }
 
-  if (pathname === "/system") {
+  if (pathname === "/system" || pathname === "/system/settings") {
     return true;
   }
 

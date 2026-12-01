@@ -5,7 +5,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { ShieldCheck } from "@phosphor-icons/react";
 import QRCode from "react-qr-code";
 import { useRouter } from "next/navigation";
-import { fetchMe } from "@/lib/api";
+import { fetchMe, type Me } from "@/lib/api";
+import ProfilePhotoEditor from "@/components/ProfilePhotoEditor";
 import { logoutSession } from "@/lib/auth";
 import { ApiError, tsRequest } from "@/lib/ts-api";
 import PasswordChangeForm from "./PasswordChangeForm";
@@ -31,6 +32,8 @@ export default function SecurityPage() {
 
   const [email, setEmail] = useState("");
 
+  const [profile, setProfile] = useState<Me | null>(null);
+
   const [password, setPassword] = useState(""),
     [code, setCode] = useState("");
 
@@ -54,6 +57,8 @@ export default function SecurityPage() {
       setStaff(me.account_type === "employee");
 
       setEmail(me.email);
+
+      setProfile(me);
 
       setError("");
 
@@ -194,6 +199,35 @@ export default function SecurityPage() {
       ) : (
         <>
           <div className={styles.contentGrid} data-has-password={staff}>
+            {profile && (
+              <section
+                className={styles.card}
+                aria-labelledby="profile-picture-title"
+              >
+                <div className={styles.sectionIntro}>
+                  <div className={styles.cardHeading}>
+                    <h2 id="profile-picture-title">Profile picture</h2>
+                  </div>
+                </div>
+                <div className={styles.sectionBody}>
+                  <ProfilePhotoEditor
+                    name={profile.full_name}
+                    image={profile.image}
+                    disabled={
+                      busy ||
+                      !!enrollment ||
+                      (codes.length > 0 && !saved) ||
+                      (security.required && !security.enabled)
+                    }
+                    onBusyChange={setBusy}
+                    onChanged={setProfile}
+                  />
+                  {security.required && !security.enabled && (
+                    <p>Finish authenticator setup to update your picture.</p>
+                  )}
+                </div>
+              </section>
+            )}
             {staff && (
               <PasswordChangeForm
                 email={email}
@@ -235,188 +269,193 @@ export default function SecurityPage() {
             <div className={styles.securityColumn}>
               <section
                 className={styles.card}
-                data-portal-material="card"
                 aria-labelledby="security-mfa-title"
               >
-                <div className={styles.cardHeading}>
-                  <span className={styles.sectionIcon}>
-                    <ShieldCheck aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h2 id="security-mfa-title">Two-factor authentication</h2>
-                    <p
-                      className={styles.statusBadge}
-                      data-enabled={security.enabled}
-                    >
-                      <strong>
-                        {security.enabled ? "Enabled" : "Not enabled"}
-                      </strong>
-                    </p>
-                  </div>
-                </div>
-                {security.required && <p>Required for your staff account</p>}
-                <p>
-                  Use an authenticator app to generate a code when you sign in.
-                  Keep recovery codes somewhere safe for use if you lose access
-                  to your app.
-                </p>
-                {security.required && !security.enabled && (
-                  <p className={styles.note}>
-                    Set up your authenticator before opening the staff
-                    workspace.
-                  </p>
-                )}
-                {enrollment ? (
-                  <>
-                    <h3>1. Add this account to your authenticator</h3>
-                    <p>
-                      Scan this QR code in your authenticator app. This code
-                      stays on this device.
-                    </p>
-                    <div className={styles.qr}>
-                      <QRCode value={enrollment.totpURI} size={200} />
-                    </div>
-                    <details>
-                      <summary>Enter a setup key manually</summary>
-                      <p>
-                        Account: {new URL(enrollment.totpURI).pathname.slice(1)}
+                <div className={styles.sectionIntro}>
+                  <div className={styles.cardHeading}>
+                    <span className={styles.sectionIcon}>
+                      <ShieldCheck aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h2 id="security-mfa-title">Two-factor authentication</h2>
+                      <p
+                        className={styles.statusBadge}
+                        data-enabled={security.enabled}
+                      >
+                        <strong>
+                          {security.enabled ? "Enabled" : "Not enabled"}
+                        </strong>
                       </p>
-                      <code className={styles.secret}>
-                        {new URL(enrollment.totpURI).searchParams.get("secret")}
-                      </code>
-                    </details>
-                    <h3>2. Save your recovery codes</h3>
-                  </>
-                ) : !security.enabled ? (
-                  <form onSubmit={enable}>
-                    <label>
-                      Current password
-                      <input
-                        type="password"
-                        required
-                        autoComplete="current-password"
-                        maxLength={128}
-                        value={password}
-                        onChange={(event) => {
-                          return setPassword(event.target.value);
-                        }}
-                        disabled={busy}
-                      />
-                    </label>
-                    <button className={styles.primaryButton} disabled={busy}>
-                      {busy ? "Preparing…" : "Set up authenticator"}
-                    </button>
-                  </form>
-                ) : (
-                  <form
-                    onSubmit={(event) => {
-                      event.preventDefault();
-
-                      manage("recovery-codes");
-                    }}
-                  >
-                    <label>
-                      Current password
-                      <input
-                        type="password"
-                        required
-                        autoComplete="current-password"
-                        maxLength={128}
-                        value={password}
-                        onChange={(event) => {
-                          return setPassword(event.target.value);
-                        }}
-                        disabled={busy}
-                      />
-                    </label>
-                    <div className={styles.actions}>
-                      <button disabled={busy}>
-                        Generate new recovery codes
+                    </div>
+                  </div>
+                  {security.required && <p>Required for your staff account</p>}
+                  <p>
+                    Add a sign-in code from your authenticator app. Recovery
+                    codes let you back in if you lose access to the app.
+                  </p>
+                </div>
+                <div className={styles.sectionBody}>
+                  {security.required && !security.enabled && (
+                    <p className={styles.note}>
+                      Set up your authenticator before opening the staff
+                      workspace.
+                    </p>
+                  )}
+                  {enrollment ? (
+                    <>
+                      <h3>1. Add this account to your authenticator</h3>
+                      <p>
+                        Scan this QR code in your authenticator app. This code
+                        stays on this device.
+                      </p>
+                      <div className={styles.qr}>
+                        <QRCode value={enrollment.totpURI} size={200} />
+                      </div>
+                      <details>
+                        <summary>Enter a setup key manually</summary>
+                        <p>
+                          Account:{" "}
+                          {new URL(enrollment.totpURI).pathname.slice(1)}
+                        </p>
+                        <code className={styles.secret}>
+                          {new URL(enrollment.totpURI).searchParams.get(
+                            "secret",
+                          )}
+                        </code>
+                      </details>
+                      <h3>2. Save your recovery codes</h3>
+                    </>
+                  ) : !security.enabled ? (
+                    <form onSubmit={enable}>
+                      <label>
+                        Current password
+                        <input
+                          type="password"
+                          required
+                          autoComplete="current-password"
+                          maxLength={128}
+                          value={password}
+                          onChange={(event) => {
+                            return setPassword(event.target.value);
+                          }}
+                          disabled={busy}
+                        />
+                      </label>
+                      <button className={styles.primaryButton} disabled={busy}>
+                        {busy ? "Preparing…" : "Set up authenticator"}
                       </button>
-                      {!security.required && (
+                    </form>
+                  ) : (
+                    <form
+                      onSubmit={(event) => {
+                        event.preventDefault();
+
+                        manage("recovery-codes");
+                      }}
+                    >
+                      <label>
+                        Current password
+                        <input
+                          type="password"
+                          required
+                          autoComplete="current-password"
+                          maxLength={128}
+                          value={password}
+                          onChange={(event) => {
+                            return setPassword(event.target.value);
+                          }}
+                          disabled={busy}
+                        />
+                      </label>
+                      <div className={styles.actions}>
+                        <button disabled={busy}>
+                          Generate new recovery codes
+                        </button>
+                        {!security.required && (
+                          <button
+                            type="button"
+                            disabled={busy || !password}
+                            onClick={() => {
+                              if (
+                                window.confirm(
+                                  "Disable two-factor authentication for this account?",
+                                )
+                              ) {
+                                manage("disable");
+                              }
+                            }}
+                          >
+                            Disable two-factor authentication
+                          </button>
+                        )}
+                      </div>
+                    </form>
+                  )}
+                  {codes.length > 0 && (
+                    <div className={styles.recovery}>
+                      <p>
+                        Each code works once. Save these now; they will
+                        disappear when you leave this screen.
+                      </p>
+                      <ul>
+                        {codes.map((value) => {
+                          return (
+                            <li key={value}>
+                              <code>{value}</code>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                      <label className={styles.checkbox}>
+                        <input
+                          type="checkbox"
+                          checked={saved}
+                          onChange={(event) => {
+                            return setSaved(event.target.checked);
+                          }}
+                        />{" "}
+                        I have saved my recovery codes in a safe place.
+                      </label>
+                      {!enrollment && (
                         <button
                           type="button"
-                          disabled={busy || !password}
+                          disabled={!saved}
                           onClick={() => {
-                            if (
-                              window.confirm(
-                                "Disable two-factor authentication for this account?",
-                              )
-                            ) {
-                              manage("disable");
-                            }
+                            return setCodes([]);
                           }}
                         >
-                          Disable two-factor authentication
+                          Done
                         </button>
                       )}
                     </div>
-                  </form>
-                )}
-                {codes.length > 0 && (
-                  <div className={styles.recovery}>
-                    <p>
-                      Each code works once. Save these now; they will disappear
-                      when you leave this screen.
-                    </p>
-                    <ul>
-                      {codes.map((value) => {
-                        return (
-                          <li key={value}>
-                            <code>{value}</code>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    <label className={styles.checkbox}>
-                      <input
-                        type="checkbox"
-                        checked={saved}
-                        onChange={(event) => {
-                          return setSaved(event.target.checked);
-                        }}
-                      />{" "}
-                      I have saved my recovery codes in a safe place.
-                    </label>
-                    {!enrollment && (
+                  )}
+                  {enrollment && (
+                    <form onSubmit={verify}>
+                      <h3>3. Verify your authenticator</h3>
+                      <label>
+                        Six-digit code
+                        <input
+                          inputMode="numeric"
+                          autoComplete="one-time-code"
+                          required
+                          pattern="[0-9]{6}"
+                          maxLength={6}
+                          value={code}
+                          onChange={(event) => {
+                            return setCode(event.target.value);
+                          }}
+                          disabled={busy}
+                        />
+                      </label>
                       <button
-                        type="button"
-                        disabled={!saved}
-                        onClick={() => {
-                          return setCodes([]);
-                        }}
+                        className={styles.primaryButton}
+                        disabled={busy || !saved}
                       >
-                        Done
+                        {busy ? "Verifying…" : "Verify and enable"}
                       </button>
-                    )}
-                  </div>
-                )}
-                {enrollment && (
-                  <form onSubmit={verify}>
-                    <h3>3. Verify your authenticator</h3>
-                    <label>
-                      Six-digit code
-                      <input
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        required
-                        pattern="[0-9]{6}"
-                        maxLength={6}
-                        value={code}
-                        onChange={(event) => {
-                          return setCode(event.target.value);
-                        }}
-                        disabled={busy}
-                      />
-                    </label>
-                    <button
-                      className={styles.primaryButton}
-                      disabled={busy || !saved}
-                    >
-                      {busy ? "Verifying…" : "Verify and enable"}
-                    </button>
-                  </form>
-                )}
+                    </form>
+                  )}
+                </div>
               </section>
               <ActiveSessions
                 sessions={security.sessions}

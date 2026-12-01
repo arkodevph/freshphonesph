@@ -120,18 +120,9 @@ export default function GcashHistoryPage() {
 
   return (
     <>
-      <header className="glass mb-5 rounded-3xl p-5">
-        <h1 className="font-display text-xl font-700 text-blue-ink">
-          GCash history
-        </h1>
-        <p className="mt-1 text-sm text-ink-soft">
-          Compare original statements, check transaction readings and keep a
-          clear review trail.
-        </p>
-        <p className="mt-2 text-sm text-ink-soft">
-          This workspace does not verify payments or change balances.
-        </p>
-      </header>
+      <p className="records-context-note">
+        Review statement evidence here. Finance verifies funds separately.
+      </p>
       {linkedError && <p role="alert">{linkedError}</p>}
       <GcashFeedback feedback={work.feedback} dismiss={work.dismissFeedback} />
       {work.canUpload && (
@@ -296,7 +287,7 @@ export default function GcashHistoryPage() {
         aria-label="GCash review queue"
         tabIndex={-1}
       >
-        <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className={styles.queueFilters}>
           <Field label="Search batch">
             <input
               placeholder="Search by batch code"
@@ -374,7 +365,7 @@ export default function GcashHistoryPage() {
         ) : !work.items.length ? (
           <p>No GCash histories match these filters.</p>
         ) : (
-          <div className="grid gap-3">
+          <div className={styles.submissions}>
             {work.items.map((row) => {
               return (
                 <SubmissionCard

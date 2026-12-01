@@ -65,6 +65,7 @@ export default function TaskDetailPanel(props: StaffTaskDialogProps) {
     ) {
       return;
     }
+
     dialog.current?.close();
   }
 
@@ -80,6 +81,7 @@ export default function TaskDetailPanel(props: StaffTaskDialogProps) {
       onClose={clearTask}
       onCancel={(event) => {
         event.preventDefault();
+
         closeTask();
       }}
     >
@@ -171,14 +173,18 @@ export default function TaskDetailPanel(props: StaffTaskDialogProps) {
               <button
                 type="button"
                 aria-pressed={tab === "details"}
-                onClick={() => setTab("details")}
+                onClick={() => {
+                  return setTab("details");
+                }}
               >
                 Details
               </button>
               <button
                 type="button"
                 aria-pressed={tab === "activity"}
-                onClick={() => setTab("activity")}
+                onClick={() => {
+                  return setTab("activity");
+                }}
               >
                 Activity
               </button>

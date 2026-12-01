@@ -49,18 +49,18 @@ export default function PersonnelAvatars({
   if (loading) {
     return (
       <div className={styles.avatars} aria-hidden="true">
-        {[0, 1, 2].map((index) => (
-          <span key={index} className={styles.avatar} data-loading />
-        ))}
+        {[0, 1, 2].map((index) => {
+          return <span key={index} className={styles.avatar} data-loading />;
+        })}
       </div>
     );
   }
 
   return (
     <div className={styles.avatars}>
-      {members.slice(0, 3).map((person) => (
-        <Avatar key={person.id} person={person} />
-      ))}
+      {members.slice(0, 3).map((person) => {
+        return <Avatar key={person.id} person={person} />;
+      })}
       {members.length > 3 && (
         <span
           className={styles.avatar}

@@ -83,35 +83,39 @@ function Overview({ name }: { name: string }) {
             </div>
           ) : (
             <div className={styles.reviewList}>
-              {queue.results.slice(0, 6).map((task) => (
-                <Link
-                  className={styles.reviewRow}
-                  href={`/system/tasks?task=${task.id}`}
-                  key={task.id}
-                >
-                  <span className={styles.avatar} aria-hidden="true">
-                    {task.assigneeName
-                      .split(" ")
-                      .slice(0, 2)
-                      .map((part) => part[0])
-                      .join("")}
-                  </span>
-                  <span className={styles.identity}>
-                    <strong>{task.title}</strong>
-                    <span>{task.assigneeName}</span>
-                    <small>Due {formatDate(task.deadline)}</small>
-                  </span>
-                  <span className={styles.reviewMeta}>
-                    <span className={styles.late}>Late</span>
-                    <small>
-                      {task.submittedAt
-                        ? `Submitted ${formatDate(task.submittedAt)}`
-                        : "Submission time unavailable"}
-                    </small>
-                    <span className={styles.textLink}>Review task</span>
-                  </span>
-                </Link>
-              ))}
+              {queue.results.slice(0, 6).map((task) => {
+                return (
+                  <Link
+                    className={styles.reviewRow}
+                    href={`/system/tasks?task=${task.id}`}
+                    key={task.id}
+                  >
+                    <span className={styles.avatar} aria-hidden="true">
+                      {task.assigneeName
+                        .split(" ")
+                        .slice(0, 2)
+                        .map((part) => {
+                          return part[0];
+                        })
+                        .join("")}
+                    </span>
+                    <span className={styles.identity}>
+                      <strong>{task.title}</strong>
+                      <span>{task.assigneeName}</span>
+                      <small>Due {formatDate(task.deadline)}</small>
+                    </span>
+                    <span className={styles.reviewMeta}>
+                      <span className={styles.late}>Late</span>
+                      <small>
+                        {task.submittedAt
+                          ? `Submitted ${formatDate(task.submittedAt)}`
+                          : "Submission time unavailable"}
+                      </small>
+                      <span className={styles.textLink}>Review task</span>
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
           )}
           <footer className={styles.queueFooter}>
@@ -200,21 +204,23 @@ function Overview({ name }: { name: string }) {
                 <span>{report.total} total</span>
               </div>
               <dl className={styles.breakdown}>
-                {statuses.map(([status, title]) => (
-                  <div key={status}>
-                    <dt>{title}</dt>
-                    <dd>
-                      <span className={styles.statusTrack} aria-hidden="true">
-                        <span
-                          style={{
-                            width: `${report.total ? ((report.byStatus[status] ?? 0) / report.total) * 100 : 0}%`,
-                          }}
-                        />
-                      </span>
-                      <strong>{report.byStatus[status] ?? 0}</strong>
-                    </dd>
-                  </div>
-                ))}
+                {statuses.map(([status, title]) => {
+                  return (
+                    <div key={status}>
+                      <dt>{title}</dt>
+                      <dd>
+                        <span className={styles.statusTrack} aria-hidden="true">
+                          <span
+                            style={{
+                              width: `${report.total ? ((report.byStatus[status] ?? 0) / report.total) * 100 : 0}%`,
+                            }}
+                          />
+                        </span>
+                        <strong>{report.byStatus[status] ?? 0}</strong>
+                      </dd>
+                    </div>
+                  );
+                })}
               </dl>
               <Link href="/system/reports" className={styles.reportLink}>
                 Open task report
@@ -247,24 +253,26 @@ function Overview({ name }: { name: string }) {
             <p className={styles.historyEmpty}>No reviews recorded yet.</p>
           ) : (
             <div className={styles.historyList}>
-              {history.results.slice(0, 3).map((item) => (
-                <Link
-                  key={item.id}
-                  href={`/system/tasks?task=${item.taskId}`}
-                  className={styles.historyRow}
-                >
-                  <span className={styles.identity}>
-                    <strong>{item.taskTitle}</strong>
-                    <span>
-                      {item.assigneeName} · {item.reviewerName}
+              {history.results.slice(0, 3).map((item) => {
+                return (
+                  <Link
+                    key={item.id}
+                    href={`/system/tasks?task=${item.taskId}`}
+                    className={styles.historyRow}
+                  >
+                    <span className={styles.identity}>
+                      <strong>{item.taskTitle}</strong>
+                      <span>
+                        {item.assigneeName} · {item.reviewerName}
+                      </span>
                     </span>
-                  </span>
-                  <span className={styles.reviewMeta}>
-                    <strong>{label(item.decision)}</strong>
-                    <small>{formatDate(item.createdAt)}</small>
-                  </span>
-                </Link>
-              ))}
+                    <span className={styles.reviewMeta}>
+                      <strong>{label(item.decision)}</strong>
+                      <small>{formatDate(item.createdAt)}</small>
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
           )}
         </section>

@@ -364,7 +364,15 @@ export default function RoleWorkspace({
         </p>
       )}
       {error && (
-        <button type="button" className="rounded-lg border px-4 py-2" onClick={() => { void load(); }}>Try again</button>
+        <button
+          type="button"
+          className="rounded-lg border px-4 py-2"
+          onClick={() => {
+            void load();
+          }}
+        >
+          Try again
+        </button>
       )}
       {notice && (
         <p role="status" className="system-alert">

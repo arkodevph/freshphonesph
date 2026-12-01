@@ -7,7 +7,16 @@ import WorkspaceProgress from "@/components/WorkspaceProgress";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell } from "@phosphor-icons/react";
+import Select from "./Select";
+import {
+  Bell,
+  CheckCircle,
+  ClipboardText,
+  CreditCard,
+  ChatCircle,
+  Users,
+  Files,
+} from "@phosphor-icons/react";
 import {
   getStaffAlerts,
   readAllStaffAlerts,
@@ -290,10 +299,12 @@ function StandardStaffAlerts({
       >
         <header className={styles.heading}>
           <div>
-            <h2>Staff alerts</h2>
+            <h2>
+              Notifications <span className={styles.unreadCount}>{unread}</span>
+            </h2>
             <p>
               {snapshot
-                ? `${unread} unread · ${snapshot.filteredCount} in this view`
+                ? `${snapshot.filteredCount} ${snapshot.filteredCount === 1 ? "update" : "updates"}`
                 : "Your tasks and reminders"}
             </p>
           </div>
@@ -312,64 +323,53 @@ function StandardStaffAlerts({
             {busy ? "Updating…" : "Mark all as read"}
           </button>
         </header>
-        <div className={styles.category}>
-          <label htmlFor={`${panelId}-category`}>Show</label>
-          <select
-            id={`${panelId}-category`}
-            value={scope}
-            onChange={(event) => {
-              setScope(event.target.value as StaffAlertScope);
-              setPage(1);
-              setActionError(null);
-            }}
-          >
-            {(
-              [
-                "all",
-                "tasks",
-                ...(canWorkflow ? ["workflow"] : []),
-                ...(canFinance ? ["finance"] : []),
-                ...(canResults ? ["results"] : []),
-                ...(canSupport ? ["support"] : []),
-                ...(canAccounts ? ["accounts"] : []),
-                ...(canEnrollments ? ["enrollments"] : []),
-              ] as StaffAlertScope[]
-            ).map((value) => {
-              return (
-                <option key={value} value={value}>
-                  {value === "all"
-                    ? "All alerts"
-                    : value === "workflow"
-                      ? "Workflow"
-                      : value === "enrollments"
-                        ? "Enrollments"
-                        : value === "tasks"
-                          ? "Tasks"
-                          : value === "finance"
-                            ? "Finance"
-                            : value === "support"
-                              ? "Support"
-                              : value === "accounts"
-                                ? "Accounts"
-                                : "Results"}
-                </option>
-              );
-            })}
-          </select>
-        </div>
         <div className={styles.controls}>
-          <label>
-            <input
-              type="checkbox"
-              checked={unreadOnly}
-              onChange={(event) => {
-                setUnreadOnly(event.target.checked);
+          <div className={styles.category}>
+            <span id={`${panelId}-category-label`} className={styles.srOnly}>
+              Alert category
+            </span>
+            <Select
+              id={`${panelId}-category`}
+              labelId={`${panelId}-category-label`}
+              value={scope}
+              fitViewport
+              options={[
+                { value: "all", label: "All activity" },
+                { value: "tasks", label: "Tasks" },
+                ...(canWorkflow
+                  ? [{ value: "workflow", label: "Workflow" }]
+                  : []),
+                ...(canFinance ? [{ value: "finance", label: "Finance" }] : []),
+                ...(canResults ? [{ value: "results", label: "Results" }] : []),
+                ...(canSupport ? [{ value: "support", label: "Support" }] : []),
+                ...(canAccounts
+                  ? [{ value: "accounts", label: "Accounts" }]
+                  : []),
+                ...(canEnrollments
+                  ? [{ value: "enrollments", label: "Enrollments" }]
+                  : []),
+              ]}
+              onValueChange={(value) => {
+                setScope(value as StaffAlertScope);
 
                 setPage(1);
+
+                setActionError(null);
               }}
             />
-            Unread only
-          </label>
+          </div>
+          <button
+            type="button"
+            aria-pressed={unreadOnly}
+            className={styles.unreadToggle}
+            onClick={() => {
+              setUnreadOnly(!unreadOnly);
+
+              setPage(1);
+            }}
+          >
+            Unread{unreadOnly && <CheckCircle size={14} />}
+          </button>
           <button
             type="button"
             disabled={loading}
@@ -471,7 +471,20 @@ function StandardStaffAlerts({
                       });
                     }}
                   >
-                    <span className={styles.dot} aria-hidden="true" />
+                    <span className={styles.activityIcon} aria-hidden="true">
+                      {alert.entity === "task" ? (
+                        <ClipboardText />
+                      ) : alert.entity === "payment" ? (
+                        <CreditCard />
+                      ) : alert.entity === "support" ? (
+                        <ChatCircle />
+                      ) : alert.entity === "account" ? (
+                        <Users />
+                      ) : (
+                        <Files />
+                      )}
+                      {!alert.readAt && <i />}
+                    </span>
                     <div>
                       <strong>{alert.title}</strong>
                       <p>{alert.message}</p>

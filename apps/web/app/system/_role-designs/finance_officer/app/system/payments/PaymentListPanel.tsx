@@ -199,15 +199,21 @@ export default function PaymentListPanel({
           id="finance-payment-queue"
           labelId="finance-queue-label"
           value={financeQueue}
-          options={Object.entries(financeQueueLabels).map(([value, label]) => ({
-            value,
-            label,
-          }))}
+          options={Object.entries(financeQueueLabels).map(([value, label]) => {
+            return {
+              value,
+              label,
+            };
+          })}
           onValueChange={(value) => {
             setFinanceQueue(value as FinancePaymentQueue | "all");
+
             setFocusedPayment(null);
+
             setFilter("");
+
             setProofFilter(false);
+
             resetPaymentPage();
           }}
         />
@@ -289,8 +295,12 @@ export default function PaymentListPanel({
               onChange={(event) => {
                 return setPaymentQuery(event.target.value);
               }}
-              onCompositionStart={() => setComposing(true)}
-              onCompositionEnd={() => setComposing(false)}
+              onCompositionStart={() => {
+                return setComposing(true);
+              }}
+              onCompositionEnd={() => {
+                return setComposing(false);
+              }}
               className={`${inputCls} client-picker-input`}
               placeholder="Client, batch, or reference…"
             />
@@ -340,14 +350,19 @@ export default function PaymentListPanel({
             id="finance-list-status"
             labelId="finance-list-status-label"
             value={financeQueue === "all" ? filter : ""}
-            options={FILTERS.map((f) => ({
-              value: f.value,
-              label: f.value ? f.label : "All statuses",
-            }))}
+            options={FILTERS.map((f) => {
+              return {
+                value: f.value,
+                label: f.value ? f.label : "All statuses",
+              };
+            })}
             onValueChange={(value) => {
               setFocusedPayment(null);
+
               setFinanceQueue("all");
+
               setFilter(value);
+
               resetPaymentPage();
             }}
           />

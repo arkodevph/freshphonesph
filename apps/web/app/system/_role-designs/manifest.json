@@ -1,72 +1,80 @@
 {
   "roles": {
     "ceo": {
-      "routes": ["/system", "/system/reports", "/system/assistant"],
+      "routes": [
+        "/system",
+        "/system/reports",
+        "/system/assistant"
+      ],
       "files": [
-        "app/system/_role-designs/ceo/app/system/page.tsx",
-        "app/system/_role-designs/ceo/components/WorkspaceProgress.tsx",
-        "app/system/_role-designs/ceo/components/workspace-progress.module.css",
+        "app/system/_role-designs/ceo/app/system/AssistantProgress.tsx",
+        "app/system/_role-designs/ceo/app/system/AssistantReportBrief.tsx",
+        "app/system/_role-designs/ceo/app/system/AssistantSidebar.tsx",
+        "app/system/_role-designs/ceo/app/system/AssistantStreamingText.tsx",
+        "app/system/_role-designs/ceo/app/system/CeoAssistant.tsx",
         "app/system/_role-designs/ceo/app/system/CeoDashboard.tsx",
-        "app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoDashboardLayout.tsx",
+        "app/system/_role-designs/ceo/app/system/CloudMark.tsx",
+        "app/system/_role-designs/ceo/app/system/assistant/page.tsx",
+        "app/system/_role-designs/ceo/app/system/ceo-assistant.module.css",
+        "app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoAssistantEntry.tsx",
         "app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoBalanceCard.tsx",
-        "app/system/_role-designs/ceo/app/system/ceo-portal.module.css",
+        "app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoBatchCommitments.tsx",
+        "app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoCollections.tsx",
+        "app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoCollectionsPanel.tsx",
+        "app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoDashboardFooter.tsx",
+        "app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoDashboardHeader.tsx",
+        "app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoDashboardLayout.tsx",
         "app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoLoading.tsx",
         "app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoMonthlyInsight.tsx",
-        "app/system/_role-designs/ceo/components/Select.tsx",
-        "app/system/_role-designs/ceo/components/Select.module.css",
-        "app/system/_role-designs/ceo/components/dropdown/HandlerSelect.tsx",
-        "app/system/_role-designs/ceo/components/dropdown/DropdownTooltip.tsx",
-        "app/system/_role-designs/ceo/components/dropdown/dropdown.module.css",
-        "app/system/_role-designs/ceo/components/WorkspacePopover.tsx",
+        "app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoPaymentActivity.tsx",
         "app/system/_role-designs/ceo/app/system/ceo-dashboard/MonthlyAmountChart.tsx",
         "app/system/_role-designs/ceo/app/system/ceo-dashboard/monthly-amount-chart.module.css",
-        "app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoPaymentActivity.tsx",
-        "app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoAssistantEntry.tsx",
-        "app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoCollectionsPanel.tsx",
-        "app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoCollections.tsx",
-        "app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoBatchCommitments.tsx",
-        "app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoDashboardHeader.tsx",
-        "app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoDashboardFooter.tsx",
-        "app/system/_role-designs/ceo/app/system/reports/page.tsx",
-        "app/system/_role-designs/ceo/app/system/reports/ReportsDashboard.tsx",
-        "app/system/_role-designs/ceo/app/system/reports/reports.module.css",
-        "app/system/_role-designs/ceo/app/system/reports/report-view.tsx",
-        "app/system/_role-designs/ceo/components/WorkspaceDetails.tsx",
-        "app/system/_role-designs/ceo/components/AnimatedDisclosure.tsx",
-        "app/system/_role-designs/ceo/components/animated-disclosure.module.css",
-        "app/system/_role-designs/ceo/app/system/reports/ReconciliationResults.tsx",
+        "app/system/_role-designs/ceo/app/system/ceo-portal.module.css",
+        "app/system/_role-designs/ceo/app/system/cloud-mark.module.css",
+        "app/system/_role-designs/ceo/app/system/page.tsx",
+        "app/system/_role-designs/ceo/app/system/reports/CategoryCharts.tsx",
+        "app/system/_role-designs/ceo/app/system/reports/InstallmentCharts.tsx",
+        "app/system/_role-designs/ceo/app/system/reports/InstallmentEarnings.tsx",
+        "app/system/_role-designs/ceo/app/system/reports/PaymentStatusChart.tsx",
         "app/system/_role-designs/ceo/app/system/reports/ReconciliationFigures.tsx",
-        "app/system/_role-designs/ceo/app/system/reports/reconciliation.module.css",
+        "app/system/_role-designs/ceo/app/system/reports/ReconciliationResults.tsx",
+        "app/system/_role-designs/ceo/app/system/reports/ReportFiltersPanel.tsx",
+        "app/system/_role-designs/ceo/app/system/reports/ReportHighlights.tsx",
+        "app/system/_role-designs/ceo/app/system/reports/ReportResultsPanel.tsx",
+        "app/system/_role-designs/ceo/app/system/reports/ReportSelect.tsx",
+        "app/system/_role-designs/ceo/app/system/reports/ReportTabs.tsx",
         "app/system/_role-designs/ceo/app/system/reports/ReportVisuals.tsx",
+        "app/system/_role-designs/ceo/app/system/reports/ReportsDashboard.tsx",
+        "app/system/_role-designs/ceo/app/system/reports/category-charts.module.css",
+        "app/system/_role-designs/ceo/app/system/reports/page.tsx",
+        "app/system/_role-designs/ceo/app/system/reports/reconciliation.module.css",
+        "app/system/_role-designs/ceo/app/system/reports/report-view.tsx",
+        "app/system/_role-designs/ceo/app/system/reports/reports.module.css",
+        "app/system/_role-designs/ceo/components/AnimatedDisclosure.tsx",
+        "app/system/_role-designs/ceo/components/DateInput.tsx",
+        "app/system/_role-designs/ceo/components/FormSelect.tsx",
+        "app/system/_role-designs/ceo/components/JiggIcons.tsx",
+        "app/system/_role-designs/ceo/components/Select.module.css",
+        "app/system/_role-designs/ceo/components/Select.tsx",
+        "app/system/_role-designs/ceo/components/SplitButton.module.css",
+        "app/system/_role-designs/ceo/components/SplitButton.tsx",
+        "app/system/_role-designs/ceo/components/WorkspaceDetails.tsx",
+        "app/system/_role-designs/ceo/components/WorkspaceNativeSelect.tsx",
+        "app/system/_role-designs/ceo/components/WorkspacePopover.tsx",
+        "app/system/_role-designs/ceo/components/WorkspaceProgress.tsx",
+        "app/system/_role-designs/ceo/components/animated-disclosure.module.css",
         "app/system/_role-designs/ceo/components/charts/BarChart.tsx",
         "app/system/_role-designs/ceo/components/charts/charts.module.css",
-        "app/system/_role-designs/ceo/app/system/reports/PaymentStatusChart.tsx",
-        "app/system/_role-designs/ceo/app/system/reports/ReportSelect.tsx",
-        "app/system/_role-designs/ceo/app/system/reports/ReportFiltersPanel.tsx",
-        "app/system/_role-designs/ceo/components/DateInput.tsx",
         "app/system/_role-designs/ceo/components/date-input.module.css",
-        "app/system/_role-designs/ceo/components/FormSelect.tsx",
+        "app/system/_role-designs/ceo/components/dropdown/DropdownTooltip.tsx",
+        "app/system/_role-designs/ceo/components/dropdown/HandlerSelect.tsx",
+        "app/system/_role-designs/ceo/components/dropdown/dropdown.module.css",
         "app/system/_role-designs/ceo/components/form-select.module.css",
-        "app/system/_role-designs/ceo/app/system/reports/ReportResultsPanel.tsx",
-        "app/system/_role-designs/ceo/components/SplitButton.tsx",
-        "app/system/_role-designs/ceo/components/SplitButton.module.css",
-        "app/system/_role-designs/ceo/app/system/reports/ReportTabs.tsx",
-        "app/system/_role-designs/ceo/app/system/reports/ReportHighlights.tsx",
-        "app/system/_role-designs/ceo/app/system/reports/InstallmentEarnings.tsx",
-        "app/system/_role-designs/ceo/app/system/assistant/page.tsx",
-        "app/system/_role-designs/ceo/app/system/CeoAssistant.tsx",
-        "app/system/_role-designs/ceo/components/WorkspaceNativeSelect.tsx",
+        "app/system/_role-designs/ceo/components/jiggicons-choreography.json",
+        "app/system/_role-designs/ceo/components/jiggicons-motion.ts",
+        "app/system/_role-designs/ceo/components/jiggicons.module.css",
         "app/system/_role-designs/ceo/components/workspace-native-select.module.css",
-        "app/system/_role-designs/ceo/app/system/AssistantReportBrief.tsx",
-        "app/system/_role-designs/ceo/app/system/ceo-assistant.module.css",
-        "app/system/_role-designs/ceo/app/system/AssistantProgress.tsx",
-        "app/system/_role-designs/ceo/app/system/CloudMark.tsx",
-        "app/system/_role-designs/ceo/app/system/cloud-mark.module.css",
-        "app/system/_role-designs/ceo/app/system/AssistantStreamingText.tsx",
-        "app/system/_role-designs/ceo/app/system/AssistantSidebar.tsx",
-        "app/system/_role-designs/ceo/app/system/reports/CategoryCharts.tsx",
-        "app/system/_role-designs/ceo/app/system/reports/category-charts.module.css",
-        "app/system/_role-designs/ceo/app/system/reports/InstallmentCharts.tsx"
+        "app/system/_role-designs/ceo/components/workspace-progress.module.css"
       ]
     },
     "system_admin": {
@@ -323,7 +331,9 @@
         "app/system/_role-designs/system_admin/app/system/reports/InstallmentCharts.tsx",
         "app/system/_role-designs/system_admin/app/system/catalog/catalog-controls.module.css",
         "app/system/_role-designs/system_admin/app/system/catalog/CatalogPhotoField.tsx",
-        "app/system/_role-designs/system_admin/app/system/catalog/CatalogPlanSwitch.tsx"
+        "app/system/_role-designs/system_admin/app/system/catalog/CatalogPlanSwitch.tsx",
+        "app/system/_role-designs/system_admin/components/AccountAvatar.tsx",
+        "app/system/_role-designs/system_admin/components/account-avatar.module.css"
       ]
     },
     "coo": {
@@ -582,7 +592,9 @@
         "app/system/_role-designs/coo/app/system/reports/InstallmentCharts.tsx",
         "app/system/_role-designs/coo/app/system/catalog/catalog-controls.module.css",
         "app/system/_role-designs/coo/app/system/catalog/CatalogPhotoField.tsx",
-        "app/system/_role-designs/coo/app/system/catalog/CatalogPlanSwitch.tsx"
+        "app/system/_role-designs/coo/app/system/catalog/CatalogPlanSwitch.tsx",
+        "app/system/_role-designs/coo/components/AccountAvatar.tsx",
+        "app/system/_role-designs/coo/components/account-avatar.module.css"
       ]
     },
     "batch_manager": {
@@ -772,7 +784,9 @@
         "app/system/_role-designs/batch_manager/app/system/reports/InstallmentCharts.tsx",
         "app/system/_role-designs/batch_manager/app/system/catalog/catalog-controls.module.css",
         "app/system/_role-designs/batch_manager/app/system/catalog/CatalogPhotoField.tsx",
-        "app/system/_role-designs/batch_manager/app/system/catalog/CatalogPlanSwitch.tsx"
+        "app/system/_role-designs/batch_manager/app/system/catalog/CatalogPlanSwitch.tsx",
+        "app/system/_role-designs/batch_manager/components/AccountAvatar.tsx",
+        "app/system/_role-designs/batch_manager/components/account-avatar.module.css"
       ]
     },
     "hr_payroll": {
@@ -1065,7 +1079,9 @@
         "app/system/_role-designs/finance_officer/app/system/clients/ClientsLoading.tsx",
         "app/system/_role-designs/finance_officer/app/system/reports/CategoryCharts.tsx",
         "app/system/_role-designs/finance_officer/app/system/reports/category-charts.module.css",
-        "app/system/_role-designs/finance_officer/app/system/reports/InstallmentCharts.tsx"
+        "app/system/_role-designs/finance_officer/app/system/reports/InstallmentCharts.tsx",
+        "app/system/_role-designs/finance_officer/components/AccountAvatar.tsx",
+        "app/system/_role-designs/finance_officer/components/account-avatar.module.css"
       ]
     },
     "records": {
@@ -1255,7 +1271,12 @@
         "app/system/_role-designs/records/app/system/reports/InstallmentCharts.tsx",
         "app/system/_role-designs/records/app/system/catalog/catalog-controls.module.css",
         "app/system/_role-designs/records/app/system/catalog/CatalogPhotoField.tsx",
-        "app/system/_role-designs/records/app/system/catalog/CatalogPlanSwitch.tsx"
+        "app/system/_role-designs/records/app/system/catalog/CatalogPlanSwitch.tsx",
+        "app/system/_role-designs/records/app/system/records-dashboard/useRecordsOverview.ts",
+        "app/system/_role-designs/records/app/system/records-dashboard/RecordsDashboard.tsx",
+        "app/system/_role-designs/records/app/system/records-dashboard/records-dashboard.module.css",
+        "app/system/_role-designs/records/components/AccountAvatar.tsx",
+        "app/system/_role-designs/records/components/account-avatar.module.css"
       ]
     },
     "kpi_officer": {
@@ -1340,7 +1361,9 @@
         "app/system/_role-designs/kpi_officer/app/system/tasks/task-detail-panel.module.css",
         "app/system/_role-designs/kpi_officer/app/system/reports/CategoryCharts.tsx",
         "app/system/_role-designs/kpi_officer/app/system/reports/category-charts.module.css",
-        "app/system/_role-designs/kpi_officer/app/system/reports/InstallmentCharts.tsx"
+        "app/system/_role-designs/kpi_officer/app/system/reports/InstallmentCharts.tsx",
+        "app/system/_role-designs/kpi_officer/components/AccountAvatar.tsx",
+        "app/system/_role-designs/kpi_officer/components/account-avatar.module.css"
       ]
     },
     "operations_coordinator": {
@@ -1445,7 +1468,9 @@
         "app/system/_role-designs/operations_coordinator/app/system/tasks/task-detail-panel.module.css",
         "app/system/_role-designs/operations_coordinator/app/system/reports/CategoryCharts.tsx",
         "app/system/_role-designs/operations_coordinator/app/system/reports/category-charts.module.css",
-        "app/system/_role-designs/operations_coordinator/app/system/reports/InstallmentCharts.tsx"
+        "app/system/_role-designs/operations_coordinator/app/system/reports/InstallmentCharts.tsx",
+        "app/system/_role-designs/operations_coordinator/components/AccountAvatar.tsx",
+        "app/system/_role-designs/operations_coordinator/components/account-avatar.module.css"
       ]
     },
     "csr": {
@@ -1654,7 +1679,9 @@
         "app/system/_role-designs/pioneer_agent/workspace.css",
         "app/system/_role-designs/pioneer_agent/app/system/reports/CategoryCharts.tsx",
         "app/system/_role-designs/pioneer_agent/app/system/reports/category-charts.module.css",
-        "app/system/_role-designs/pioneer_agent/app/system/reports/InstallmentCharts.tsx"
+        "app/system/_role-designs/pioneer_agent/app/system/reports/InstallmentCharts.tsx",
+        "app/system/_role-designs/pioneer_agent/components/AccountAvatar.tsx",
+        "app/system/_role-designs/pioneer_agent/components/account-avatar.module.css"
       ]
     },
     "agent": {

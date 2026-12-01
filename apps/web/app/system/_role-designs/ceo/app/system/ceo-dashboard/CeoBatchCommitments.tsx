@@ -4,7 +4,7 @@ import Link from "next/link";
 import { formatPeso } from "@/lib/currency";
 import styles from "@/app/system/_role-designs/ceo/app/system/ceo-portal.module.css";
 import { CeoPlaceholder } from "@/app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoLoading";
-import { FileText, ShieldCheck, Stack } from "@phosphor-icons/react";
+import { ShieldCheck, Stack } from "@phosphor-icons/react";
 import type { ExecutiveChartData } from "@freshphones/contracts";
 export default function CeoBatchCommitments({
   data,
@@ -122,14 +122,6 @@ export default function CeoBatchCommitments({
           <ShieldCheck aria-hidden="true" />
           Read-only reporting
         </span>
-      </div>
-      <div className={styles.reportLibrary}>
-        <div>
-          <FileText aria-hidden="true" />
-          <strong>Explore the full picture</strong>
-        </div>
-        <p>Payments · Collections · Reconciliation · Tasks · Support</p>
-        <Link href="/system/reports">Browse report library</Link>
       </div>
     </section>
   );

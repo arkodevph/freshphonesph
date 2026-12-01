@@ -22,7 +22,6 @@ export function CeoCollectionsSkeleton({ months }: { months: number }) {
           Pending <CeoPlaceholder width="8ch" />
         </span>
       </div>
-      <p className={styles.chartUnit}>PHP · select a month below to inspect</p>
       <div className={`${styles.plot} ${styles.placeholderPlot}`}>
         <span className={styles.placeholder} />
       </div>

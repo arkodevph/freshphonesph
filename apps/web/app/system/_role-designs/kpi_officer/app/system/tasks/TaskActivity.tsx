@@ -34,10 +34,15 @@ export default function TaskActivity({
   enabled: boolean;
 }) {
   const [events, setEvents] = useState<Event[] | null>(null);
+
   const [error, setError] = useState("");
+
   const [attempt, setAttempt] = useState(0);
+
   const refresh = useCallback(() => {
-    setAttempt((value) => value + 1);
+    setAttempt((value) => {
+      return value + 1;
+    });
   }, []);
 
   useLiveRecords(refresh, enabled);
@@ -48,7 +53,9 @@ export default function TaskActivity({
     }
 
     const controller = new AbortController();
+
     setEvents(null);
+
     setError("");
 
     void tsRequest<Event[]>(`/tasks/${taskId}/activity`, {
@@ -86,34 +93,39 @@ export default function TaskActivity({
       </p>
     );
   }
+
   if (!events.length) {
     return <p className={styles.activityState}>No activity recorded yet.</p>;
   }
 
   return (
     <ol className={styles.activity} aria-label="Task activity">
-      {events.map((event) => (
-        <li key={event.id}>
-          <span className={styles.actor} aria-hidden="true">
-            {event.actorName
-              .trim()
-              .split(/\s+/)
-              .filter(Boolean)
-              .map((part) => part[0])
-              .slice(0, 2)
-              .join("")}
-          </span>
-          <div>
-            <p>
-              <strong>{event.actorName}</strong>{" "}
-              {actions[event.action] ?? "updated the task"}
-            </p>
-            <time dateTime={event.createdAt}>
-              {formatDate(event.createdAt)}
-            </time>
-          </div>
-        </li>
-      ))}
+      {events.map((event) => {
+        return (
+          <li key={event.id}>
+            <span className={styles.actor} aria-hidden="true">
+              {event.actorName
+                .trim()
+                .split(/\s+/)
+                .filter(Boolean)
+                .map((part) => {
+                  return part[0];
+                })
+                .slice(0, 2)
+                .join("")}
+            </span>
+            <div>
+              <p>
+                <strong>{event.actorName}</strong>{" "}
+                {actions[event.action] ?? "updated the task"}
+              </p>
+              <time dateTime={event.createdAt}>
+                {formatDate(event.createdAt)}
+              </time>
+            </div>
+          </li>
+        );
+      })}
     </ol>
   );
 }

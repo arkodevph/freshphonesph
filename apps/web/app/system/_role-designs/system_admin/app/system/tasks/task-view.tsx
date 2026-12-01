@@ -4,7 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import styles from "@/app/system/_role-designs/system_admin/app/system/tasks/staff-tasks.module.css";
 
-export type Status = "TODO" | "IN_PROGRESS" | "SUBMITTED" | "DONE" | "CANCELLED";
+export type Status =
+  "TODO" | "IN_PROGRESS" | "SUBMITTED" | "DONE" | "CANCELLED";
 
 export type Priority = "LOW" | "MEDIUM" | "HIGH";
 
@@ -41,7 +42,12 @@ export type Page<T> = {
   pageSize: number;
 };
 
-export type Assignee = { id: string; name: string; role: string };
+export type Assignee = {
+  id: string;
+  name: string;
+  role: string;
+  image?: string | null;
+};
 
 export type Review = {
   id: string;

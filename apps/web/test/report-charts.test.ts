@@ -176,8 +176,9 @@ test("saved reconciliation charts omit missing adjustment fields instead of assu
   ]);
 
   assert.equal(
-    models[1].rows.find((row) => row.label === "Verified without schedule")
-      ?.value,
+    models[1].rows.find((row) => {
+      return row.label === "Verified without schedule";
+    })?.value,
     1,
   );
 
@@ -194,7 +195,13 @@ test("cancelled tasks remain accounted for without inventing submissions", () =>
     kind: "tasks",
     data: {
       total: 4,
-      byStatus: { TODO: 1, IN_PROGRESS: 0, SUBMITTED: 0, DONE: 1, CANCELLED: 2 },
+      byStatus: {
+        TODO: 1,
+        IN_PROGRESS: 0,
+        SUBMITTED: 0,
+        DONE: 1,
+        CANCELLED: 2,
+      },
       submitted: 1,
       late: 0,
       reviewed: 0,
@@ -202,9 +209,24 @@ test("cancelled tasks remain accounted for without inventing submissions", () =>
     },
   });
 
-  assert.equal(models[0].rows.find((row) => row.label === "Cancelled")?.value, 2);
+  assert.equal(
+    models[0].rows.find((row) => {
+      return row.label === "Cancelled";
+    })?.value,
+    2,
+  );
 
-  assert.equal(models[0].rows.reduce((sum, row) => sum + Number(row.value), 0), 4);
+  assert.equal(
+    models[0].rows.reduce((sum, row) => {
+      return sum + Number(row.value);
+    }, 0),
+    4,
+  );
 
-  assert.deepEqual(models[1].rows.map((row) => row.value), [1, 0, 3]);
+  assert.deepEqual(
+    models[1].rows.map((row) => {
+      return row.value;
+    }),
+    [1, 0, 3],
+  );
 });

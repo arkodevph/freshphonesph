@@ -111,6 +111,7 @@ before(async () => {
         email: `task-${key}-${suffix}@example.test`,
         role: role as Role,
         passwordHash,
+        image: key === "agent" ? "data:image/jpeg;base64,c3ludGhldGlj" : null,
         ...(supervisor ? { supervisorId: people.get(supervisor)!.id } : {}),
       },
     });
@@ -150,6 +151,41 @@ before(async () => {
 
 after(async () => {
   await app?.close();
+});
+
+test("task assignees expose scoped photos without private account fields", async () => {
+  const rows: {
+    id: string;
+    name: string;
+    role: string;
+    image: string | null;
+  }[] = await body(await request("pioneer", "/tasks/assignees"));
+
+  const agent = rows.find((row) => {
+    return row.id === people.get("agent")!.id;
+  });
+
+  assert.ok(agent);
+
+  assert.equal(agent.image, "data:image/jpeg;base64,c3ludGhldGlj");
+
+  assert.deepEqual(Object.keys(agent).sort(), ["id", "image", "name", "role"]);
+
+  assert.equal(
+    rows.find((row) => {
+      return row.id === people.get("peer")!.id;
+    })?.image,
+    null,
+  );
+
+  assert.equal(
+    rows.some((row) => {
+      return row.id === people.get("foreign")!.id;
+    }),
+    false,
+  );
+
+  assert.equal((await request("agent", "/tasks/assignees")).status, 403);
 });
 
 test("Agent gains only own submission; assignment and formal KPI review remain unavailable", async () => {

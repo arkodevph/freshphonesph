@@ -1,4 +1,5 @@
 import DoodleIcon from "./DoodleIcon";
+import { Calendar, Enrollment, Phone, Support } from "./JiggIcons";
 import PublicNavigationLink from "./PublicNavigationLink";
 import HeroLoop from "./HeroLoop";
 import HeroDeviceWord from "./HeroDeviceWord";
@@ -37,11 +38,11 @@ export default function Hero() {
           </p>
           <div className={styles.actions}>
             <a href="#units" className={styles.cta}>
-              <DoodleIcon name="phone-heart" size={28} />
+              <Phone width={28} height={28} />
               View available units
             </a>
             <PublicNavigationLink href="/enroll" className={styles.apply}>
-              <DoodleIcon name="application" size={28} />
+              <Enrollment width={28} height={28} />
               Apply to join
             </PublicNavigationLink>
           </div>
@@ -59,14 +60,14 @@ export default function Hero() {
             <p>On approved paluwagan batches</p>
           </li>
           <li className={`${styles.glassCard} ${styles.schedule}`}>
-            <DoodleIcon name="calendar-heart" size={24} />
+            <Calendar />
             <div>
               <strong>Clear schedules</strong>
               <p>Know each expected due date</p>
             </div>
           </li>
           <li className={`${styles.glassCard} ${styles.support}`}>
-            <DoodleIcon name="chat-heart" size={24} />
+            <Support />
             <div>
               <strong>Human support</strong>
               <p>From application to release</p>

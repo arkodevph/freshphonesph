@@ -1,5 +1,6 @@
 "use client";
 
+import CooActionDisclosure from "@/app/system/_role-designs/records/app/system/CooActionDisclosure";
 import { isBatchHandler } from "@/lib/handler-workspace";
 import {
   HandlerReceiptDialogs,
@@ -7,13 +8,7 @@ import {
 } from "@/app/system/_role-designs/records/app/system/payments/HandlerReceiptDialogs";
 import { usePaymentsWorkspace } from "@/app/system/payments/usePaymentsWorkspace";
 import SubmissionChecklist from "@/app/system/_role-designs/records/app/system/payments/SubmissionChecklist";
-import {
-  CheckCircle,
-  Receipt,
-  Wallet,
-  WarningCircle,
-  X,
-} from "@phosphor-icons/react";
+import { CheckCircle, WarningCircle, X } from "@phosphor-icons/react";
 import { Suspense } from "react";
 import { PaymentReviewDetails } from "@/app/system/_role-designs/records/components/PaymentReviewDetails";
 import { PaymentResultDetails } from "@/app/system/_role-designs/records/components/PaymentResultDetails";
@@ -116,33 +111,18 @@ export default function PaymentsPage() {
           }}
         />
       )}
-      <header className="glass mb-4 flex items-center gap-3 rounded-3xl px-5 py-3.5">
-        <span className="grid h-10 w-10 place-items-center rounded-2xl chrome">
-          <Receipt weight="fill" className="h-5 w-5 text-blue" />
-        </span>
-        <div>
-          <h1 className="font-display text-lg font-700 tracking-tight text-blue-ink">
-            Payments &amp; Finance
-          </h1>
-          <p className="text-xs text-ink-soft">
-            Record external payments · Finance verifies · only verified moves
-            the balance
-          </p>
-        </div>
-      </header>
 
       <HandlerReceiptDialogs flow={receiptFlow} />
       {isBatchHandler(me?.role) && <PaymentReceiptNotice flow={receiptFlow} />}
       <SubmissionChecklist enabled={Boolean(me && canRead)} />
-      <div className="mb-4 grid gap-4 lg:grid-cols-3">
-        {/* Record form */}
-        {canRecord && <RecordPaymentForm {...recordPaymentFormProps} />}
-
+      {canRecord && (
+        <CooActionDisclosure role={me?.role} title="Record a payment">
+          <RecordPaymentForm {...recordPaymentFormProps} />
+        </CooActionDisclosure>
+      )}
+      <CooActionDisclosure role={me?.role} title="Balance lookup">
         {/* Balance lookup */}
         <div className="glass rounded-3xl p-5">
-          <h2 className="mb-3 flex items-center gap-2 font-display font-700 text-blue-ink">
-            <Wallet weight="fill" className="h-4 w-4" /> Balance lookup
-          </h2>
           <div className="flex gap-2">
             <ClientPicker
               label="Balance client"
@@ -180,7 +160,7 @@ export default function PaymentsPage() {
             </dl>
           )}
         </div>
-      </div>
+      </CooActionDisclosure>
 
       <ReceiptViewerDialog {...receiptViewerDialogProps} />
 
@@ -191,10 +171,8 @@ export default function PaymentsPage() {
       {/* List */}
       <PaymentListPanel {...paymentListPanelProps} />
 
-      <p className="mt-3 text-center text-xs text-ink-soft">
-        {isBatchHandler(me?.role)
-          ? "Finance verification updates the customer's balance. Recorded claims await review."
-          : "Verify is Finance-only — a non-Finance account gets a 403 (enforced server-side)."}
+      <p className="records-context-note">
+        Only Finance-verified payments update client balances.
       </p>
     </>
   );

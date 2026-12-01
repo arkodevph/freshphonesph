@@ -14,6 +14,16 @@
   height: 64px;
 }
 
+.viewport {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 40;
+}
+
+:global([data-landing-version="2"]):has(:focus-visible) .viewport {
+  visibility: hidden;
+}
+
 .edge > div:nth-child(1) {
   backdrop-filter: blur(0.25px);
   mask-image: linear-gradient(

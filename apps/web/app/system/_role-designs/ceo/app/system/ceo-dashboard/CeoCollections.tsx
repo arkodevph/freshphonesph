@@ -38,7 +38,6 @@ export default function CeoCollections({ data }: { data: ExecutiveChartData }) {
           </strong>
         </span>
       </div>
-      <p className={styles.chartUnit}>PHP · select a month below to inspect</p>
       <div className={styles.plot}>
         {!lines.empty && (
           <div className={styles.collectionAxis} aria-hidden="true">

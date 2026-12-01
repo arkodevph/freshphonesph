@@ -952,6 +952,19 @@
   width: 18px;
   height: 18px;
 }
+.askCloudMark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+}
+.askCloudMark > span {
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
 .dashboard .askAiButton:hover {
   color: var(--system-surface);
   filter: brightness(0.94);
@@ -1745,4 +1758,590 @@
 .zeroLine {
   stroke: var(--ceo-chart-grid);
   stroke-width: 1;
+}
+
+/* Viraj Yesudas' modern CEO cover: a compact centre stack, tall left
+   analysis column and smaller right-hand panels. Shared workspace stays native. */
+.standardShell {
+  --ceo-glass: var(--system-surface);
+  --ceo-chrome: var(--system-surface);
+  --ceo-control: var(--workspace-control, var(--system-surface));
+  --ceo-control-hover: var(
+    --workspace-control-hover,
+    var(--system-accent-soft)
+  );
+  --ceo-edge: var(--system-border);
+  --ceo-control-edge: var(--system-border);
+  --ceo-rim: transparent;
+  --ceo-shadow: none;
+  --ceo-solid: var(--system-surface);
+  --ceo-menu: var(--system-surface);
+  --ceo-blue: var(--system-accent);
+  --ceo-lilac: #8d6bae;
+  --ceo-green: #16795b;
+  --ceo-amber: #9b650d;
+  --ceo-red: #b83e51;
+  --ceo-chart-track: rgb(100 110 130 / 12%);
+  --ceo-chart-grid: var(--system-border);
+}
+.standardShell .dashboard {
+  --ceo-panel: #fff;
+  --ceo-raised: #f3f5f9;
+  --ceo-panel-edge: #e0e4ed;
+  --ceo-chart-grid: #dfe4ee;
+  gap: 16px;
+  color: var(--system-text);
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+:global(html[data-system-theme="dark"]) .standardShell .dashboard {
+  --ceo-panel: #101010;
+  --ceo-raised: #181818;
+  --ceo-panel-edge: #292929;
+  --ceo-chart-grid: #303030;
+  --ceo-chart-track: rgb(255 255 255 / 8%);
+  --ceo-lilac: #bca6e5;
+  --ceo-green: #6bcba7;
+  --ceo-amber: #e4bc7c;
+  --ceo-red: #ef9cab;
+  --system-text: #f2f2f2;
+  --system-muted: #aaa;
+  --system-surface: #101010;
+  --system-border: #292929;
+  --system-accent-soft: #242424;
+  --ceo-control: #181818;
+  --ceo-control-hover: #242424;
+  --ceo-control-edge: #303030;
+  --ceo-solid: #101010;
+  --ceo-menu: #141414;
+}
+:global(html[data-system-theme="dark"])
+  .standardShell:has(.dashboard)
+  :global(.system-content) {
+  background: #000;
+}
+:global(html[data-system-theme="dark"]) .standardShell .dashboard .askAiButton {
+  background: #f2f2f2;
+  color: #111;
+  border-color: #f2f2f2;
+}
+:global(html[data-system-theme="dark"])
+  .standardShell
+  .dashboard
+  .askAiButton:is(:hover, :active) {
+  color: #111;
+}
+.overviewTitle {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+}
+.standardShell .intro {
+  padding: 0;
+  min-height: 44px;
+}
+.standardShell .overview {
+  grid-template-columns: minmax(210px, 1fr) minmax(0, 2.35fr) minmax(
+      210px,
+      0.95fr
+    );
+  grid-template-areas: "monthly balance rail" "monthly collections rail" "monthly batches rail";
+  gap: 12px;
+  align-items: start;
+}
+.standardShell .panel {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--ceo-panel-edge);
+  border-radius: 12px;
+  background: var(--ceo-panel);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.standardShell .panelHeading {
+  gap: 10px;
+}
+.standardShell .panelHeading h2 {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+}
+.standardShell .scopeLabel {
+  font-size: 11px;
+  line-height: 1.45;
+}
+.standardShell .periodSelect {
+  width: 108px;
+}
+.standardShell .periodSelect [role="combobox"] {
+  min-height: 40px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.standardShell .controlLabel {
+  font-size: 11px;
+}
+.metricStrip {
+  grid-area: balance;
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+.metricCard {
+  min-width: 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--ceo-raised);
+}
+.metricLabel {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 28px;
+}
+.metricLabel h2 {
+  color: var(--system-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+.metricLabel svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.metricValue {
+  margin: 6px 0 0;
+  min-height: 28px;
+  font-size: 24px;
+  line-height: 28px;
+  letter-spacing: -0.035em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.metricCard:first-child .metricValue {
+  font-size: 20px;
+}
+.metricCard .scopeLabel {
+  margin-top: 6px;
+  font-size: 10px;
+  line-height: 14px;
+}
+.standardShell .monthlyInsight {
+  grid-area: monthly;
+}
+.standardShell .monthlyInsight .panelHeading {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.standardShell .monthlyInsight .periodSelect {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.standardShell .monthlyInsight .controlLabel {
+  margin: 0;
+}
+.standardShell .monthlyInsight .periodSelect > :last-child {
+  flex: 1;
+  min-width: 0;
+}
+.standardShell .monthlyInsight .insightAmount {
+  margin-top: 24px;
+}
+.standardShell .monthlyInsight .insightAmount strong {
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+.standardShell .insightAmount > span {
+  font-size: 12px;
+  margin-top: 6px;
+}
+.standardShell .monthlyInsight .footnote {
+  margin-top: 16px;
+  font-size: 11px;
+}
+.monthRecordTitle {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 24px 0 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ceo-panel-edge);
+  font-size: 13px;
+  font-weight: 500;
+}
+.monthRecordTitle span {
+  color: var(--system-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+.monthRecordCounts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 12px;
+}
+.monthRecordCounts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.monthRecordCounts dt {
+  color: var(--system-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.monthRecordCounts dd {
+  font-size: 24px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+.monthlyReportLink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ceo-panel-edge);
+  font-size: 12px;
+}
+.monthlyReportLink svg {
+  width: 18px;
+  height: 18px;
+}
+.standardShell .collections {
+  grid-area: collections;
+}
+.standardShell .collections .panelHeading {
+  align-items: flex-start;
+}
+.standardShell .collections .collectionTotal {
+  margin-top: 14px;
+  gap: 8px;
+  align-items: baseline;
+}
+.standardShell .collectionTotal strong {
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.standardShell .collectionTotal span {
+  font-size: 11px;
+}
+.standardShell .collections .collectionReadout {
+  margin-top: 8px;
+  font-size: 11px;
+}
+.standardShell .collections .chartUnit {
+  margin-top: 10px;
+  font-size: 10px;
+}
+.standardShell .collections .plot {
+  height: 132px;
+  margin-top: 12px;
+  margin-left: 36px;
+}
+.standardShell .collections .months {
+  margin-left: 36px;
+}
+.standardShell .collections .months button {
+  min-height: 36px;
+  font-size: 11px;
+}
+.standardShell .collections .legend {
+  font-size: 11px;
+  margin-top: 4px;
+}
+.standardShell .collections .chartDetails {
+  margin-top: 10px;
+  font-size: 11px;
+}
+.standardShell .paymentStatus {
+  grid-area: activity;
+}
+.standardShell .activityTotal {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 20px 0 16px;
+}
+.standardShell .activityTotal strong {
+  font-size: 38px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.standardShell .activityTotal span {
+  font-size: 11px;
+}
+.statusDistribution {
+  display: flex;
+  height: 8px;
+  margin-bottom: 16px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--ceo-chart-track);
+}
+.statusDistribution > span {
+  min-width: 0;
+  flex-shrink: 0;
+}
+.standardShell .statusList {
+  gap: 0;
+}
+.standardShell .statusList > div {
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ceo-panel-edge);
+}
+.standardShell .statusList dt {
+  font-size: 11px;
+}
+.standardShell .statusList dd {
+  font-size: 16px;
+}
+.standardShell .statusList dd small {
+  font-size: 10px;
+  min-width: 26px;
+  margin-left: 6px;
+}
+.standardShell .paymentStatus .footnote {
+  margin-top: 16px;
+  font-size: 10px;
+}
+.standardShell .batchPanel {
+  grid-area: batches;
+  overflow: hidden;
+}
+.standardShell .batchPanel .panelHeading {
+  align-items: flex-start;
+}
+.standardShell .batchPanel .panelHeading .scopeLabel {
+  font-size: 10px;
+}
+.standardShell .batchTableWrap {
+  margin-top: 16px;
+}
+.standardShell .batchTable {
+  font-size: 11px;
+}
+.standardShell .batchTable :is(th, td) {
+  padding: 10px 0;
+  border-color: var(--ceo-panel-edge);
+}
+.standardShell .batchTable thead th {
+  font-size: 10px;
+  padding-top: 0;
+}
+.standardShell .batchIcon {
+  display: none;
+}
+.standardShell .batchComparison {
+  width: clamp(40px, 5vw, 70px);
+  height: 5px;
+}
+.standardShell .batchFoot {
+  margin: 12px 0 0;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.standardShell .batchFoot span:last-child {
+  display: none;
+}
+.standardShell .aiEntry {
+  grid-area: assistant;
+  gap: 12px;
+  padding: 18px;
+}
+.standardShell .aiEntryMark {
+  width: 72px;
+  height: 72px;
+  background: none;
+}
+.standardShell .aiEntryMark svg {
+  width: 36px;
+  height: 36px;
+}
+.standardShell .aiEntry .eyebrow {
+  font-size: 10px;
+}
+.standardShell .aiEntry h2 {
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.standardShell .aiEntry .reportButton {
+  width: 100%;
+  margin-top: 4px;
+  min-height: 40px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.cloudTakeawayHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.standardShell .cloudTakeawayHeader .aiEntryMark {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+}
+.standardShell .cloudTakeawayHeader h2 {
+  font-size: 15px;
+  margin-bottom: 3px;
+  letter-spacing: -0.02em;
+}
+.cloudBubble {
+  position: relative;
+  width: 100%;
+  padding: 14px;
+  border-radius: 4px 14px 14px;
+  background: var(--ceo-raised);
+}
+.cloudBubble::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 20px;
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  background: inherit;
+}
+.cloudBubble p {
+  position: relative;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.cloudBubble small {
+  display: block;
+  margin-top: 10px;
+  line-height: 1.5;
+}
+.standardShell .refreshButton {
+  display: inline-flex;
+  width: auto;
+  gap: 8px;
+  padding-inline: 14px;
+  border-radius: 10px;
+}
+.standardShell .askAiButton {
+  border-radius: 10px;
+  box-shadow: none;
+}
+.standardShell .pageFoot {
+  font-size: 10px;
+  gap: 8px 16px;
+  line-height: 1.6;
+}
+.standardShell .executiveRail {
+  grid-area: rail;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.standardShell .executiveRail > * {
+  grid-area: auto;
+}
+@media (max-width: 1250px) {
+  .standardShell .overview {
+    grid-template-columns: minmax(210px, 0.85fr) minmax(0, 2fr);
+    grid-template-areas: "monthly balance" "monthly collections" "rail batches";
+  }
+  .metricStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .metricLabel {
+    min-height: 16px;
+  }
+}
+@media (max-width: 760px) {
+  .standardShell .overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "balance balance" "collections collections" "monthly rail" "batches batches";
+  }
+  .metricStrip {
+    grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+  }
+  .standardShell .introActions {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 600px) {
+  .standardShell .overview {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "balance" "collections" "monthly" "activity" "batches" "assistant";
+    gap: 12px;
+  }
+  .standardShell .overview > * {
+    order: initial;
+  }
+  .standardShell .executiveRail {
+    display: contents;
+  }
+  .standardShell .executiveRail .paymentStatus {
+    grid-area: activity;
+  }
+  .standardShell .executiveRail .aiEntry {
+    grid-area: assistant;
+  }
+  .standardShell .intro {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .standardShell .introActions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .metricStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .metricCard:first-child .metricValue {
+    font-size: 22px;
+  }
+  .standardShell .panel {
+    padding: 18px 16px;
+  }
+  .standardShell .collections .panelHeading h2 {
+    max-width: 12ch;
+  }
+  .standardShell .collectionTotal strong {
+    font-size: 28px;
+  }
+  .standardShell .collections .plot {
+    height: 164px;
+    margin-left: 30px;
+  }
+  .standardShell .collections .months {
+    margin-left: 30px;
+  }
+  .standardShell .collections .months button {
+    min-height: 44px;
+  }
+  .standardShell .periodSelect [role="combobox"] {
+    min-height: 44px;
+  }
+  .standardShell .aiEntry {
+    gap: 12px;
+  }
+  .standardShell .batchFoot {
+    flex-wrap: wrap;
+  }
 }

@@ -44,7 +44,9 @@ export function useReportNavigation({
 
     window.addEventListener("popstate", restore);
 
-    return () => window.removeEventListener("popstate", restore);
+    return () => {
+      return window.removeEventListener("popstate", restore);
+    };
   }, [allowed, disabled]);
 
   function navigate(next: string) {

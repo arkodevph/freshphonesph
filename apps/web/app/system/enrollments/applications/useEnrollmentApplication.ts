@@ -16,7 +16,11 @@ import {
 import { ApiError } from "@/lib/ts-api";
 import { useLiveRecords } from "@/lib/useLiveRecords";
 
-export function useEnrollmentApplication(id: string, me: Me, preserveDraft = false) {
+export function useEnrollmentApplication(
+  id: string,
+  me: Me,
+  preserveDraft = false,
+) {
   const alive = useRef(false);
 
   const generation = useRef(0);
@@ -122,6 +126,7 @@ export function useEnrollmentApplication(id: string, me: Me, preserveDraft = fal
       ) {
         if (preserveDraft) {
           setStale(true);
+
           return;
         }
 
@@ -199,7 +204,11 @@ export function useEnrollmentApplication(id: string, me: Me, preserveDraft = fal
           clear();
         }
 
-        if (failure instanceof ApiError && failure.status === 409 && preserveDraft) {
+        if (
+          failure instanceof ApiError &&
+          failure.status === 409 &&
+          preserveDraft
+        ) {
           setStale(true);
         } else if (failure instanceof ApiError && failure.status === 409) {
           await load();

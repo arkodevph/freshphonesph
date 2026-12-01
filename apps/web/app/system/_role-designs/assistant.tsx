@@ -7,7 +7,9 @@ import RoleDesignLoading from "./RoleDesignLoading";
 
 const views = {
   ceo: dynamic(
-    () => import("@/app/system/_role-designs/ceo/app/system/assistant/page"),
+    () => {
+      return import("@/app/system/_role-designs/ceo/app/system/assistant/page");
+    },
     { loading: RoleDesignLoading },
   ),
 };

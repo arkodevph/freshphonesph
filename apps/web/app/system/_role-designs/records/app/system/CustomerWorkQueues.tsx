@@ -8,13 +8,6 @@ import {
 } from "@/lib/customer-work";
 import { useLiveRecords } from "@/lib/useLiveRecords";
 import { can, useMe } from "@/lib/useMe";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  FileText,
-  Headset,
-  Receipt,
-} from "@phosphor-icons/react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -22,17 +15,14 @@ const sections = {
   support: {
     title: "Customer concerns",
     description: "Open or in progress cases",
-    Icon: Headset,
   },
   documents: {
     title: "Document review",
     description: "Files submitted to Records",
-    Icon: FileText,
   },
   payments: {
     title: "Finance checks",
     description: "Payments awaiting verification",
-    Icon: Receipt,
   },
 } as const;
 
@@ -100,21 +90,14 @@ function WorkSection({
 
   useLiveRecords(load);
 
-  const { title, description, Icon } = sections[kind];
+  const { title, description } = sections[kind];
 
   const items = compact ? data?.results.slice(0, 3) : data?.results;
 
   return (
-    <section
-      id={kind}
-      className="glass rounded-3xl p-4 sm:p-5"
-      aria-label={title}
-    >
+    <section id={kind} className="records-work-queue" aria-label={title}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-violet-100 text-violet-700">
-            <Icon weight="duotone" className="h-5 w-5" />
-          </span>
           <div>
             <h3 className="font-display text-base font-700 text-blue-ink">
               {title}
@@ -123,8 +106,12 @@ function WorkSection({
           </div>
         </div>
         <span
-          className="rounded-full bg-violet-100 px-2.5 py-1 text-xs font-700 text-violet-700"
-          aria-label={`${data?.count ?? 0} ${title.toLowerCase()} waiting`}
+          className="records-work-count"
+          aria-label={
+            data
+              ? `${data.count} ${title.toLowerCase()} waiting`
+              : "Queue total unavailable"
+          }
         >
           {data?.count ?? "—"}
         </span>
@@ -134,7 +121,10 @@ function WorkSection({
           className="mt-4 rounded-xl bg-rose-100 p-3 text-sm text-rose-700"
           role="alert"
         >
-          {error}
+          {error}{" "}
+          <button type="button" disabled={loading} onClick={load}>
+            Try again
+          </button>
         </p>
       )}
       {loading && !data ? (
@@ -143,18 +133,13 @@ function WorkSection({
           label="Loading queue…"
         />
       ) : !items?.length && !error ? (
-        <p className="mt-4 rounded-xl bg-white/60 p-3 text-sm text-ink-soft">
-          Nothing waiting here.
-        </p>
+        <p className="records-work-empty">No documents awaiting review.</p>
       ) : (
         <ol className="mt-4 space-y-2">
           {items?.map((item) => {
             return (
               <li key={item.id}>
-                <Link
-                  href={item.href}
-                  className="group flex items-center justify-between gap-3 rounded-xl border border-violet-100 bg-white/75 p-3 transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
-                >
+                <Link href={item.href} className="records-work-row">
                   <span className="min-w-0">
                     <strong className="block truncate text-sm text-blue-ink">
                       {item.clientName}
@@ -166,7 +151,6 @@ function WorkSection({
                   </span>
                   <span className="flex shrink-0 items-center gap-2 text-xs font-700 text-violet-700">
                     <span>{waitingFor(item.waitingSince)}</span>
-                    <ArrowUpRight weight="bold" aria-hidden="true" />
                   </span>
                 </Link>
               </li>
@@ -179,7 +163,7 @@ function WorkSection({
           href={`/system/customer-work#${kind}`}
           className="mt-3 inline-flex items-center gap-1 text-xs font-700 text-violet-700 hover:underline"
         >
-          View all {data?.count} <ArrowRight weight="bold" aria-hidden="true" />
+          View all {data?.count}
         </Link>
       )}
       {!compact && data && data.count > 20 && (

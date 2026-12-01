@@ -2,7 +2,7 @@
 
 import { useMe } from "@/lib/useMe";
 import WorkspaceProgress from "@/app/system/_role-designs/records/components/WorkspaceProgress";
-import StaffDashboard from "@/app/system/_role-designs/records/app/system/StaffDashboard";
+import RecordsDashboard from "./records-dashboard/RecordsDashboard";
 
 export default function DashboardPage() {
   const me = useMe();
@@ -11,5 +11,5 @@ export default function DashboardPage() {
     return <WorkspaceProgress label="Loading workspace…" />;
   }
 
-  return <StaffDashboard key={me.id} />;
+  return <RecordsDashboard key={me.id} me={me} />;
 }

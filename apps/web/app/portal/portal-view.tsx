@@ -79,8 +79,8 @@ export const portalNav = [
 
 export const mobileNav = [
   { id: "overview", label: "Home", icon: House },
-  { id: "membership", label: "Unit", icon: Package },
-  { id: "schedule", label: "Plan", icon: CalendarBlank },
+  { id: "membership", label: "My unit", icon: Package },
+  { id: "schedule", label: "Schedule", icon: CalendarBlank },
   { id: "payments", label: "Payments", icon: Wallet },
 ] as const;
 

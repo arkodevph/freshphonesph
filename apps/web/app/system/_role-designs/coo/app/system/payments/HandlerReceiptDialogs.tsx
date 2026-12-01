@@ -140,59 +140,61 @@ export function HandlerReceiptDialogs({ flow }: { flow: HandlerReceiptFlow }) {
             flow.answer(false);
           }}
         >
-          {(close) => (
-            <>
-              <div className={styles.body}>
-                <p>
-                  The payment will stay pending. Attach proof later before
-                  Records and Finance can approve it. It will not change the
-                  client’s balance.
-                </p>
-                <dl className={styles.summary}>
-                  <div>
-                    <dt>Client</dt>
-                    <dd>{confirmation.client}</dd>
-                  </div>
-                  <div>
-                    <dt>Amount</dt>
-                    <dd className={styles.amount}>
-                      {formatPeso(confirmation.amount)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Payment date</dt>
-                    <dd>{confirmation.date}</dd>
-                  </div>
-                  <div>
-                    <dt>Method</dt>
-                    <dd>{confirmation.method}</dd>
-                  </div>
-                  {confirmation.reference && (
-                    <div className={styles.wide}>
-                      <dt>Reference</dt>
-                      <dd>{confirmation.reference}</dd>
+          {(close) => {
+            return (
+              <>
+                <div className={styles.body}>
+                  <p>
+                    The payment will stay pending. Attach proof later before
+                    Records and Finance can approve it. It will not change the
+                    client’s balance.
+                  </p>
+                  <dl className={styles.summary}>
+                    <div>
+                      <dt>Client</dt>
+                      <dd>{confirmation.client}</dd>
                     </div>
-                  )}
-                </dl>
-              </div>
-              <footer className={styles.actions}>
-                <button type="button" data-initial-focus onClick={close}>
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  className={styles.primary}
-                  onClick={() => {
-                    flow.answer(true);
-                  }}
-                >
-                  {confirmation.editing
-                    ? "Save without proof"
-                    : "Record without proof"}
-                </button>
-              </footer>
-            </>
-          )}
+                    <div>
+                      <dt>Amount</dt>
+                      <dd className={styles.amount}>
+                        {formatPeso(confirmation.amount)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Payment date</dt>
+                      <dd>{confirmation.date}</dd>
+                    </div>
+                    <div>
+                      <dt>Method</dt>
+                      <dd>{confirmation.method}</dd>
+                    </div>
+                    {confirmation.reference && (
+                      <div className={styles.wide}>
+                        <dt>Reference</dt>
+                        <dd>{confirmation.reference}</dd>
+                      </div>
+                    )}
+                  </dl>
+                </div>
+                <footer className={styles.actions}>
+                  <button type="button" data-initial-focus onClick={close}>
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.primary}
+                    onClick={() => {
+                      flow.answer(true);
+                    }}
+                  >
+                    {confirmation.editing
+                      ? "Save without proof"
+                      : "Record without proof"}
+                  </button>
+                </footer>
+              </>
+            );
+          }}
         </ReceiptDialog>
       )}
       {flow.open && (
@@ -202,100 +204,104 @@ export function HandlerReceiptDialogs({ flow }: { flow: HandlerReceiptFlow }) {
           busy={flow.busy}
           onClose={flow.close}
         >
-          {(close) => (
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
+          {(close) => {
+            return (
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
 
-                void flow.upload();
-              }}
-            >
-              <div className={styles.body}>
-                {flow.target && (
-                  <>
-                    <p>
-                      This payment is already recorded. Attach its receipt here
-                      to continue the review.
-                    </p>
-                    <dl className={styles.summary}>
-                      <div>
-                        <dt>Client</dt>
-                        <dd>{flow.target.client_name || "Selected client"}</dd>
-                      </div>
-                      <div>
-                        <dt>Amount</dt>
-                        <dd className={styles.amount}>
-                          {formatPeso(flow.target.amount)}
-                        </dd>
-                      </div>
-                      <div className={styles.wide}>
-                        <dt>Payment</dt>
-                        <dd>{flow.target.id}</dd>
-                      </div>
-                    </dl>
-                    {acceptsReceipt(flow.target) && (
-                      <label className={styles.file}>
-                        Receipt image
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          disabled={flow.busy}
-                          onChange={(event) => {
-                            flow.selectFile(event.target.files?.[0] ?? null);
+                  void flow.upload();
+                }}
+              >
+                <div className={styles.body}>
+                  {flow.target && (
+                    <>
+                      <p>
+                        This payment is already recorded. Attach its receipt
+                        here to continue the review.
+                      </p>
+                      <dl className={styles.summary}>
+                        <div>
+                          <dt>Client</dt>
+                          <dd>
+                            {flow.target.client_name || "Selected client"}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Amount</dt>
+                          <dd className={styles.amount}>
+                            {formatPeso(flow.target.amount)}
+                          </dd>
+                        </div>
+                        <div className={styles.wide}>
+                          <dt>Payment</dt>
+                          <dd>{flow.target.id}</dd>
+                        </div>
+                      </dl>
+                      {acceptsReceipt(flow.target) && (
+                        <label className={styles.file}>
+                          Receipt image
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            disabled={flow.busy}
+                            onChange={(event) => {
+                              flow.selectFile(event.target.files?.[0] ?? null);
 
-                            event.target.value = "";
-                          }}
-                        />
-                        <small>
-                          JPG, PNG or WebP · up to 5 MB. Scanning is optional.
-                        </small>
-                      </label>
-                    )}
-                    {flow.file && (
-                      <div className={styles.preview}>
-                        {flow.preview && (
-                          <img
-                            src={flow.preview}
-                            alt="Receipt selected for this payment"
+                              event.target.value = "";
+                            }}
                           />
-                        )}
-                        <span>{flow.file.name}</span>
-                      </div>
-                    )}
-                  </>
-                )}
-                {flow.error && (
-                  <p role="alert" className={styles.error}>
-                    {flow.error}
-                  </p>
-                )}
-                {flow.busy && <p role="status">Attaching receipt…</p>}
-              </div>
-              <footer className={styles.actions}>
-                <button
-                  type="button"
-                  data-initial-focus
-                  disabled={flow.busy}
-                  onClick={close}
-                >
-                  {flow.target ? "Cancel" : "Close"}
-                </button>
-                {flow.target && acceptsReceipt(flow.target) && (
+                          <small>
+                            JPG, PNG or WebP · up to 5 MB. Scanning is optional.
+                          </small>
+                        </label>
+                      )}
+                      {flow.file && (
+                        <div className={styles.preview}>
+                          {flow.preview && (
+                            <img
+                              src={flow.preview}
+                              alt="Receipt selected for this payment"
+                            />
+                          )}
+                          <span>{flow.file.name}</span>
+                        </div>
+                      )}
+                    </>
+                  )}
+                  {flow.error && (
+                    <p role="alert" className={styles.error}>
+                      {flow.error}
+                    </p>
+                  )}
+                  {flow.busy && <p role="status">Attaching receipt…</p>}
+                </div>
+                <footer className={styles.actions}>
                   <button
-                    type="submit"
-                    className={styles.primary}
-                    disabled={!flow.file || flow.busy}
+                    type="button"
+                    data-initial-focus
+                    disabled={flow.busy}
+                    onClick={close}
                   >
-                    {flow.busy
-                      ? "Attaching…"
-                      : flow.error && flow.file
-                        ? "Retry upload"
-                        : "Attach proof"}
+                    {flow.target ? "Cancel" : "Close"}
                   </button>
-                )}
-              </footer>
-            </form>
-          )}
+                  {flow.target && acceptsReceipt(flow.target) && (
+                    <button
+                      type="submit"
+                      className={styles.primary}
+                      disabled={!flow.file || flow.busy}
+                    >
+                      {flow.busy
+                        ? "Attaching…"
+                        : flow.error && flow.file
+                          ? "Retry upload"
+                          : "Attach proof"}
+                    </button>
+                  )}
+                </footer>
+              </form>
+            );
+          }}
         </ReceiptDialog>
       )}
     </>

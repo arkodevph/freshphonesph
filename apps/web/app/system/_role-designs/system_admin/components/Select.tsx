@@ -25,6 +25,7 @@ type Props = {
   options: readonly Option[];
   onValueChange: (value: string) => void;
   disabled?: boolean;
+  required?: boolean;
   fitViewport?: boolean;
   animate?: boolean;
   descriptionId?: string;
@@ -48,6 +49,7 @@ function StandardSelect({
   options,
   onValueChange,
   disabled = false,
+  required = false,
   fitViewport = false,
   renderLabel,
 
@@ -398,6 +400,7 @@ function StandardSelect({
         role="combobox"
         aria-haspopup="listbox"
         aria-expanded={expanded}
+        aria-required={required || undefined}
         aria-controls={expanded ? listId : undefined}
         aria-labelledby={labelId}
         aria-describedby={descriptionId}

@@ -1,4 +1,5 @@
 "use client";
+
 import type { Me } from "@/lib/api";
 import { can } from "@/lib/useMe";
 import { useExecutiveCharts } from "@/app/system/useExecutiveCharts";
@@ -8,8 +9,11 @@ import FinanceDashboardLayout from "./FinanceDashboardLayout";
 
 function FinanceDashboardView({ me }: { me: Me }) {
   const overview = useFinanceOverview();
+
   const chart = useExecutiveCharts();
+
   const activity = useFinanceActivity();
+
   return (
     <FinanceDashboardLayout
       name={me.full_name.trim().split(/\s+/)[0]}
@@ -19,6 +23,7 @@ function FinanceDashboardView({ me }: { me: Me }) {
     />
   );
 }
+
 export default function FinanceDashboard({ me }: { me: Me }) {
   return can(me, "PAYMENT_VERIFY") ? (
     <FinanceDashboardView me={me} />

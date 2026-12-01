@@ -11,8 +11,11 @@ import styles from "./batch-manager-dashboard.module.css";
 
 export default function BatchManagerBatches() {
   const [status, setStatus] = useState("ACTIVE");
+
   const [selected, setSelected] = useState<RecordId | null>(null);
+
   const { data, error, pending, refresh } = useBatchManagerBatches(status);
+
   return (
     <section
       className={styles.panel}
@@ -33,16 +36,20 @@ export default function BatchManagerBatches() {
           ["ACTIVE", "Active"],
           ["PLANNED", "Forming"],
           ["", "All batches"],
-        ].map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={status === value}
-            onClick={() => setStatus(value)}
-          >
-            {label}
-          </button>
-        ))}
+        ].map(([value, label]) => {
+          return (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={status === value}
+              onClick={() => {
+                return setStatus(value);
+              }}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
       {error ? (
         <div className={styles.error} role="alert">
@@ -55,13 +62,15 @@ export default function BatchManagerBatches() {
         <BatchCardsSkeleton />
       ) : data.items.length ? (
         <div className={styles.batchGrid}>
-          {data.items.map((batch) => (
-            <BatchManagerBatchCard
-              key={batch.id}
-              batch={batch}
-              onOpen={setSelected}
-            />
-          ))}
+          {data.items.map((batch) => {
+            return (
+              <BatchManagerBatchCard
+                key={batch.id}
+                batch={batch}
+                onOpen={setSelected}
+              />
+            );
+          })}
         </div>
       ) : (
         <div className={styles.empty}>
@@ -92,7 +101,9 @@ export default function BatchManagerBatches() {
           kind="batch"
           id={selected}
           mode="edit"
-          onClose={() => setSelected(null)}
+          onClose={() => {
+            return setSelected(null);
+          }}
           onSaved={() => {
             void refresh();
           }}

@@ -16,8 +16,31 @@ import { creativeIcon, playCreativeIcon } from "./jiggicons-motion";
 // Copied source and licence: generated/jiggicons/.
 const glassIcons: Record<string, JiggiconData> = icons;
 
+// Tint material colors only. White reflections and black/white masks must retain
+// their original luminance so the layered glass keeps its highlights and depth.
+const pinkGlassColors: Record<string, string> = {
+  "#e3e3e5": "var(--jigg-glass-light)",
+  "#bbbbc0": "var(--jigg-glass-base)",
+  "#5b5b5e": "var(--jigg-glass-core-light)",
+  "#161617": "var(--jigg-glass-core-dark)",
+  "#fbfbfc": "var(--jigg-glass-pale)",
+  "#d9d9de": "var(--jigg-glass-soft)",
+};
+
 function glassIcon(name: string) {
   const icon = creativeIcon(glassIcons[name]);
+
+  const glassMarkup = icon.svg.glass!.markup.replace(
+    /#(?:e3e3e5|bbbbc0|5b5b5e|161617|fbfbfc|d9d9de)\b/g,
+    (color) => {
+      return pinkGlassColors[color];
+    },
+  );
+
+  const pinkIcon: JiggiconData = {
+    ...icon,
+    svg: { glass: { ...icon.svg.glass!, markup: glassMarkup } },
+  };
 
   return function GlassIcon({ className, ...props }: SVGProps<SVGSVGElement>) {
     const ref = useRef<SVGSVGElement>(null);
@@ -77,7 +100,7 @@ function glassIcon(name: string) {
         data-variant="glass"
         {...props}
         ref={ref}
-        dangerouslySetInnerHTML={{ __html: markupOf(icon, "glass", uid) }}
+        dangerouslySetInnerHTML={{ __html: markupOf(pinkIcon, "glass", uid) }}
       />
     );
   };

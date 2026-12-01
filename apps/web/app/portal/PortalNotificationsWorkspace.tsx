@@ -10,6 +10,7 @@ import { ArrowRight, Bell } from "@/components/SolarIcons";
 import type { Dispatch, RefObject, SetStateAction } from "react";
 import { NotificationRecordPanel } from "./NotificationRecordPanel";
 import styles from "./portal.module.css";
+import layout from "./portal-layout.module.css";
 import { PortalLoadingRows } from "./PortalSkeleton";
 
 type Props = {
@@ -57,7 +58,9 @@ export default function PortalNotificationsWorkspace({
         className={styles.sectionCard}
         aria-labelledby="notifications-title"
       >
-        <div className={styles.sectionHeading}>
+        <div
+          className={`${styles.sectionHeading} ${layout.notificationHeader}`}
+        >
           <span className={`${styles.sectionIcon} ${styles.notificationIcon}`}>
             <Bell aria-hidden="true" />
           </span>

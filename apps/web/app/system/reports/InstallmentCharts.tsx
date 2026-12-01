@@ -10,7 +10,9 @@ export default function InstallmentCharts({
   report: InstallmentEarningsReport;
 }) {
   const rows = [...report.items]
-    .sort((a, b) => Number(b.scheduledAmount) - Number(a.scheduledAmount))
+    .sort((a, b) => {
+      return Number(b.scheduledAmount) - Number(a.scheduledAmount);
+    })
     .slice(0, 6);
 
   const known = Math.max(
@@ -28,14 +30,16 @@ export default function InstallmentCharts({
         title="Scheduled obligations"
         note={`PHP · six largest ${report.groupBy === "members" ? "members" : "batches"} on this page. Obligations, not received payments or profit.`}
         unit="money"
-        rows={rows.map((row) => ({
-          label:
-            report.groupBy === "members"
-              ? `${row.memberName ?? "Member"} · ${row.batchCode}`
-              : row.batchCode,
-          value: row.scheduledAmount,
-          tone: "blue",
-        }))}
+        rows={rows.map((row) => {
+          return {
+            label:
+              report.groupBy === "members"
+                ? `${row.memberName ?? "Member"} · ${row.batchCode}`
+                : row.batchCode,
+            value: row.scheduledAmount,
+            tone: "blue",
+          };
+        })}
       />
       <ChartFrame
         title="Schedule coverage"

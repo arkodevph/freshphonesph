@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import styles from "@/app/system/_role-designs/ceo/app/system/ceo-portal.module.css";
-import { ArrowsClockwise, ShieldCheck, Sparkle } from "@phosphor-icons/react";
+import { ArrowsClockwise } from "@phosphor-icons/react";
+import { CloudMark } from "../CloudMark";
 export default function CeoDashboardHeader({
-  name,
   pending,
   error,
   hasData,
@@ -20,22 +20,15 @@ export default function CeoDashboardHeader({
     <>
       <header className={styles.intro}>
         <div>
-          <p className={styles.eyebrow}>Your business, in perspective</p>
-          <h1>Good day, {name.split(" ")[0]}.</h1>
-          <p className={styles.subtitle}>
-            A clear view of collections, commitments, and what needs a closer
-            look.
-          </p>
+          <h2 className={styles.overviewTitle}>Business overview</h2>
         </div>
         <div className={styles.introActions}>
           <Link href="/system/assistant" className={styles.askAiButton}>
-            <Sparkle aria-hidden="true" weight="fill" />
+            <span className={styles.askCloudMark}>
+              <CloudMark />
+            </span>
             Ask Cloud
           </Link>
-          <span className={styles.accessBadge}>
-            <ShieldCheck aria-hidden="true" />
-            Owner / CEO
-          </span>
           <button
             type="button"
             className={`${styles.iconButton} ${styles.refreshButton}`}

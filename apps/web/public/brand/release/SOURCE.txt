@@ -1,0 +1,16 @@
+Fresh Phones release truck
+
+Model: delivery.glb, Kenney Car Kit 3.0 (CC0).
+Creator: Kenney, https://kenney.nl/assets/car-kit
+Downloaded 2026-11-27 from the same Bevy asset mirror used for the solar project:
+https://github.com/bevyengine/bevy_asset_files/tree/main/kenney/car-kit
+License retained in Kenney-LICENSE.txt.
+
+Adaptations: blue cargo texture, Fresh Phones logo decal, turning wheels and
+small suspension movement. Rendered to a transparent 660 x 420 animated WebP:
+72 frames at 24 fps, 3 seconds, infinite loop. Static WebP is frame zero.
+The logo belongs to Fresh Phones PH. This is decorative animation; it does not
+represent shipment tracking or change the customer's recorded release status.
+
+Source/render evidence:
+/home/nami/.agent-reach/design-references/freshphones-kenney-truck-20261127

@@ -27,7 +27,10 @@ export default function CeoCollectionsPanel({
       aria-labelledby="collections-title"
     >
       <header className={styles.panelHeading}>
-        <h2 id="collections-title">Total collections</h2>
+        <div>
+          <h2 id="collections-title">Total collections</h2>
+          <p className={styles.scopeLabel}>{period}</p>
+        </div>
         <div className={styles.periodSelect}>
           <span id="collection-period-label" className={styles.controlLabel}>
             Period
@@ -50,7 +53,6 @@ export default function CeoCollectionsPanel({
           />
         </div>
       </header>
-      <p className={styles.scopeLabel}>{period}</p>
       {data ? (
         <CeoCollections key={`${data.dateFrom}:${data.dateTo}`} data={data} />
       ) : !error ? (

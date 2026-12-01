@@ -7,6 +7,7 @@ import type { INestApplication } from "@nestjs/common";
 import { createApp } from "../src/app";
 import { Database } from "../src/database";
 import { hashPassword, tokenHash } from "../src/auth/password";
+import sharp from "sharp";
 
 const url = process.env.TEST_DATABASE_URL;
 
@@ -59,6 +60,40 @@ function totp(uri: string) {
 
 class Browser {
   cookies = new Map<string, string>();
+  async uploadPhoto(
+    bytes?: Buffer,
+    mime = "image/png",
+    target = base,
+    originHeader = origin,
+    extraField = false,
+  ) {
+    const body = new FormData();
+
+    if (bytes) {
+      body.set(
+        "image",
+        new Blob([new Uint8Array(bytes)], { type: mime }),
+        "profile.png",
+      );
+    }
+
+    if (extraField) {
+      body.set("id", randomUUID());
+    }
+
+    return fetch(`${target}/api/auth/profile-photo`, {
+      method: "POST",
+      headers: {
+        Origin: originHeader,
+        Cookie: [...this.cookies]
+          .map(([key, value]) => {
+            return `${key}=${value}`;
+          })
+          .join("; "),
+      },
+      body,
+    });
+  }
   async call(
     path: string,
     body?: unknown,
@@ -712,5 +747,303 @@ test("session revocation, access changes, and inactive accounts invalidate sessi
         expiresAt: new Date(Date.now() + 1000),
       },
     }),
+  );
+});
+
+test("personal profile validates input, audits only the caller and preserves access fields", async () => {
+  const identity = await person("RECORDS");
+
+  const browser = new Browser();
+
+  await browser.login(identity);
+
+  const before = await db.user.findUniqueOrThrow({
+    where: { id: identity.id },
+  });
+
+  const updated = await browser.call("/auth/profile", {
+    name: "  Profile Test Staff  ",
+  });
+
+  assert.equal(updated.status, 200, await updated.clone().text());
+
+  assert.equal((await updated.json()).name, "Profile Test Staff");
+
+  const after = await db.user.findUniqueOrThrow({ where: { id: identity.id } });
+
+  assert.equal(after.role, before.role);
+
+  assert.equal(after.email, before.email);
+
+  assert.equal(after.version, before.version + 1);
+
+  assert.ok(
+    await db.auditEntry.findFirst({
+      where: {
+        actorId: identity.id,
+        recordId: identity.id,
+        action: "profile.updated",
+      },
+    }),
+  );
+
+  for (const body of [
+    { name: " " },
+    { name: "x".repeat(101) },
+    { name: "Hidden\u0000Name" },
+    { name: "Test", role: "OWNER" },
+    { name: "Test", id: randomUUID() },
+  ]) {
+    assert.equal((await browser.call("/auth/profile", body)).status, 400);
+  }
+
+  assert.equal(
+    (await new Browser().call("/auth/profile", { name: "Anonymous" })).status,
+    401,
+  );
+
+  assert.equal(
+    (
+      await browser.call("/auth/profile", { name: "CSRF" }, base, {
+        Origin: "https://evil.example",
+      })
+    ).status,
+    403,
+  );
+
+  await db.user.update({
+    where: { id: identity.id },
+    data: { name: before.name },
+  });
+});
+
+test("personal profile requires MFA when enforced and denies customer edits", async () => {
+  const staff = await person();
+
+  const browser = new Browser();
+
+  await browser.login(staff, enforcedBase);
+
+  assert.equal(
+    (await browser.call("/auth/profile", { name: "Before MFA" }, enforcedBase))
+      .status,
+    412,
+  );
+
+  const member = await db.member.create({
+    data: {
+      name: "Synthetic Profile Customer",
+      email: "profile-customer@example.test",
+      phone: "09000000000",
+    },
+  });
+
+  const batch = await db.batch.create({
+    data: {
+      code: `PROFILE-${randomUUID()}`,
+      model: "Synthetic phone",
+      startDate: new Date("2026-01-01"),
+      endDate: new Date("2026-12-31"),
+    },
+  });
+
+  const client = await db.client.create({
+    data: {
+      memberId: member.id,
+      name: member.name,
+      email: member.email,
+      phone: member.phone,
+      batchId: batch.id,
+    },
+  });
+
+  const customer = await db.user.create({
+    data: {
+      name: "Synthetic Profile Customer",
+      email: `profile-${randomUUID()}@example.test`,
+      passwordHash: hash,
+      role: "CUSTOMER",
+      memberId: member.id,
+      clientId: client.id,
+    },
+  });
+
+  const customerBrowser = new Browser();
+
+  await customerBrowser.login(customer);
+
+  assert.equal(
+    (await customerBrowser.call("/auth/profile", { name: "Changed" })).status,
+    403,
+  );
+
+  const photo = await sharp({
+    create: { width: 20, height: 30, channels: 3, background: "#90aacc" },
+  })
+    .png()
+    .toBuffer();
+
+  assert.equal((await customerBrowser.uploadPhoto(photo)).status, 200);
+
+  assert.match(
+    (
+      await customerBrowser.call("/auth/me").then((response) => {
+        return response.json();
+      })
+    ).image,
+    /^data:image\/jpeg;base64,/,
+  );
+});
+
+test("own profile photo persists, preserves account access, audits without image data and removes idempotently", async () => {
+  const user = await person("RECORDS");
+
+  const other = await person();
+
+  const browser = new Browser();
+
+  await browser.login(user);
+
+  const photo = await sharp({
+    create: { width: 40, height: 60, channels: 3, background: "#aa66dd" },
+  })
+    .png()
+    .toBuffer();
+
+  const response = await browser.uploadPhoto(photo);
+
+  assert.equal(response.status, 200, await response.clone().text());
+
+  const updated = await response.json();
+
+  assert.match(updated.image, /^data:image\/jpeg;base64,/);
+
+  const stored = await db.user.findUniqueOrThrow({ where: { id: user.id } });
+
+  assert.equal(stored.image, updated.image);
+
+  assert.equal(stored.name, user.name);
+
+  assert.equal(stored.role, user.role);
+
+  assert.equal(stored.email, user.email);
+
+  assert.equal(
+    (await db.user.findUniqueOrThrow({ where: { id: other.id } })).image,
+    other.image,
+  );
+
+  const audit = await db.auditEntry.findFirstOrThrow({
+    where: { actorId: user.id, action: "profile.photo_updated" },
+  });
+
+  assert.equal(audit.recordId, user.id);
+
+  assert.deepEqual(audit.after, { hasImage: true });
+
+  assert.ok(!JSON.stringify(audit).includes("base64"));
+
+  await browser.call("/auth/logout", {});
+
+  await browser.login(user);
+
+  assert.equal(
+    (await (await browser.call("/auth/me")).json()).image,
+    updated.image,
+  );
+
+  assert.equal(
+    (await browser.call("/auth/profile-photo/remove", {})).status,
+    200,
+  );
+
+  assert.equal(
+    (await db.user.findUniqueOrThrow({ where: { id: user.id } })).image,
+    null,
+  );
+
+  const removed = await db.user.findUniqueOrThrow({ where: { id: user.id } });
+
+  assert.equal(
+    (await browser.call("/auth/profile-photo/remove", {})).status,
+    200,
+  );
+
+  assert.equal(
+    (await db.user.findUniqueOrThrow({ where: { id: user.id } })).version,
+    removed.version,
+  );
+});
+
+test("profile photo HTTP endpoints reject unauthorized, invalid, cross-account, cross-origin and pre-MFA requests", async () => {
+  const user = await person();
+
+  const browser = new Browser();
+
+  await browser.login(user);
+
+  const png = await sharp({
+    create: { width: 8, height: 8, channels: 3, background: "#abc" },
+  })
+    .png()
+    .toBuffer();
+
+  assert.equal((await new Browser().uploadPhoto(png)).status, 401);
+
+  assert.equal(
+    (await new Browser().call("/auth/profile-photo/remove", {})).status,
+    401,
+  );
+
+  assert.equal((await browser.uploadPhoto()).status, 400);
+
+  assert.equal((await browser.uploadPhoto(png, "image/jpeg")).status, 400);
+
+  assert.equal(
+    (await browser.uploadPhoto(Buffer.from("not a picture"))).status,
+    400,
+  );
+
+  assert.equal((await browser.uploadPhoto(png, "image/svg+xml")).status, 400);
+
+  assert.equal(
+    (await browser.uploadPhoto(Buffer.alloc(5 * 1024 * 1024 + 1))).status,
+    413,
+  );
+
+  assert.equal(
+    (await browser.uploadPhoto(png, "image/png", base, origin, true)).status,
+    400,
+  );
+
+  assert.equal(
+    (await browser.uploadPhoto(png, "image/png", base, "https://evil.example"))
+      .status,
+    403,
+  );
+
+  assert.equal(
+    (await browser.call("/auth/profile-photo/remove", { id: user.id })).status,
+    400,
+  );
+
+  const enforcedBrowser = new Browser();
+
+  await enforcedBrowser.login(user, enforcedBase);
+
+  assert.equal(
+    (await enforcedBrowser.uploadPhoto(png, "image/png", enforcedBase)).status,
+    412,
+  );
+
+  assert.equal(
+    (await enforcedBrowser.call("/auth/profile-photo/remove", {}, enforcedBase))
+      .status,
+    412,
+  );
+
+  assert.equal(
+    (await db.user.findUniqueOrThrow({ where: { id: user.id } })).image,
+    null,
   );
 });

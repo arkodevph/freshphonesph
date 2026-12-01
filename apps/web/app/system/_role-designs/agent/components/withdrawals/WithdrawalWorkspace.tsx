@@ -40,6 +40,7 @@ export function WithdrawalWorkspace({
 
   useEffect(() => {
     const status = new URLSearchParams(window.location.search).get("status");
+
     if (withdrawalStatuses.includes(status as WithdrawalStatus)) {
       state.setStatus(status as WithdrawalStatus);
     }
@@ -119,7 +120,8 @@ export function WithdrawalWorkspace({
         <header className={styles.header}>
           <h1>Member withdrawals</h1>
           <p>
-            Review member requests and forward them to the COO. Installments continue until a replacement joins.
+            Review member requests and forward them to the COO. Installments
+            continue until a replacement joins.
           </p>
         </header>
       )}

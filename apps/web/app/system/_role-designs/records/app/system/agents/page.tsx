@@ -9,7 +9,6 @@ import WorkspaceNativeSelect from "@/app/system/_role-designs/records/components
 import CooActionDisclosure from "@/app/system/_role-designs/records/app/system/CooActionDisclosure";
 import { useToastNotice } from "@/lib/useToastNotice";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { ShieldCheck } from "@phosphor-icons/react";
 import { agentSchema } from "@freshphones/contracts";
 import {
   addDirectoryAgent,
@@ -165,18 +164,6 @@ export default function AgentsPage() {
 
   return (
     <>
-      <header className="glass mb-4 flex items-center gap-3 rounded-3xl px-5 py-3.5">
-        <ShieldCheck className="h-6 w-6 text-blue" weight="fill" />
-        <div>
-          <h1 className="font-display text-lg font-700 text-blue-ink">
-            Agents
-          </h1>
-          <p className="text-xs text-ink-soft">
-            Recognized representatives for batch assignment and public
-            verification
-          </p>
-        </div>
-      </header>
       {error && (
         <p
           role="alert"

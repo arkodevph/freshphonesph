@@ -497,7 +497,9 @@ export default function ReportsDashboard({
             type="button"
             className={styles.backLink}
             disabled={Boolean(busy)}
-            onClick={() => navigation.back(kind)}
+            onClick={() => {
+              return navigation.back(kind);
+            }}
           >
             <CaretLeft aria-hidden="true" />
             Back to {names[kind]}

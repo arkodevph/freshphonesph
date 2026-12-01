@@ -1,3 +1,5 @@
+import { RecordsOverviewController } from "./records/records-overview.controller";
+import { RecordsOverviewService } from "./records/records-overview.service";
 import { AgentNetworkController } from "./records/agent-network.controller";
 import { AgentNetworkService } from "./records/agent-network.service";
 import { PersonnelController } from "./personnel/personnel.controller";
@@ -164,6 +166,7 @@ export async function createApp(config: Config = readConfig()) {
         AgentNetworkController,
         RoleWorkspaceController,
         PioneerOverviewController,
+        RecordsOverviewController,
         WithdrawalsController,
         GcashHistoryController,
         AgentsController,
@@ -206,6 +209,7 @@ export async function createApp(config: Config = readConfig()) {
         AgentNetworkService,
         RoleWorkspaceService,
         PioneerOverviewService,
+        RecordsOverviewService,
         WithdrawalsService,
         GcashHistoryService,
         GcashPdfService,

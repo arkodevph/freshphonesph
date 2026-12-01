@@ -1,4 +1,4 @@
-/* Materials and palette come directly from the customer/Handler glass theme. */
+/* Personal settings: quiet sections, focused forms and a readable device list. */
 .page {
   --security-error-bg: #fff0f0;
   --security-error: #a51a3a;
@@ -21,7 +21,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
-  max-width: 1200px;
+  max-width: 1000px;
   margin: auto;
 }
 .brand {
@@ -53,20 +53,19 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  border: 1px solid var(--portal-border);
-  border-radius: 999px;
-  padding: 9px 16px;
+  border-radius: 8px;
+  padding: 9px 12px;
   color: var(--portal-accent);
   font-size: 13px;
   font-weight: 650;
 }
 .wrap {
-  max-width: 1264px;
+  max-width: 1064px;
   margin: auto;
-  padding: 32px;
+  padding: 48px 32px;
 }
 .intro {
-  margin-bottom: 26px;
+  margin-bottom: 36px;
 }
 .intro .eyebrow {
   margin: 0 0 8px;
@@ -77,13 +76,13 @@
   text-transform: uppercase;
 }
 .page h1 {
-  font-size: clamp(28px, 3vw, 34px);
+  font-size: clamp(26px, 3vw, 32px);
   font-weight: 650;
   letter-spacing: -0.04em;
   line-height: 1.2;
 }
 .page h2 {
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 650;
   letter-spacing: -0.035em;
   line-height: 1.3;
@@ -103,32 +102,48 @@
 }
 .contentGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 22px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
   align-items: start;
 }
 .securityColumn {
   display: grid;
   min-width: 0;
-  gap: 22px;
+  gap: 0;
 }
 .contentGrid[data-has-password="false"] {
   grid-template-columns: minmax(0, 1fr);
 }
 .contentGrid[data-has-password="false"] .securityColumn {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
 }
 .card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+  column-gap: 64px;
   min-width: 0;
-  border-radius: 28px;
-  padding: 24px;
+  border-top: 1px solid var(--portal-border);
+  padding: 32px 0 40px;
+}
+.sectionIntro,
+.sectionBody {
+  min-width: 0;
+}
+.sectionIntro > p {
+  max-width: 32ch;
+  margin-top: 12px;
+  color: var(--portal-muted);
+}
+.sectionBody > p {
+  color: var(--portal-muted);
 }
 .cardHeading {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 14px;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 0;
 }
 .cardHeading > div {
   min-width: 0;
@@ -136,35 +151,37 @@
 .sectionIcon {
   display: inline-grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 24px;
+  height: 24px;
   flex: 0 0 auto;
-  border: 1px solid var(--portal-border);
-  border-radius: 12px;
-  background: var(--portal-accent-soft);
-  color: var(--portal-accent);
+  color: var(--portal-muted);
 }
 .sectionIcon svg {
-  width: 21px;
-  height: 21px;
+  width: 20px;
+  height: 20px;
 }
 .statusBadge {
   display: inline-flex;
   margin-top: 7px;
-  border-radius: 999px;
-  padding: 3px 9px;
   color: var(--portal-muted);
-  background: var(--portal-surface-alt);
-  font-size: 11px;
+  font-size: 13px;
+}
+.statusBadge::before {
+  content: "";
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: currentColor;
 }
 .statusBadge[data-enabled="true"] {
-  color: var(--portal-accent);
-  background: var(--portal-accent-soft);
+  color: var(--security-positive);
 }
 .card form {
   display: grid;
   gap: 16px;
-  margin-top: 22px;
+  margin-top: 0;
 }
 .card label {
   display: grid;
@@ -189,7 +206,7 @@
   justify-content: center;
   min-height: 44px;
   border: 1px solid var(--portal-border);
-  border-radius: 999px;
+  border-radius: 10px;
   padding: 10px 16px;
   background: var(--portal-surface);
   color: var(--portal-accent);
@@ -201,7 +218,9 @@
   justify-self: start;
 }
 .page .primaryButton {
-  background: var(--portal-accent-soft);
+  background: var(--portal-text);
+  color: var(--portal-bg);
+  border-color: transparent;
 }
 .page .dangerButton {
   color: var(--security-error);
@@ -209,6 +228,25 @@
 .page button:disabled {
   opacity: 0.55;
   cursor: default;
+}
+.page button,
+.workspaceLink,
+.card input {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    opacity 160ms ease;
+}
+.page button:not(:disabled):hover,
+.workspaceLink:hover {
+  background: var(--portal-surface-alt);
+}
+.page .primaryButton:not(:disabled):hover {
+  background: var(--portal-text);
+  opacity: 0.85;
+}
+.page button:not(:disabled):active {
+  opacity: 0.7;
 }
 .page :focus-visible {
   outline: 3px solid var(--portal-accent);
@@ -293,24 +331,62 @@
 .sessions {
   list-style: none;
   padding: 0;
-  margin: 20px 0;
+  margin: 12px 0 0;
 }
 .sessions li {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 12px;
   border-top: 1px solid var(--portal-border);
-  padding: 14px 0;
+  padding: 18px 0;
+}
+.sessions li[data-current="true"] {
+  border-top: 0;
+  padding: 16px;
+  margin: 0 0 12px;
+  border-radius: 12px;
+  background: var(--portal-surface-alt);
+}
+.sessionIdentity {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.sessionIdentity > svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  color: var(--portal-muted);
+}
+.sessionIdentity > div {
+  min-width: 0;
+}
+.sessionIdentity strong {
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.currentSession {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--security-positive);
+}
+.sessions button {
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  padding-inline: 10px;
 }
 .sessions p {
   margin: 6px 0 0;
   color: var(--portal-muted);
   font-size: 12px;
 }
-.card > .sessionSummary {
-  margin-top: 16px;
+.sessionSummary {
+  margin-top: 0;
   font-size: 12px;
 }
 .sessionPagination {
@@ -333,8 +409,10 @@
 .page footer {
   display: flex;
   justify-content: flex-end;
-  margin-top: 22px;
+  margin-top: 0;
   padding-bottom: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--portal-border);
 }
 .passwordFields {
   display: grid;
@@ -388,9 +466,18 @@
   --security-error: #ffb5c2;
 }
 @media (max-width: 900px) {
-  .contentGrid,
-  .contentGrid[data-has-password="false"] .securityColumn {
+  .card {
+    column-gap: 32px;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+  }
+}
+@media (max-width: 640px) {
+  .card {
     grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .sectionIntro > p {
+    max-width: none;
   }
 }
 @media (max-width: 500px) {
@@ -402,33 +489,72 @@
     gap: 14px;
   }
   .workspaceLink {
-    width: 100%;
+    padding-inline: 0;
   }
   .wrap {
-    padding: 24px 12px;
+    padding: 32px 20px;
   }
   .intro {
-    padding: 0 8px;
-    margin-bottom: 22px;
+    padding: 0;
+    margin-bottom: 28px;
   }
   .card {
-    padding: 20px;
-    border-radius: 24px;
+    padding: 28px 0 32px;
   }
   .sectionIcon {
-    width: 36px;
-    height: 36px;
+    width: 24px;
+    height: 24px;
   }
   .cardHeading {
     gap: 10px;
   }
   .page h2 {
-    font-size: 18px;
+    font-size: 17px;
   }
   .recovery {
     padding: 14px;
   }
   .recovery ul {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Personal account settings share the header's neutral palette. */
+:global(html[data-system-theme])
+  .page.page[data-glass-portal][data-security-page] {
+  --portal-bg: #fff;
+  --portal-surface: #fff;
+  --portal-surface-alt: #f5f5f5;
+  --portal-border: #e5e5e5;
+  --portal-text: #202020;
+  --portal-muted: #666;
+  --portal-accent: #202020;
+  --portal-accent-soft: #f1f1f1;
+  --security-positive: #267348;
+  --glass-fill: #fafafa;
+  --glass-chrome: #fff;
+  --glass-edge: #e5e5e5;
+  --glass-light: transparent;
+}
+:global(html[data-system-theme="dark"])
+  .page.page[data-glass-portal][data-security-page] {
+  --portal-bg: #000;
+  --portal-surface: #0b0b0b;
+  --portal-surface-alt: #181818;
+  --portal-border: #2b2b2b;
+  --portal-text: #f2f2f2;
+  --portal-muted: #aaa;
+  --portal-accent: #f2f2f2;
+  --portal-accent-soft: #202020;
+  --security-positive: #8ccea2;
+  --glass-fill: #111;
+  --glass-chrome: #0b0b0b;
+  --glass-edge: #2b2b2b;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page button,
+  .workspaceLink,
+  .card input {
+    transition: none;
   }
 }

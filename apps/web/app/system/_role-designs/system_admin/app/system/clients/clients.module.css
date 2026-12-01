@@ -205,3 +205,22 @@
   outline: 2px solid var(--system-accent);
   outline-offset: 2px;
 }
+
+.documentRow:has(> .documentCell > details:not([open])) {
+  display: none;
+}
+.tableScroll .table .documentRow > .documentCell,
+.workspace.workspace .table.table .documentRow > .documentCell {
+  padding: 0;
+  border: 0;
+}
+.documentPanel {
+  position: sticky;
+  left: 0;
+  width: min(calc(100% - 32px), calc(100vw - 64px));
+  margin: 0 16px 16px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--system-surface);
+  text-align: left;
+}

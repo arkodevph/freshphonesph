@@ -186,3 +186,79 @@ Animation reference captures, original source, integrity script and browser chec
 
 All work stays local and uncommitted. User acceptance, physical devices and
 production deployment remain unverified.
+
+## Public landing header and hero — November 26 follow-up
+
+The user requested the existing authored icons on the public homepage shown in
+`/tmp/codex-clipboard-rHEF1Y.png`. `Navbar` now uses Lock for login, Send for
+enrollment and the matching glass objects in Explore/mobile navigation. `Hero`
+uses Phone and Send for its actions and Calendar/Headset for service highlights.
+The certification shield remains because this library has no matching shield;
+primitive menu/close/caret controls also retain their established meaning.
+
+Preserve the supplied composition, blue/pink palette, typography, control sizes,
+labels and destinations. Old whole-SVG hover/press transforms exclude the authored
+icons so their individual layers can perform their object-specific actions.
+Existing control feedback and the shared reduced-motion/cleanup behavior remain.
+No runtime/artwork changes or new dependency. Implementation/preview evidence and
+reference brief: `.local/public-jiggicons-20261126/` (ignored local artifacts).
+
+
+### All public icons — scope correction
+
+The user clarified this applies throughout the public website, not only the
+navigation/hero. `DoodleIcon` now maps all thirteen legacy names to the authored
+glass set; story illustrations, process cards, benefits, catalog, reviews, FAQ,
+enrollment, inquiry/support/about and the login back-link inherit it. The original
+pink-heart sprite is no longer rendered by that component. Existing names remain
+as a compatibility interface. The certification marker now uses the matching
+security object from the shared set under this expanded direction. Brand logos,
+form indicators and primitive disclosure/search/password controls keep their
+functional semantics. Global wrapper shake explicitly excludes glass icons.
+
+## Pink glass material — November 26
+
+User direction: continue replacements using pink glassmorphism. The shared
+`JiggIcons` wrapper now maps six material colors to rose/pink CSS variables after
+the existing object-specific rig adaptations. The 25 icons and all public legacy
+`DoodleIcon` mappings inherit this material. White reflections, black/white masks,
+opacity, geometry and animations retain their source behavior. Dark mode has a
+brighter pink material palette; the previous whole-icon inversion is removed to
+preserve pink hue and white highlights. Licensed generated artwork/runtime are
+unchanged. Small disclosure/search/password controls keep their functional glyphs.
+
+Verification artifacts and material reference brief:
+`.local/pink-glass-20261126/`. Vault storage was unavailable during this follow-up;
+local evidence remains available independently of brain persistence.
+
+Pink-material acceptance: all 25 icons at 24/56px in both themes pass 50 motion
+checks plus unique-ID and reduced-motion checks. Optimized build
+`rb399jUud8LgryN620HYX` passes TypeScript and 72 pages, running in
+`.next-preview-a` at localhost:3000. Seven public routes, 390/320px overflow,
+staff light/dark palette and hover motion, and reduced motion pass with no
+runtime errors. Existing local PostgreSQL/API restored after machine restart;
+health reports database connected. Physical devices remain unverified.
+
+## Public homepage lower viewport blur — November 26
+
+The user repeated that the soft lower edge seen on Jiggicons belongs on the
+public Fresh Phones homepage, referencing `/tmp/codex-clipboard-qheDUT.png`.
+`LandingPage` now reuses `ProgressiveBlur` with an optional viewport variant:
+a fixed 64px lower edge, seven existing masks, 0.25–16px backdrop blur and no
+added tint. The sidebar variant retains its existing positioning. The overlay
+passes pointer events, is decorative and hides while a homepage element has
+keyboard-visible focus. Footer scroll space lets the final links clear the edge.
+
+Keep the effect attached to the viewport as the public page scrolls; the hero's
+existing cloud/sky opacity fade alone does not implement this request. Reference
+and verification artifacts: `.local/public-lower-blur-20261126/`. Brain persistence
+is blocked by the storage mount's emergency read-only state and I/O errors; the
+local session must be saved after recovery.
+
+Verified optimized preview `qMkGykxfULwj8aGgcM6A_` in `.next-preview-b` at
+localhost:3000: compilation, full TypeScript and 73 generated pages pass. Nine
+live checks pass, including seven masks/strengths, fixed 64px geometry,
+click-through, native keyboard focus hiding, scrolling and footer clearance.
+Inspected desktop 1705px, 390px and 320px captures plus scrolled/footer views;
+console reports zero messages. No new motion; the existing reduced-motion path
+remains. Physical devices and user acceptance remain unverified.

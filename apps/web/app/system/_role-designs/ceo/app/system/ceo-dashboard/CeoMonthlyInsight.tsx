@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { Reports } from "@/app/system/_role-designs/ceo/components/JiggIcons";
 import { useState } from "react";
 import type { ExecutiveChartData } from "@freshphones/contracts";
 import { formatPeso } from "@/lib/currency";
@@ -28,6 +30,13 @@ export default function CeoMonthlyInsight({
   const amounts = [
     { label: "Verified", value: month?.verifiedAmount, tone: "verified" },
     { label: "Pending", value: month?.pendingAmount, tone: "pending" },
+  ];
+
+  const records = [
+    { label: "Verified", value: month?.verifiedPayments },
+    { label: "Awaiting review", value: month?.pendingPayments },
+    { label: "Clarification", value: month?.clarificationPayments },
+    { label: "Rejected", value: month?.rejectedPayments },
   ];
 
   return (
@@ -88,7 +97,10 @@ export default function CeoMonthlyInsight({
             {Number(month?.verifiedAmount) === 0 &&
             Number(month?.pendingAmount) === 0
               ? "No collections recorded this month."
-              : "Pending isn’t collected. Stripes mark negative corrections."}
+              : Number(month?.verifiedAmount) < 0 ||
+                  Number(month?.pendingAmount) < 0
+                ? "Pending isn’t collected. Stripes mark negative corrections."
+                : "Pending isn’t collected."}
           </p>
         </>
       ) : (
@@ -100,6 +112,25 @@ export default function CeoMonthlyInsight({
               : "Loading monthly figures…"}
         </p>
       )}
+      <h3 className={styles.monthRecordTitle}>
+        Payment records <span>Selected month</span>
+      </h3>
+      <dl className={styles.monthRecordCounts}>
+        {records.map(({ label, value }) => {
+          return (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>
+                {value ?? (loading ? <CeoPlaceholder width="2ch" /> : "—")}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+      <Link href="/system/reports" className={styles.monthlyReportLink}>
+        <Reports aria-hidden="true" />
+        Browse report library
+      </Link>
     </section>
   );
 }

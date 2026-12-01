@@ -1679,7 +1679,7 @@
   padding: 10px 14px;
   border-radius: 10px;
   background: var(--portal-accent, #5548ff);
-  color: #fff;
+  color: var(--portal-on-accent, #fff);
   font-size: 14px;
   font-weight: 800;
   cursor: pointer;
@@ -1776,9 +1776,10 @@
   cursor: pointer;
 }
 .appearanceOptions button[aria-pressed="true"] {
-  border-color: var(--portal-accent, #5548ff);
-  background: var(--portal-accent-soft, #eeecff);
-  color: var(--portal-accent, #5548ff);
+  border-color: var(--portal-border);
+  background: var(--portal-surface);
+  color: var(--portal-text);
+  font-weight: 800;
 }
 .appearanceOptions button span {
   flex: 1;
@@ -3285,7 +3286,7 @@
   flex-basis: 34px;
   border-radius: 50%;
   background: var(--portal-avatar);
-  color: #fff;
+  color: var(--portal-text);
   font-family: inherit;
   font-size: 10px;
   font-weight: 800;
@@ -3924,7 +3925,7 @@
 .shell .attentionState button,
 .shell .balanceCta {
   background: var(--portal-accent);
-  color: #fff;
+  color: var(--portal-on-accent, #fff);
 }
 .shell .supportForm button[type="submit"] {
   align-self: start;
@@ -4147,8 +4148,8 @@
     color: var(--portal-muted);
   }
   .shell .mobileNavActive {
-    background: var(--portal-accent-soft);
-    color: var(--portal-accent);
+    background: var(--portal-surface-alt);
+    color: var(--portal-text);
   }
   .shell .intro {
     margin: 20px 0 16px;
@@ -4182,7 +4183,7 @@
   .shell .moreAccountAvatar {
     border-radius: 50%;
     background: var(--portal-avatar);
-    color: #fff;
+    color: var(--portal-text);
   }
   .shell .moreLogout {
     border-color: var(--portal-border);
@@ -5646,18 +5647,22 @@
 }
 
 .membershipSelector {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 20px;
   max-width: 100%;
 }
 
 .membershipSelector label {
-  font-weight: 700;
+  color: var(--portal-muted);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .membershipSelector select {
-  width: min(100%, 580px);
+  width: min(100%, 360px);
   min-width: 0;
   min-height: 44px;
   padding: 10px 12px;
@@ -5668,9 +5673,23 @@
   font: inherit;
 }
 
-.membershipSelector p {
+.searchEmpty {
   margin: 0;
-  font-size: 14px;
+  padding: 12px 8px;
+  color: var(--portal-muted);
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .membershipSelector {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .membershipSelector select {
+    width: 100%;
+    font-size: 16px;
+  }
 }
 
 .sidebarNav:focus-within + :global([data-progressive-blur]) {

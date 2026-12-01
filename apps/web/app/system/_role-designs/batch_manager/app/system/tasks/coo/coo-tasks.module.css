@@ -1197,3 +1197,25 @@
     min-height: 44px;
   }
 }
+
+.assigneeOption {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.assigneeOption > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.assigneeAvatar {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border: 1px solid var(--system-border);
+  border-radius: 50%;
+  background: var(--system-accent-soft);
+  color: var(--system-accent);
+  font-size: 9px;
+  font-weight: 500;
+}

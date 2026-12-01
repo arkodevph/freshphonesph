@@ -722,31 +722,31 @@
     padding: 13px;
   }
 }
-:global(html[data-system-theme="dark"] .system-shell) .heading h2 {
-  color: #eef1fb;
+:global(.system-shell) .heading h2 {
+  color: var(--system-text);
 }
-:global(html[data-system-theme="dark"] .system-shell) .heading p {
-  color: #b1a9ff;
+:global(.system-shell) .heading p {
+  color: var(--system-accent);
 }
-:global(html[data-system-theme="dark"] .system-shell) .helper,
-:global(html[data-system-theme="dark"] .system-shell) .empty {
-  color: #b6bfd1;
+:global(.system-shell) .helper,
+:global(.system-shell) .empty {
+  color: var(--system-muted);
 }
-:global(html[data-system-theme="dark"] .system-shell) .item {
-  border-color: #43495b;
-  background: #282d39;
+:global(.system-shell) .item {
+  border-color: var(--system-border);
+  background: var(--system-surface-inset, var(--system-surface));
 }
-:global(html[data-system-theme="dark"] .system-shell) .itemHeading h3 {
-  color: #f1f3ff;
+:global(.system-shell) .itemHeading h3 {
+  color: var(--system-text);
 }
-:global(html[data-system-theme="dark"] .system-shell) .itemHeading p,
-:global(html[data-system-theme="dark"] .system-shell) .fileLine,
-:global(html[data-system-theme="dark"] .system-shell) .history {
-  color: #b4bfd5;
+:global(.system-shell) .itemHeading p,
+:global(.system-shell) .fileLine,
+:global(.system-shell) .history {
+  color: var(--system-muted);
 }
-:global(html[data-system-theme="dark"] .system-shell) .MISSING {
-  background: #3c4351;
-  color: #e1e6f1;
+:global(.system-shell) .MISSING {
+  background: var(--workspace-raised, var(--system-surface));
+  color: var(--system-muted);
 }
 :global(html[data-system-theme="dark"] .system-shell) .SUBMITTED {
   background: #263f69;
@@ -971,4 +971,41 @@
   :global(html[data-system-theme="dark"]) .documentSkeletonBar {
     background: #34363d;
   }
+}
+
+:global(.system-shell) .headingIcon {
+  flex: none;
+  background: var(--system-accent-soft);
+  color: var(--system-accent);
+}
+:global(.system-shell) .headingIcon > svg {
+  display: block;
+  flex: none;
+}
+:global(.system-shell) .uploadForm button {
+  background: var(--workspace-action, var(--system-accent));
+  color: var(--workspace-on-action, #fff);
+}
+:global(.system-shell) .uploadForm button > svg,
+:global(.system-shell) .fileLine button > svg,
+:global(.system-shell) .history button > svg,
+:global(.system-shell) .review button > svg {
+  display: block;
+  flex: 0 0 18px;
+  align-self: center;
+  width: 18px;
+  height: 18px;
+}
+:global(.system-shell) .uploadForm input[type="file"] {
+  color: var(--system-muted);
+}
+:global(.system-shell) .uploadForm input[type="file"]::file-selector-button {
+  margin-inline-end: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--system-border);
+  border-radius: 8px;
+  background: var(--system-surface);
+  color: var(--system-text);
+  font: inherit;
+  cursor: pointer;
 }

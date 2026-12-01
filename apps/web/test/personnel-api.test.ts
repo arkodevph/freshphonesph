@@ -22,12 +22,16 @@ test("personnel reads send encoded filters and preserve private session/cache bo
     const url = new URL(String(input));
 
     paths.push(url.pathname);
+
     assert.equal(options?.credentials, "include");
+
     assert.equal(options?.cache, "no-store");
 
     if (url.search) {
       assert.equal(url.searchParams.get("q"), "Synthetic & trained");
+
       assert.equal(url.searchParams.get("page"), "2");
+
       assert.equal(url.searchParams.get("status"), "PENDING");
     }
 
@@ -39,7 +43,9 @@ test("personnel reads send encoded filters and preserve private session/cache bo
     q: "Synthetic & trained",
     status: "PENDING",
   });
+
   await getPersonnelOnboardingOptions();
+
   await getPersonnelOnboardingHistory("synthetic/id");
 
   assert.deepEqual(paths, [
@@ -63,6 +69,7 @@ test("COO decisions retain their version and retry key and propagate denied/stal
     { version: 3, password: "Synthetic-password-only-123!" },
     "synthetic-enrollment-key",
   );
+
   await rejectPersonnelOnboarding(
     "synthetic",
     { version: 3, reason: "Repeat training" },
@@ -73,15 +80,18 @@ test("COO decisions retain their version and retry key and propagate denied/stal
     new Headers(calls[0].options?.headers).get("Idempotency-Key"),
     "synthetic-enrollment-key",
   );
+
   assert.equal(JSON.parse(String(calls[0].options?.body)).version, 3);
+
   assert.deepEqual(JSON.parse(String(calls[1].options?.body)), {
     version: 3,
     reason: "Repeat training",
   });
 
   for (const status of [403, 409]) {
-    globalThis.fetch = async () =>
-      Response.json({ message: "Enrollment changed." }, { status });
+    globalThis.fetch = async () => {
+      return Response.json({ message: "Enrollment changed." }, { status });
+    };
 
     await assert.rejects(
       enrollPersonnel(
@@ -89,7 +99,9 @@ test("COO decisions retain their version and retry key and propagate denied/stal
         { version: 3, password: "Synthetic-password-only-123!" },
         "synthetic-enrollment-key",
       ),
-      (error: unknown) => error instanceof ApiError && error.status === status,
+      (error: unknown) => {
+        return error instanceof ApiError && error.status === status;
+      },
     );
   }
 });

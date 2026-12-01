@@ -76,12 +76,14 @@ export default function ReportVisuals({
             <SegmentChart
               {...charts[1]}
               noun="cases"
-              rows={charts[1].rows.map((row, index) => ({
-                ...row,
-                tone: (
-                  ["blue", "pending", "accent", "negative", "muted"] as const
-                )[index % 5],
-              }))}
+              rows={charts[1].rows.map((row, index) => {
+                return {
+                  ...row,
+                  tone: (
+                    ["blue", "pending", "accent", "negative", "muted"] as const
+                  )[index % 5],
+                };
+              })}
             />
           ) : (
             <ChartFrame

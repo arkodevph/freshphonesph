@@ -69,22 +69,37 @@ export default function HrDashboard({ me }: { me: Me }) {
 
   const staff = personnel.data;
 
-  const active = staff?.filter((person) => person.active).length;
+  const active = staff?.filter((person) => {
+    return person.active;
+  }).length;
 
   const summary = recruitment.data?.summary;
 
   const roleCounts = staff
-    ? [...new Set(staff.map((person) => person.role))]
-        .map((role) => ({
-          role,
-          total: staff.filter((person) => person.role === role).length,
-          members: staff.filter((person) => person.role === role),
-        }))
-        .sort(
-          (a, b) =>
+    ? [
+        ...new Set(
+          staff.map((person) => {
+            return person.role;
+          }),
+        ),
+      ]
+        .map((role) => {
+          return {
+            role,
+            total: staff.filter((person) => {
+              return person.role === role;
+            }).length,
+            members: staff.filter((person) => {
+              return person.role === role;
+            }),
+          };
+        })
+        .sort((a, b) => {
+          return (
             b.total - a.total ||
-            roleLabels[a.role].localeCompare(roleLabels[b.role]),
-        )
+            roleLabels[a.role].localeCompare(roleLabels[b.role])
+          );
+        })
     : [];
 
   const firstName = me.full_name.trim().split(/\s+/)[0];
@@ -168,23 +183,25 @@ export default function HrDashboard({ me }: { me: Me }) {
 
       <section className={styles.metrics} aria-label="HR overview">
         {metrics.map(
-          ({ label, value, failed, detail, href, Icon, featured }) => (
-            <Link
-              key={label}
-              href={href}
-              className={styles.metric}
-              data-featured={featured || undefined}
-            >
-              <div>
-                <span>{label}</span>
-                <Icon aria-hidden="true" />
-              </div>
-              <strong>
-                <Value value={value} failed={failed} />
-              </strong>
-              <small>{detail}</small>
-            </Link>
-          ),
+          ({ label, value, failed, detail, href, Icon, featured }) => {
+            return (
+              <Link
+                key={label}
+                href={href}
+                className={styles.metric}
+                data-featured={featured || undefined}
+              >
+                <div>
+                  <span>{label}</span>
+                  <Icon aria-hidden="true" />
+                </div>
+                <strong>
+                  <Value value={value} failed={failed} />
+                </strong>
+                <small>{detail}</small>
+              </Link>
+            );
+          },
         )}
       </section>
 
@@ -211,39 +228,45 @@ export default function HrDashboard({ me }: { me: Me }) {
             <ReadError error={personnel.error} refresh={personnel.refresh} />
             {!staff && !personnel.error ? (
               <div className={styles.roleGrid} aria-label="Loading personnel">
-                {[0, 1, 2, 3, 4, 5].map((i) => (
-                  <div className={styles.roleItem} key={i}>
-                    <SkeletonLine width="18ch" />
-                    <PersonnelAvatars loading />
-                  </div>
-                ))}
+                {[0, 1, 2, 3, 4, 5].map((i) => {
+                  return (
+                    <div className={styles.roleItem} key={i}>
+                      <SkeletonLine width="18ch" />
+                      <PersonnelAvatars loading />
+                    </div>
+                  );
+                })}
               </div>
             ) : staff && staff.length ? (
               <>
                 <ul className={styles.roleGrid}>
-                  {roleCounts.slice(0, 6).map(({ role, total, members }) => (
-                    <li key={role} className={styles.roleItem}>
-                      <div>
-                        <span>{roleLabels[role]}</span>
-                        <strong>{count.format(total)}</strong>
-                      </div>
-                      <PersonnelAvatars members={members} />
-                    </li>
-                  ))}
+                  {roleCounts.slice(0, 6).map(({ role, total, members }) => {
+                    return (
+                      <li key={role} className={styles.roleItem}>
+                        <div>
+                          <span>{roleLabels[role]}</span>
+                          <strong>{count.format(total)}</strong>
+                        </div>
+                        <PersonnelAvatars members={members} />
+                      </li>
+                    );
+                  })}
                 </ul>
                 {roleCounts.length > 6 && (
                   <WorkspaceDetails className={styles.moreRoles}>
                     <summary>{`View all ${roleCounts.length} roles`}</summary>
                     <ul className={styles.roleGrid}>
-                      {roleCounts.slice(6).map(({ role, total, members }) => (
-                        <li key={role} className={styles.roleItem}>
-                          <div>
-                            <span>{roleLabels[role]}</span>
-                            <strong>{count.format(total)}</strong>
-                          </div>
-                          <PersonnelAvatars members={members} />
-                        </li>
-                      ))}
+                      {roleCounts.slice(6).map(({ role, total, members }) => {
+                        return (
+                          <li key={role} className={styles.roleItem}>
+                            <div>
+                              <span>{roleLabels[role]}</span>
+                              <strong>{count.format(total)}</strong>
+                            </div>
+                            <PersonnelAvatars members={members} />
+                          </li>
+                        );
+                      })}
                     </ul>
                   </WorkspaceDetails>
                 )}
@@ -303,21 +326,23 @@ export default function HrDashboard({ me }: { me: Me }) {
                   </div>
                   {recruitment.data.jobs.length ? (
                     <ul className={styles.jobList}>
-                      {recruitment.data.jobs.map((job) => (
-                        <li key={job.id}>
-                          <Link href="/system/recruitment">
-                            <Briefcase aria-hidden="true" />
-                            <span>
-                              <strong>{job.title}</strong>
-                              <small>
-                                {[job.employment_type, job.location]
-                                  .filter(Boolean)
-                                  .join(" · ") || "Open position"}
-                              </small>
-                            </span>
-                          </Link>
-                        </li>
-                      ))}
+                      {recruitment.data.jobs.map((job) => {
+                        return (
+                          <li key={job.id}>
+                            <Link href="/system/recruitment">
+                              <Briefcase aria-hidden="true" />
+                              <span>
+                                <strong>{job.title}</strong>
+                                <small>
+                                  {[job.employment_type, job.location]
+                                    .filter(Boolean)
+                                    .join(" · ") || "Open position"}
+                                </small>
+                              </span>
+                            </Link>
+                          </li>
+                        );
+                      })}
                     </ul>
                   ) : (
                     <div className={styles.hiringEmpty}>
@@ -417,16 +442,18 @@ export default function HrDashboard({ me }: { me: Me }) {
               detail: "Review and create the account",
               owner: "COO",
             },
-          ].map(({ title, detail, owner }, index) => (
-            <li key={title}>
-              <span className={styles.stepNumber}>{index + 1}</span>
-              <div>
-                <strong>{title}</strong>
-                <small>{detail}</small>
-              </div>
-              <span className={styles.stepOwner}>{owner}</span>
-            </li>
-          ))}
+          ].map(({ title, detail, owner }, index) => {
+            return (
+              <li key={title}>
+                <span className={styles.stepNumber}>{index + 1}</span>
+                <div>
+                  <strong>{title}</strong>
+                  <small>{detail}</small>
+                </div>
+                <span className={styles.stepOwner}>{owner}</span>
+              </li>
+            );
+          })}
         </ol>
         <WorkspaceDetails className={styles.notes}>
           <summary>HR access &amp; payroll</summary>

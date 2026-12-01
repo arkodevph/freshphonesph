@@ -12,8 +12,11 @@ import styles from "./batch-manager-dashboard.module.css";
 
 export default function BatchManagerDashboard({ me }: { me: Me }) {
   const overview = useBatchManagerOverview();
-  const access = (route: string) =>
-    canOpenWorkspace(me.role, route, me.permissions);
+
+  const access = (route: string) => {
+    return canOpenWorkspace(me.role, route, me.permissions);
+  };
+
   return (
     <div className={styles.dashboard}>
       <div className={styles.toolbar}>

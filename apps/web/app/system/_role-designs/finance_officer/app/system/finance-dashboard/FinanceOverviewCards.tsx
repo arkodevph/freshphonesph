@@ -26,9 +26,11 @@ export function FinanceCollectionCard({
   selectPeriod: (value: FinanceOverviewPeriod) => void;
 }) {
   const loading = !data && !error;
+
   const href = data
     ? `/system/payments?queue=all&status=verified&dateFrom=${data.collections.from}&dateTo=${data.collections.to}`
     : "/system/payments?queue=all&status=verified";
+
   return (
     <section
       className={`${styles.panel} ${styles.collectionCard}`}
@@ -71,7 +73,9 @@ export function FinanceCollectionCard({
           labelId="finance-period-label"
           value={period}
           options={periodOptions}
-          onValueChange={(v) => selectPeriod(v as FinanceOverviewPeriod)}
+          onValueChange={(v) => {
+            return selectPeriod(v as FinanceOverviewPeriod);
+          }}
         />
       </div>
       <div className={styles.miniGroup}>
@@ -81,18 +85,21 @@ export function FinanceCollectionCard({
             { label: "Records", key: "waiting_records" },
             { label: "Manager", key: "waiting_manager" },
             { label: "Evidence", key: "waiting_evidence" },
-          ].map((item) => (
-            <Link key={item.key} href={`/system/payments?queue=${item.key}`}>
-              <span>{item.label}</span>
-              <strong>
-                <FinanceSlot loading={loading}>
-                  {data?.queues[item.key as keyof FinanceOverview["queues"]] ??
-                    "—"}
-                </FinanceSlot>
-              </strong>
-              <small>Waiting</small>
-            </Link>
-          ))}
+          ].map((item) => {
+            return (
+              <Link key={item.key} href={`/system/payments?queue=${item.key}`}>
+                <span>{item.label}</span>
+                <strong>
+                  <FinanceSlot loading={loading}>
+                    {data?.queues[
+                      item.key as keyof FinanceOverview["queues"]
+                    ] ?? "—"}
+                  </FinanceSlot>
+                </strong>
+                <small>Waiting</small>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -107,6 +114,7 @@ export function FinanceMetricCards({
   error: string | null;
 }) {
   const loading = !data && !error;
+
   const items = [
     {
       label: "Ready for Finance",
@@ -136,24 +144,27 @@ export function FinanceMetricCards({
       detail: "Proof or approval needed",
     },
   ];
+
   return (
     <section className={styles.metrics} aria-label="Payment figures">
-      {items.map((item) => (
-        <Link
-          key={item.label}
-          href={item.href}
-          className={styles.metric}
-          data-featured={item.featured || undefined}
-        >
-          <span>{item.label}</span>
-          <strong>
-            <FinanceSlot loading={loading} width="55%">
-              {item.value ?? "—"}
-            </FinanceSlot>
-          </strong>
-          <small>{item.detail}</small>
-        </Link>
-      ))}
+      {items.map((item) => {
+        return (
+          <Link
+            key={item.label}
+            href={item.href}
+            className={styles.metric}
+            data-featured={item.featured || undefined}
+          >
+            <span>{item.label}</span>
+            <strong>
+              <FinanceSlot loading={loading} width="55%">
+                {item.value ?? "—"}
+              </FinanceSlot>
+            </strong>
+            <small>{item.detail}</small>
+          </Link>
+        );
+      })}
     </section>
   );
 }

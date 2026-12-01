@@ -1,5 +1,6 @@
 "use client";
 
+import AccountAvatar from "@/app/system/_role-designs/operations_coordinator/components/AccountAvatar";
 import WorkspaceNativeSelect from "@/app/system/_role-designs/operations_coordinator/components/WorkspaceNativeSelect";
 import DateInput from "@/app/system/_role-designs/operations_coordinator/components/DateInput";
 import { Plus } from "@phosphor-icons/react";
@@ -66,6 +67,25 @@ export default function TaskFiltersPanel({
         <label>
           Assignee
           <WorkspaceNativeSelect
+            searchPlaceholder="Search staff or role"
+            renderLabel={(option) => {
+              const person = assignees.find((item) => {
+                return item.id === option.value;
+              });
+
+              return person ? (
+                <span className={styles.assigneeOption}>
+                  <AccountAvatar
+                    name={person.name}
+                    image={person.image}
+                    className={styles.assigneeAvatar}
+                  />
+                  <span>{option.label}</span>
+                </span>
+              ) : (
+                option.label
+              );
+            }}
             required
             value={form.assigneeId}
             onChange={(event) => {

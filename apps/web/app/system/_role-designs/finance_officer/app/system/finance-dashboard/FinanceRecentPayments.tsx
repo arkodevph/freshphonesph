@@ -1,4 +1,5 @@
 "use client";
+
 import Link from "next/link";
 import { formatPeso } from "@/lib/currency";
 import { financePaymentStage } from "@/lib/finance-workspace";
@@ -13,7 +14,13 @@ export default function FinanceRecentPayments({
   state: ReturnType<typeof useFinanceActivity>;
 }) {
   const loading = !state.data && !state.error;
-  const rows = state.data ?? Array.from({ length: 5 }, () => null);
+
+  const rows =
+    state.data ??
+    Array.from({ length: 5 }, () => {
+      return null;
+    });
+
   return (
     <section
       className={`${styles.panel} ${styles.activityPanel}`}
@@ -28,7 +35,9 @@ export default function FinanceRecentPayments({
             <input
               type="search"
               value={state.query}
-              onChange={(e) => state.setQuery(e.target.value)}
+              onChange={(e) => {
+                return state.setQuery(e.target.value);
+              }}
               placeholder="Search payments"
               maxLength={100}
             />
@@ -56,7 +65,13 @@ export default function FinanceRecentPayments({
       {state.error ? (
         <p className={styles.inlineError} role="alert">
           {state.error}{" "}
-          <button onClick={() => void state.refresh()}>Retry</button>
+          <button
+            onClick={() => {
+              return void state.refresh();
+            }}
+          >
+            Retry
+          </button>
         </p>
       ) : null}
       <div className={styles.tableWrap}>
@@ -71,62 +86,64 @@ export default function FinanceRecentPayments({
             </tr>
           </thead>
           <tbody>
-            {rows.map((payment, index) => (
-              <tr key={payment?.id ?? index}>
-                <td>
-                  <FinanceSlot loading={loading}>
-                    {payment ? (
-                      <Link
-                        href={`/system/payments?queue=all&payment=${payment.id}`}
-                        title={payment.reference_no || "No reference"}
-                      >
-                        {payment.reference_no || "No reference"}
-                      </Link>
-                    ) : (
-                      "—"
-                    )}
-                  </FinanceSlot>
-                </td>
-                <td>
-                  <FinanceSlot loading={loading}>
-                    {payment?.client_name ?? "—"}
-                  </FinanceSlot>
-                </td>
-                <td>
-                  <FinanceSlot loading={loading} width="80%">
-                    {payment ? formatPeso(payment.amount) : "—"}
-                  </FinanceSlot>
-                </td>
-                <td>
-                  <FinanceSlot loading={loading} width="85%">
-                    {payment ? (
-                      <span
-                        className={styles.paymentStatus}
-                        data-status={payment.status}
-                      >
-                        {financePaymentStage(payment)}
-                      </span>
-                    ) : (
-                      "—"
-                    )}
-                  </FinanceSlot>
-                </td>
-                <td>
-                  <FinanceSlot loading={loading}>
-                    {payment
-                      ? new Date(
-                          `${payment.payment_date.slice(0, 10)}T00:00:00+08:00`,
-                        ).toLocaleDateString("en-PH", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                          timeZone: "Asia/Manila",
-                        })
-                      : "—"}
-                  </FinanceSlot>
-                </td>
-              </tr>
-            ))}
+            {rows.map((payment, index) => {
+              return (
+                <tr key={payment?.id ?? index}>
+                  <td>
+                    <FinanceSlot loading={loading}>
+                      {payment ? (
+                        <Link
+                          href={`/system/payments?queue=all&payment=${payment.id}`}
+                          title={payment.reference_no || "No reference"}
+                        >
+                          {payment.reference_no || "No reference"}
+                        </Link>
+                      ) : (
+                        "—"
+                      )}
+                    </FinanceSlot>
+                  </td>
+                  <td>
+                    <FinanceSlot loading={loading}>
+                      {payment?.client_name ?? "—"}
+                    </FinanceSlot>
+                  </td>
+                  <td>
+                    <FinanceSlot loading={loading} width="80%">
+                      {payment ? formatPeso(payment.amount) : "—"}
+                    </FinanceSlot>
+                  </td>
+                  <td>
+                    <FinanceSlot loading={loading} width="85%">
+                      {payment ? (
+                        <span
+                          className={styles.paymentStatus}
+                          data-status={payment.status}
+                        >
+                          {financePaymentStage(payment)}
+                        </span>
+                      ) : (
+                        "—"
+                      )}
+                    </FinanceSlot>
+                  </td>
+                  <td>
+                    <FinanceSlot loading={loading}>
+                      {payment
+                        ? new Date(
+                            `${payment.payment_date.slice(0, 10)}T00:00:00+08:00`,
+                          ).toLocaleDateString("en-PH", {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                            timeZone: "Asia/Manila",
+                          })
+                        : "—"}
+                    </FinanceSlot>
+                  </td>
+                </tr>
+              );
+            })}
             {state.data?.length === 0 ? (
               <tr>
                 <td colSpan={5} className={styles.empty}>

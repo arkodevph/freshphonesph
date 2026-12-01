@@ -557,6 +557,80 @@ export class AuthService {
       });
     });
   }
+  async updateProfile(userId: string, name: string) {
+    return this.db.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(740015)`;
+
+      const current = await tx.user.findUnique({ where: { id: userId } });
+
+      if (
+        !current?.active ||
+        current.retentionErasedAt ||
+        current.role === "CUSTOMER"
+      ) {
+        throw new ForbiddenException(
+          "Only active staff can update their own profile.",
+        );
+      }
+
+      if (current.name === name) {
+        return safeUser(current);
+      }
+
+      const updated = await tx.user.update({
+        where: { id: userId },
+        data: { name, version: { increment: 1 } },
+      });
+
+      await tx.auditEntry.create({
+        data: {
+          actorId: userId,
+          action: "profile.updated",
+          entity: "account",
+          recordId: userId,
+          before: { name: current.name },
+          after: { name },
+        },
+      });
+
+      return safeUser(updated);
+    });
+  }
+  async updateProfilePhoto(userId: string, image: string | null) {
+    return this.db.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(740015)`;
+
+      const current = await tx.user.findUnique({ where: { id: userId } });
+
+      if (!current?.active || current.retentionErasedAt) {
+        throw new ForbiddenException(
+          "This account cannot update its profile picture.",
+        );
+      }
+
+      if (current.image === image) {
+        return safeUser(current);
+      }
+
+      const updated = await tx.user.update({
+        where: { id: userId },
+        data: { image, version: { increment: 1 } },
+      });
+
+      await tx.auditEntry.create({
+        data: {
+          actorId: userId,
+          action: image ? "profile.photo_updated" : "profile.photo_removed",
+          entity: "account",
+          recordId: userId,
+          before: { hasImage: !!current.image },
+          after: { hasImage: !!image },
+        },
+      });
+
+      return safeUser(updated);
+    });
+  }
   async security(req: Request) {
     const session = await this.authenticate(req.headers.cookie ?? "");
 
