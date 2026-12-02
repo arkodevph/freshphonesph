@@ -203,3 +203,5 @@ The scheduled installment report is documented in [Scheduled installment earning
 - [157 — Cloud workspace and retrieval](157-cloud-workspace-and-retrieval.md): live 3D mascot, conversation/project controls, safe answer formatting, live-data recovery and browser deletion fix.
 
 - [System Admin home](174-system-admin-dashboard.md): account overview, exact-account links, retention requests and permission-aware maintenance tools.
+
+- [Staff and customer messaging](175-staff-customer-messaging.md): private team threads, customer support conversations, retry and history boundaries.
