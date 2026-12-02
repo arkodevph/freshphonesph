@@ -139,6 +139,10 @@ enum StaffEmailStatus {
   SKIPPED
 }
 model User {
+  conversationsAsA StaffConversation[] @relation("ConversationA")
+  conversationsAsB StaffConversation[] @relation("ConversationB")
+  staffMessages StaffMessage[]
+
   monitoringEvents OperationsFollowUpEvent[]
   paymentOperationalReviews PaymentOperationalReview[]
   assistantConversations AssistantConversation[]
@@ -654,6 +658,7 @@ model StoredFile {
   @@index([createdAt])
 }
 model Task {
+  staffConversations StaffConversation[]
   inboxNotifications StaffInboxNotification[]
   attachments TaskAttachment[]
   id String @id @default(uuid()) @db.Uuid
@@ -1630,4 +1635,47 @@ enum PersonnelOnboardingStatus {
   PENDING
   ENROLLED
   REJECTED
+}
+
+model StaffConversation {
+  id String @id @default(uuid()) @db.Uuid
+  aId String @db.Uuid
+  bId String @db.Uuid
+  a User @relation("ConversationA", fields: [aId], references: [id], onDelete: Restrict)
+  b User @relation("ConversationB", fields: [bId], references: [id], onDelete: Restrict)
+  readA BigInt @default(0)
+  readB BigInt @default(0)
+  updatedAt DateTime @default(now())
+  messages StaffMessage[]
+  // A task thread never grants access to the general direct thread.
+  scope String @default("direct") @db.VarChar(40)
+  taskId String? @db.Uuid
+  task Task? @relation(fields: [taskId], references: [id], onDelete: Restrict)
+  accessState String @default("LEGACY") @db.VarChar(20)
+  requestedBy String? @db.Uuid
+  blockedBy String? @db.Uuid
+  reason String @default("") @db.VarChar(500)
+  accessUpdatedAt DateTime @default(now())
+  aVersion Int?
+  bVersion Int?
+  aRole Role?
+  bRole Role?
+  @@unique([aId, bId, scope])
+  @@index([requestedBy, accessUpdatedAt])
+  @@index([aId, updatedAt])
+  @@index([bId, updatedAt])
+}
+
+model StaffMessage {
+  id String @id @default(uuid()) @db.Uuid
+  seq BigInt @unique @default(autoincrement())
+  conversationId String @db.Uuid
+  conversation StaffConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId String @db.Uuid
+  sender User @relation(fields: [senderId], references: [id], onDelete: Restrict)
+  clientId String @db.Uuid
+  body String @db.VarChar(5000)
+  createdAt DateTime @default(now())
+  @@unique([senderId, clientId])
+  @@index([conversationId, seq])
 }

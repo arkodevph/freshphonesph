@@ -105,7 +105,7 @@ html[data-system-theme="dark"]
   :is(.system-content, dialog)
   :where(
     button:not([data-chart-month]):not([data-report-tab]):not([role="switch"])
-  ) {
+  ):not([data-messages-workspace] *) {
   border-radius: var(--workspace-control-radius);
   font-weight: 500;
   transition:
@@ -122,7 +122,7 @@ html[data-system-theme="dark"]
       ):not([type="hidden"]):not([data-calendar] *),
     select,
     textarea
-  ):not([data-calendar] *) {
+  ):not([data-calendar] *):not([data-messages-workspace] *) {
   min-height: 42px;
   border: 1px solid var(--system-border) !important;
   border-radius: var(--workspace-control-radius);
@@ -276,14 +276,14 @@ html[data-system-theme="dark"]
 
 .system-shell[data-workspace-role="hr_payroll"][data-workspace-theme]
   table:not([data-calendar] table)
-  thead {
+  thead:not(:where([data-calendar] *)) {
   background: var(--workspace-inset);
   color: var(--system-muted);
 }
 
 .system-shell[data-workspace-role="hr_payroll"][data-workspace-theme]
   table:not([data-calendar] table)
-  th {
+  th:not(:where([data-calendar] *)) {
   padding: 12px 16px;
   border-bottom: 1px solid var(--system-border);
   font-size: 12px;
@@ -295,7 +295,7 @@ html[data-system-theme="dark"]
 
 .system-shell[data-workspace-role="hr_payroll"][data-workspace-theme]
   table:not([data-calendar] table)
-  td {
+  td:not(:where([data-calendar] *)) {
   padding: 13px 16px;
   border-bottom: 1px solid var(--system-border);
   vertical-align: middle;
@@ -304,13 +304,13 @@ html[data-system-theme="dark"]
 .system-shell[data-workspace-role="hr_payroll"][data-workspace-theme]
   table:not([data-calendar] table)
   tbody
-  tr:hover {
+  tr:hover:not(:where([data-calendar] *)) {
   background: var(--workspace-inset);
 }
 
 .system-shell[data-workspace-role="hr_payroll"][data-workspace-theme]
   table:not([data-calendar] table)
-  button {
+  button:not(:where([data-calendar] *)) {
   min-height: 36px;
   font-size: 13px;
 }
@@ -350,7 +350,7 @@ html[data-system-theme="dark"]
 .system-shell[data-workspace-role="hr_payroll"][data-workspace-theme]
   table:not([data-calendar] table)
   thead
-  th {
+  th:not(:where([data-calendar] *)) {
   position: sticky;
   top: 0;
   z-index: 1;
@@ -516,7 +516,7 @@ html:has(.system-shell[data-workspace-role="hr_payroll"]) {
   margin-left: auto;
 }
 .system-shell[data-workspace-theme]
-  :is(td, [data-row-actions])
+  :is(td, [data-row-actions]):not(:where([data-calendar] *))
   > :is(button, a[href]),
 .system-shell[data-workspace-theme]
   .workspace-row-actions
@@ -543,7 +543,7 @@ html:has(.system-shell[data-workspace-role="hr_payroll"]) {
   min-width: 128px;
 }
 .system-shell[data-workspace-theme]
-  :is(td, [data-row-actions])
+  :is(td, [data-row-actions]):not(:where([data-calendar] *))
   > :is(button, a[href]):hover:not(:disabled),
 .system-shell[data-workspace-theme]
   .workspace-row-actions
@@ -557,7 +557,7 @@ html:has(.system-shell[data-workspace-role="hr_payroll"]) {
 }
 @media (pointer: coarse) {
   .system-shell[data-workspace-theme]
-    :is(td, [data-row-actions])
+    :is(td, [data-row-actions]):not(:where([data-calendar] *))
     > :is(button, a[href]),
   .system-shell[data-workspace-theme]
     .workspace-row-actions

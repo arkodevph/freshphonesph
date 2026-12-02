@@ -544,6 +544,20 @@ export async function describe(
       );
     }
 
+    const staffMessages = await tx.staffMessage.count({
+      where: { senderId: row.id },
+    });
+
+    const messagingReasons = await tx.staffConversation.count({
+      where: { requestedBy: row.id, reason: { not: "" } },
+    });
+
+    if (staffMessages || messagingReasons) {
+      blockers.push(
+        "Authored staff messages or messaging request reasons require a separate approved disposition.",
+      );
+    }
+
     const gcashHistoryRecords = await tx.gcashHistorySubmission.count({
       where: { OR: [{ uploadedById: row.id }, { reviewedById: row.id }] },
     });
@@ -576,6 +590,8 @@ export async function describe(
       cases,
       protectedRecords,
       analyses,
+      staffMessages,
+      messagingReasons,
       openCreated,
       gcashHistoryRecords,
       gcashCorrections,

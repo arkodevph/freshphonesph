@@ -165,7 +165,7 @@ export default function WorkspaceModalMotion() {
     function scan() {
       document
         .querySelectorAll<HTMLDialogElement>(
-          ".system-shell dialog[data-workspace-modal]:not([data-modal-spring]), dialog[data-handler-modal]:not([data-modal-spring])",
+          ".system-shell dialog[data-workspace-modal]:not([data-modal-spring]), dialog[data-handler-modal]:not([data-modal-spring]), dialog[data-message-compose]:not([data-modal-spring])",
         )
         .forEach((dialog) => {
           if (!attached.has(dialog)) {

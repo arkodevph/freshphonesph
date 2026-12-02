@@ -1,16 +1,23 @@
 "use client";
 
-import { type SupportCase, type SupportCaseDetail } from "@/lib/api";
-import {
-  ChatRoundDots as ChatCircleText,
-  Add as Plus,
-} from "@/components/SolarIcons";
+import { useEffect, useRef, useState } from "react";
+import type { SupportCase, SupportCaseDetail } from "@/lib/api";
 import type * as React from "react";
 import type { Dispatch, SetStateAction } from "react";
-import styles from "./portal.module.css";
-import Select from "@/components/Select";
-import { PortalLoadingRows } from "./PortalSkeleton";
-import { SUPPORT_PAGE_SIZE } from "./portal-view";
+import {
+  ArrowLeft,
+  PaperPlaneRight,
+  ChatCircleDots,
+  MagnifyingGlass,
+  NotePencil,
+  Plus,
+  X,
+  ArrowsClockwise,
+} from "@phosphor-icons/react";
+import { createStyleSpring } from "@/lib/style-spring";
+import WorkspaceModalMotion from "@/components/WorkspaceModalMotion";
+import PortalMessageConversation from "./PortalMessageConversation";
+import styles from "./portal-messages.module.css";
 
 type Props = {
   submitConcern: (event: React.FormEvent) => Promise<void>;
@@ -19,6 +26,8 @@ type Props = {
     SetStateAction<{ category: string; description: string }>
   >;
   submitting: boolean;
+  requestError: string | null;
+  clearRequestError: () => void;
   supportStatus: "loading" | "ready" | "error";
   cases: SupportCase[];
   loadSupport: () => void;
@@ -41,6 +50,8 @@ export default function PortalSupportWorkspace({
   concern,
   setConcern,
   submitting,
+  requestError,
+  clearRequestError,
   supportStatus,
   cases,
   loadSupport,
@@ -57,269 +68,530 @@ export default function PortalSupportWorkspace({
   currentSupportPage,
   changeSupportPage,
 }: Props) {
+  const [composing, setComposing] = useState(false);
+
+  function openCompose() {
+    clearRequestError();
+
+    setComposing(true);
+  }
+
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  const composer = useRef<HTMLTextAreaElement>(null);
+
+  const currentCase = useRef(activeCaseId);
+
+  currentCase.current = activeCaseId;
+
+  async function sendReply(event: React.FormEvent) {
+    const field = composer.current;
+
+    const selected = currentCase.current;
+
+    const focused = document.activeElement;
+
+    await submitReply(event);
+
+    requestAnimationFrame(() => {
+      if (
+        composer.current === field &&
+        selected === currentCase.current &&
+        (document.activeElement === document.body ||
+          document.activeElement === focused)
+      ) {
+        field?.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  const pane = useRef<HTMLElement>(null);
+
+  const [query, setQuery] = useState("");
+
+  const previousSubmitting = useRef(false);
+
+  function followSupportHash(target = window.location.hash) {
+    if (target === "#new-request") {
+      openCompose();
+    } else if (target === "#request-history") {
+      setQuery("");
+
+      if (activeCaseId) {
+        void openCase(activeCaseId);
+      }
+    } else {
+      return;
+    }
+
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${window.location.pathname}${window.location.search}`,
+    );
+  }
+
+  useEffect(() => {
+    followSupportHash();
+
+    const followHash = () => {
+      followSupportHash();
+    };
+
+    const followLink = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        !(event.target instanceof Element)
+      ) {
+        return;
+      }
+
+      const link = event.target.closest<HTMLAnchorElement>("a[href]");
+
+      if (
+        !link ||
+        link.hasAttribute("download") ||
+        (link.target && link.target !== "_self")
+      ) {
+        return;
+      }
+
+      const url = new URL(link.href);
+
+      if (
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname &&
+        url.search === window.location.search &&
+        ["#new-request", "#request-history"].includes(url.hash)
+      ) {
+        event.preventDefault();
+
+        followSupportHash(url.hash);
+      }
+    };
+
+    window.addEventListener("hashchange", followHash);
+
+    document.addEventListener("click", followLink, true);
+
+    return () => {
+      window.removeEventListener("hashchange", followHash);
+
+      document.removeEventListener("click", followLink, true);
+    };
+  });
+
+  useEffect(() => {
+    if (composing && !dialog.current?.open) {
+      dialog.current?.showModal();
+    } else if (!composing && dialog.current?.open) {
+      dialog.current?.close();
+    }
+  }, [composing]);
+
+  useEffect(() => {
+    if (!pane.current) {
+      return;
+    }
+
+    const spring = createStyleSpring(pane.current, {
+      "--conversation-progress": 0,
+    });
+
+    spring.to({ "--conversation-progress": 1 });
+
+    return () => {
+      return spring.dispose();
+    };
+  }, [activeCaseId]);
+
+  useEffect(() => {
+    const finished = previousSubmitting.current && !submitting;
+
+    previousSubmitting.current = submitting;
+
+    if (finished && !concern.description) {
+      setComposing(false);
+    }
+  }, [submitting, concern.category, concern.description, composing]);
+
+  const active = cases.find((item) => {
+    return String(item.id) === activeCaseId;
+  });
+
+  const detail =
+    caseDetail && String(caseDetail.id) === activeCaseId ? caseDetail : null;
+
+  const closed =
+    detail && ["resolved", "closed"].includes(detail.status.toLowerCase());
+
   return (
-    <div className={styles.supportWorkspace}>
-      <section
-        id="new-request"
-        tabIndex={-1}
-        className={`${styles.sectionCard} ${styles.supportCompose}`}
-        aria-labelledby="support-compose-title"
-      >
-        <div className={styles.sectionHeading}>
-          <span className={`${styles.sectionIcon} ${styles.supportIcon}`}>
-            <ChatCircleText aria-hidden="true" />
-          </span>
-          <div>
-            <p className={styles.eyebrow}>Need help?</p>
-            <h2 id="support-compose-title">Send a request</h2>
-          </div>
-        </div>
-        <form onSubmit={submitConcern} className={styles.supportForm}>
-          <div className={styles.supportField}>
-            <label id="support-category-label" htmlFor="support-category">
-              Category
-            </label>
-            <Select
-              id="support-category"
-              labelId="support-category-label"
-              value={concern.category}
-              options={[
-                { value: "Payment", label: "Payment" },
-                { value: "Unit / device", label: "Unit / device" },
-                { value: "Account", label: "Account" },
-                { value: "Other", label: "Other" },
-              ]}
-              onValueChange={(category) => {
-                setConcern((current) => {
-                  return { ...current, category };
-                });
-              }}
-              disabled={submitting}
-            />
-          </div>
-          <label className={styles.supportField}>
-            Describe your concern
-            <textarea
-              required
-              minLength={10}
-              maxLength={5000}
-              value={concern.description}
-              onChange={(event) => {
-                return setConcern({
-                  ...concern,
-                  description: event.target.value,
-                });
-              }}
-              placeholder="Tell us what happened and include any useful details…"
-            />
-          </label>
-          <div className={styles.supportFormActions}>
-            <button type="submit" disabled={submitting}>
-              <Plus aria-hidden="true" />{" "}
-              {submitting ? "Sending…" : "Send request"}
-            </button>
-          </div>
-        </form>
-      </section>
+    <div className={styles.workspace} data-portal-messages>
+      <WorkspaceModalMotion />
       <section
         id="request-history"
         tabIndex={-1}
-        className={`${styles.sectionCard} ${styles.supportRequests}`}
-        aria-labelledby="support-requests-title"
+        onFocus={(event) => {
+          if (event.target === event.currentTarget) {
+            followSupportHash();
+          }
+        }}
+        className={styles.rail}
+        aria-label="Support inbox"
+        data-mobile-hidden={!!activeCaseId}
       >
-        <div className={styles.sectionHeading}>
+        <header className={styles.railHeader}>
           <div>
-            <p className={styles.eyebrow}>Follow up</p>
-            <h2 id="support-requests-title">Your requests</h2>
+            <h2>Support</h2>
           </div>
-          {supportStatus === "ready" && cases.length > 0 && (
-            <span className={styles.count}>
-              {cases.length} {cases.length === 1 ? "request" : "requests"}
-            </span>
-          )}
+          <button
+            id="new-request"
+            type="button"
+            className={`${styles.iconButton} ${styles.newMessage}`}
+            aria-label="New support request"
+            onFocus={() => {
+              followSupportHash();
+            }}
+            onClick={() => {
+              return openCompose();
+            }}
+          >
+            <Plus size={21} />
+          </button>
+        </header>
+        <label className={styles.search}>
+          <MagnifyingGlass size={17} aria-hidden="true" />
+          <input
+            aria-label="Search your requests"
+            placeholder="Search requests"
+            value={query}
+            onChange={(event) => {
+              return setQuery(event.target.value);
+            }}
+          />
+        </label>
+        <div className={styles.listHeading}>
+          <span id="support-requests-title">Your requests</span>
+          <button
+            type="button"
+            className={styles.iconButton}
+            aria-label="Refresh support messages"
+            onClick={loadSupport}
+          >
+            <ArrowsClockwise size={17} />
+          </button>
         </div>
-        {supportStatus === "error" ? (
-          <div className={styles.attentionState} role="alert">
-            <p>Couldn’t load your support requests.</p>
+        {supportStatus === "loading" && (
+          <p role="status" className={styles.loading}>
+            <i />
+            Loading requests…
+          </p>
+        )}
+        {supportStatus === "error" && (
+          <div role="alert" className={styles.feedback}>
+            Could not load your requests.{" "}
             <button type="button" onClick={loadSupport}>
-              Try again
+              Retry
             </button>
           </div>
-        ) : supportStatus === "loading" ? (
-          <PortalLoadingRows rows={2} label="Loading support requests" />
-        ) : cases.length === 0 ? (
-          <div className={styles.supportEmpty}>
-            <span>
-              <ChatCircleText aria-hidden="true" />
-            </span>
-            <h3>No requests yet</h3>
-            <p>Requests and replies from Customer Service will appear here.</p>
-          </div>
-        ) : (
-          <>
-            <ul className={styles.supportList}>
-              {visibleCases.map((item) => {
-                return (
-                  <li key={item.id} id={`case-${item.id}`}>
-                    <div className={styles.supportCaseContent}>
-                      <div className={styles.supportCaseHeader}>
-                        <div>
-                          <strong>{item.category}</strong>
-                          <small>Request #{String(item.id).slice(0, 8)}</small>
-                        </div>
-                        <span className={styles.supportCaseStatus}>
-                          {item.status.replaceAll("_", " ")}
-                        </span>
-                      </div>
-                      <span>{item.description}</span>
-                      {item.assigned_staff_name && (
-                        <small>Assigned to {item.assigned_staff_name}</small>
-                      )}
-                      {item.resolution && (
-                        <small>Resolution: {item.resolution}</small>
-                      )}
-                      {item.status.toLowerCase() === "waiting_for_client" && (
-                        <p className={styles.replyPrompt}>
-                          Customer Service is waiting for your reply on this
-                          request.
-                        </p>
-                      )}
-                      <button
-                        type="button"
-                        className={styles.caseToggle}
-                        aria-controls={`conversation-${item.id}`}
-                        aria-expanded={activeCaseId === String(item.id)}
-                        onClick={() => {
-                          return void openCase(String(item.id));
-                        }}
-                      >
-                        {activeCaseId === String(item.id)
-                          ? "Hide conversation"
-                          : item.status.toLowerCase() === "waiting_for_client"
-                            ? "Reply to this request"
-                            : "View conversation"}
-                      </button>
-                      {activeCaseId === String(item.id) && (
-                        <div
-                          id={`conversation-${item.id}`}
-                          className={styles.conversation}
-                        >
-                          {caseLoading ? (
-                            <PortalLoadingRows
-                              rows={2}
-                              label="Loading conversation"
-                            />
-                          ) : caseDetail?.id === item.id ? (
-                            <>
-                              <ol>
-                                {caseDetail.messages.map((message) => {
-                                  return (
-                                    <li
-                                      key={message.id}
-                                      className={
-                                        message.author_type === "customer"
-                                          ? styles.customerReply
-                                          : ""
-                                      }
-                                    >
-                                      <strong>
-                                        {message.author_type === "customer"
-                                          ? "You"
-                                          : "Customer Service"}
-                                      </strong>
-                                      <p>{message.body}</p>
-                                      <small>
-                                        {new Date(
-                                          message.created_at,
-                                        ).toLocaleString("en-PH")}
-                                      </small>
-                                    </li>
-                                  );
-                                })}
-                              </ol>
-                              {!["closed", "resolved"].includes(
-                                caseDetail.status.toLowerCase(),
-                              ) && (
-                                <form
-                                  onSubmit={submitReply}
-                                  className={styles.replyForm}
-                                >
-                                  <label htmlFor={`reply-${item.id}`}>
-                                    Your reply
-                                  </label>
-                                  <textarea
-                                    id={`reply-${item.id}`}
-                                    value={replyText}
-                                    onChange={(event) => {
-                                      return setReplyText(event.target.value);
-                                    }}
-                                    maxLength={5000}
-                                    required
-                                    placeholder="Add the details Customer Service needs…"
-                                  />
-                                  <button
-                                    type="submit"
-                                    disabled={replying || !replyText.trim()}
-                                  >
-                                    {replying ? "Sending…" : "Send reply"}
-                                  </button>
-                                </form>
-                              )}
-                            </>
-                          ) : (
-                            <p>
-                              Could not load this conversation. Try opening it
-                              again.
-                            </p>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-            {supportPageCount > 1 && (
-              <nav
-                className={styles.supportPagination}
-                aria-label="Support request pages"
-              >
-                <span>
-                  Showing {(currentSupportPage - 1) * SUPPORT_PAGE_SIZE + 1}–
-                  {Math.min(
-                    currentSupportPage * SUPPORT_PAGE_SIZE,
-                    cases.length,
-                  )}{" "}
-                  of {cases.length} requests
-                </span>
-                <div>
-                  <button
-                    type="button"
-                    disabled={currentSupportPage === 1}
-                    onClick={() => {
-                      return changeSupportPage(currentSupportPage - 1);
-                    }}
-                  >
-                    Previous
-                  </button>
-                  <span aria-live="polite">
-                    Page {currentSupportPage} of {supportPageCount}
+        )}
+        <div className={styles.conversations}>
+          {visibleCases
+            .filter((item) => {
+              return `${item.category} ${item.description}`
+                .toLowerCase()
+                .includes(query.toLowerCase());
+            })
+            .map((item) => {
+              return (
+                <button
+                  type="button"
+                  key={item.id}
+                  id={`case-${item.id}`}
+                  className={styles.row}
+                  aria-current={
+                    activeCaseId === String(item.id) ? "true" : undefined
+                  }
+                  onClick={() => {
+                    return void openCase(String(item.id));
+                  }}
+                >
+                  <span className={styles.avatar}>
+                    <ChatCircleDots size={22} />
                   </span>
+                  <span className={styles.rowText}>
+                    <span className={styles.rowTitle}>
+                      <strong>{item.category}</strong>
+                    </span>
+                    <span className={styles.preview}>{item.description}</span>
+                    <span className={styles.rowMeta}>
+                      {item.status.replaceAll("_", " ")}
+                      {item.status.toLowerCase() === "waiting_for_client" && (
+                        <span>Reply needed</span>
+                      )}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          {supportStatus === "ready" && !cases.length && (
+            <div className={styles.emptyList}>
+              <ChatCircleDots size={30} />
+              <strong>No requests yet</strong>
+              <button
+                type="button"
+                onClick={() => {
+                  return openCompose();
+                }}
+              >
+                Send your first request
+              </button>
+            </div>
+          )}
+          {query &&
+            cases.length > 0 &&
+            !visibleCases.some((item) => {
+              return `${item.category} ${item.description}`
+                .toLowerCase()
+                .includes(query.toLowerCase());
+            }) && <p className={styles.feedback}>No matches on this page.</p>}
+        </div>
+        {supportPageCount > 1 && (
+          <nav className={styles.pagination} aria-label="Support request pages">
+            <button
+              disabled={currentSupportPage <= 1}
+              onClick={() => {
+                return changeSupportPage(currentSupportPage - 1);
+              }}
+            >
+              Previous
+            </button>
+            <span>
+              {currentSupportPage} / {supportPageCount}
+            </span>
+            <button
+              disabled={currentSupportPage >= supportPageCount}
+              onClick={() => {
+                return changeSupportPage(currentSupportPage + 1);
+              }}
+            >
+              Next
+            </button>
+          </nav>
+        )}
+        <footer className={styles.railFooter}>
+          Your conversations with Customer Service
+        </footer>
+      </section>
+      <section
+        className={styles.pane}
+        ref={pane}
+        data-open={!!activeCaseId}
+        aria-label="Support conversation"
+      >
+        {activeCaseId ? (
+          <>
+            <header className={styles.threadHeader}>
+              <button
+                type="button"
+                aria-label="Back to requests"
+                className={`${styles.iconButton} ${styles.back}`}
+                onClick={() => {
+                  return void openCase(activeCaseId);
+                }}
+              >
+                <ArrowLeft size={20} />
+              </button>
+              <span className={styles.avatar}>
+                <ChatCircleDots size={22} />
+              </span>
+              <div className={styles.identity}>
+                <h2>{active?.category ?? "Your request"}</h2>
+                <span>
+                  {active?.assigned_staff_name ?? "Customer Service"} ·{" "}
+                  {active?.status.replaceAll("_", " ")}
+                </span>
+              </div>
+            </header>
+            <PortalMessageConversation detail={detail} loading={caseLoading} />
+            <div className={styles.composer}>
+              {closed ? (
+                <p className={styles.feedback}>
+                  This request is {detail.status}.{" "}
                   <button
                     type="button"
-                    disabled={currentSupportPage === supportPageCount}
                     onClick={() => {
-                      return changeSupportPage(currentSupportPage + 1);
+                      return openCompose();
                     }}
                   >
-                    Next
+                    Start a new request
                   </button>
-                </div>
-              </nav>
-            )}
+                </p>
+              ) : (
+                <form onSubmit={sendReply}>
+                  <label htmlFor="customer-message" className={styles.srOnly}>
+                    Reply to Customer Service
+                  </label>
+                  <div className={styles.composerBox}>
+                    <textarea
+                      ref={composer}
+                      onKeyDown={(event) => {
+                        if (
+                          event.key === "Enter" &&
+                          !event.shiftKey &&
+                          !event.nativeEvent.isComposing
+                        ) {
+                          event.preventDefault();
+
+                          event.currentTarget.form?.requestSubmit();
+                        }
+                      }}
+                      id="customer-message"
+                      rows={1}
+                      value={replyText}
+                      onChange={(event) => {
+                        return setReplyText(event.target.value);
+                      }}
+                      disabled={replying || caseLoading || !detail}
+                      maxLength={5000}
+                      required
+                      placeholder="Reply to Customer Service…"
+                    />
+                    <button
+                      className={styles.send}
+                      type="submit"
+                      aria-label="Send support reply"
+                      disabled={
+                        replying || !replyText.trim() || caseLoading || !detail
+                      }
+                    >
+                      {replying ? (
+                        <i className={styles.spinner} />
+                      ) : (
+                        <PaperPlaneRight weight="fill" size={20} />
+                      )}
+                    </button>
+                  </div>
+                  <div className={styles.composerMeta}>
+                    <span>Only you and Customer Service</span>
+                  </div>
+                </form>
+              )}
+            </div>
           </>
+        ) : (
+          <div className={styles.welcome}>
+            <span className={styles.welcomeIcon}>
+              <ChatCircleDots size={38} weight="light" />
+            </span>
+            <h2>Customer Service</h2>
+            <button
+              type="button"
+              className={styles.primary}
+              onClick={() => {
+                return openCompose();
+              }}
+            >
+              New request <NotePencil size={18} />
+            </button>
+          </div>
         )}
       </section>
+      <dialog
+        ref={dialog}
+        data-message-compose
+        onCancel={(event) => {
+          event.preventDefault();
+
+          setComposing(false);
+        }}
+        className={styles.dialog}
+        onClose={() => {
+          return setComposing(false);
+        }}
+        aria-labelledby="support-compose-title"
+      >
+        <header>
+          <h2 id="support-compose-title">New support request</h2>
+          <button
+            type="button"
+            aria-label="Close new request"
+            className={styles.iconButton}
+            onClick={() => {
+              return setComposing(false);
+            }}
+          >
+            <X size={20} />
+          </button>
+        </header>
+        <form onSubmit={submitConcern} className={styles.requestForm}>
+          {requestError && (
+            <p role="alert" className={styles.feedback}>
+              {requestError}
+            </p>
+          )}
+          <label htmlFor="support-category">
+            Category
+            <select
+              id="support-category"
+              value={concern.category}
+              required
+              disabled={submitting}
+              onChange={(event) => {
+                return setConcern((current) => {
+                  return {
+                    ...current,
+                    category: event.target.value,
+                  };
+                });
+              }}
+            >
+              <option value="">Choose a category</option>
+              {["Payment", "Unit / device", "Account", "Other"].map(
+                (category) => {
+                  return <option key={category}>{category}</option>;
+                },
+              )}
+            </select>
+          </label>
+          <label htmlFor="support-description">
+            Your message
+            <textarea
+              id="support-description"
+              value={concern.description}
+              onChange={(event) => {
+                return setConcern((current) => {
+                  return {
+                    ...current,
+                    description: event.target.value,
+                  };
+                });
+              }}
+              required
+              minLength={10}
+              maxLength={5000}
+              disabled={submitting}
+              placeholder="What would you like help with?"
+            />
+          </label>
+          <button
+            type="submit"
+            className={styles.primary}
+            disabled={
+              submitting ||
+              !concern.category ||
+              concern.description.trim().length < 10
+            }
+          >
+            {submitting ? "Sending…" : "Send request"}
+          </button>
+        </form>
+      </dialog>
     </div>
   );
 }
