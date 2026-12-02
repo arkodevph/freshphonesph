@@ -1217,6 +1217,99 @@ test("inactive employee erasure preserves task facts and disables credentials; u
   );
 });
 
+test("employee erasure blocks authored messaging content pending a separate disposition", async () => {
+  const employee = await db.user.create({
+    data: {
+      name: "Private Messaging Employee",
+      email: `messaging-employee-${suffix}@example.test`,
+      passwordHash: hash,
+      role: "CSR",
+      active: false,
+      createdAt: old,
+      updatedAt: old,
+    },
+  });
+
+  const control = await preview("EMPLOYEE", employee.id);
+
+  assert.deepEqual(control.blockers, []);
+
+  const [aId, bId] = [employee.id, owner.id].sort();
+
+  const conversation = await db.staffConversation.create({
+    data: { aId, bId },
+  });
+
+  // Receiving another person's content alone does not invent an authored record.
+  await db.staffMessage.create({
+    data: {
+      conversationId: conversation.id,
+      senderId: owner.id,
+      clientId: randomUUID(),
+      body: "Counterpart's own retained content",
+    },
+  });
+
+  assert.deepEqual((await preview("EMPLOYEE", employee.id)).blockers, []);
+
+  await db.staffMessage.create({
+    data: {
+      conversationId: conversation.id,
+      senderId: employee.id,
+      clientId: randomUUID(),
+      body: "Private employee-authored messaging content",
+    },
+  });
+
+  const messages = await preview("EMPLOYEE", employee.id);
+
+  assert.match(
+    messages.blockers.join(" "),
+    /staff messages.*separate approved disposition/,
+  );
+
+  assert.equal(
+    (
+      await call("/retention/requests", {
+        scope: "EMPLOYEE",
+        subjectId: employee.id,
+        previewHash: messages.previewHash,
+        reason: "Synthetic messaging disposition regression",
+      })
+    ).status,
+    409,
+  );
+
+  // Independently cover a request reason, even when no message was ever sent.
+  await db.staffMessage.deleteMany({
+    where: { conversationId: conversation.id, senderId: employee.id },
+  });
+
+  await db.staffConversation.update({
+    where: { id: conversation.id },
+    data: {
+      requestedBy: employee.id,
+      reason: "Private employee request explaining personal work context",
+      accessState: "PENDING",
+    },
+  });
+
+  const reasons = await preview("EMPLOYEE", employee.id);
+
+  assert.match(
+    reasons.blockers.join(" "),
+    /request reasons.*separate approved disposition/,
+  );
+
+  assert.notEqual(reasons.previewHash, control.previewHash);
+
+  assert.equal(
+    (await db.user.findUniqueOrThrow({ where: { id: employee.id } }))
+      .retentionErasedAt,
+    null,
+  );
+});
+
 test("orphan files purge idempotently; active storage leases are respected and expired leases recover", async () => {
   const stored = await file();
 

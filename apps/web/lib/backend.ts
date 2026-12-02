@@ -10,6 +10,7 @@ export const API_URL = PRESENTATION_MODE
 export function availableRoute(path: string) {
   return [
     "/system/settings",
+    "/system/messages",
     "/system/operations-monitor",
     "/system/retention",
     "/system/catalog",

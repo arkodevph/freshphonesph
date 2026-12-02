@@ -39,6 +39,13 @@ export const systemNavigation = [
     perms: [] as string[],
   },
   {
+    icon: Message,
+    label: "Messages",
+    href: "/system/messages",
+    group: "Workspace",
+    perms: [],
+  },
+  {
     icon: Calendar,
     label: "Tasks & KPI",
     href: "/system/tasks",

@@ -183,7 +183,6 @@ test("CEO cannot read operational modules or write reports, including direct API
     "/overview",
     "/staff/alerts",
     "/operations/customer-work?kind=documents",
-    "/events",
     "/portal/support",
     "/reports/reconciliation/exceptions",
   ]) {

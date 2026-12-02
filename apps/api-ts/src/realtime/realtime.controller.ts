@@ -51,6 +51,21 @@ export class RealtimeController {
     user: User,
     event: { entity: string; recordId: string },
   ) {
+    if (event.entity === "staff-message") {
+      return (
+        user.role !== "CUSTOMER" &&
+        Boolean(
+          await this.db.staffConversation.findFirst({
+            where: {
+              id: event.recordId,
+              OR: [{ aId: user.id }, { bId: user.id }],
+            },
+            select: { id: true },
+          }),
+        )
+      );
+    }
+
     if (event.entity === "operations-monitor") {
       if (!allowed(user, "OPERATIONS_MONITOR")) {
         return false;
@@ -341,6 +356,7 @@ export class RealtimeController {
   }
   @Get()
   @RequiresAny(
+    "REPORT_VIEW",
     "BATCH_READ",
     "CLIENT_READ",
     "PAYMENT_READ",

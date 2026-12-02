@@ -124,3 +124,37 @@
     gap: 16px;
   }
 }
+
+/* Chat owns the remaining viewport; its history scrolls inside the panel. */
+.workspace[data-portal-section="support"] .page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspace[data-portal-section="support"] .header {
+  flex: 0 0 auto;
+}
+
+.workspace[data-portal-section="support"] .body {
+  flex: 1;
+  min-height: 0;
+}
+
+.workspace[data-portal-section="support"] .body > [data-portal-messages] {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+@media (max-width: 700px) {
+  .workspace[data-portal-section="support"] .page {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .workspace[data-portal-section="support"] .intro {
+    display: none;
+  }
+}

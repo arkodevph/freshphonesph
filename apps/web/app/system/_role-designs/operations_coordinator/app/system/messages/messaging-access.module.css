@@ -1,0 +1,59 @@
+.panel {
+  flex: 0 0 auto;
+  max-height: 40%;
+  overflow-y: auto;
+  min-height: 0;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 14px 18px;
+  color: var(--message-text);
+  background: var(--message-inset);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.panel p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.actions,
+.tasks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.panel button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 18px;
+  padding: 7px 13px;
+  cursor: pointer;
+}
+.panel button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.panel textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 10px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  resize: vertical;
+}
+.panel :is(button, textarea):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+form.panel {
+  max-height: none;
+  flex: 1 1 auto;
+}

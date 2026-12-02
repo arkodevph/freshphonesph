@@ -1,3 +1,5 @@
+import { MessagingController } from "./messaging/messaging.controller";
+import { MessagingService } from "./messaging/messaging.service";
 import { RecordsOverviewController } from "./records/records-overview.controller";
 import { RecordsOverviewService } from "./records/records-overview.service";
 import { AgentNetworkController } from "./records/agent-network.controller";
@@ -148,6 +150,7 @@ export async function createApp(config: Config = readConfig()) {
     {
       module: AppModule,
       controllers: [
+        MessagingController,
         SubmissionChecklistsController,
         OperationsMonitorController,
         AssistantController,
@@ -188,6 +191,7 @@ export async function createApp(config: Config = readConfig()) {
         OperationsSupportController,
       ],
       providers: [
+        MessagingService,
         SubmissionChecklistsService,
         OperationsMonitorService,
         AssistantToolsService,

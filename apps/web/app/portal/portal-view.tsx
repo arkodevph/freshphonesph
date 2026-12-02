@@ -67,7 +67,12 @@ export const portalNav = [
     group: "Updates",
     typescriptOnly: true,
   },
-  { id: "support", label: "Support", icon: ChatCircleText, group: "Updates" },
+  {
+    id: "support",
+    label: "Messages & support",
+    icon: ChatCircleText,
+    group: "Updates",
+  },
   {
     id: "withdrawals",
     label: "Withdrawals",
@@ -143,7 +148,7 @@ export const sectionCopy: Record<
   },
   support: {
     eyebrow: "Updates",
-    title: "Support",
+    title: "Messages & support",
     description: "Send a concern and follow its status here.",
   },
   withdrawals: {

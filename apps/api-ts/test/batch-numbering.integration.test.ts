@@ -90,7 +90,11 @@ before(async () => {
     CUSTOMER_REMINDER_DAYS_BEFORE: "",
     PRIVATE_STORAGE_PROVIDER: "local",
     PRIVATE_STORAGE_S3_REGION: "ap-southeast-1",
-    ABUSE_LIMITS: { expensive: [[1000, 60]], read: [[1000, 60]] },
+    ABUSE_LIMITS: {
+      expensive: [[1000, 60]],
+      accountRead: [[1000, 60]],
+      cooWrite: [[1000, 60]],
+    },
   } as Config;
 
   for (let index = 0; index < 2; index++) {
