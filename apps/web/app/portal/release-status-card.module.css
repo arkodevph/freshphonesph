@@ -226,29 +226,45 @@
   justify-content: center;
   min-width: 0;
 }
-.illustration > svg {
+.illustration picture {
   display: block;
   width: min(100%, 440px);
+}
+.truckRender {
+  display: block;
+  width: 100%;
   height: auto;
 }
-.artHalo {
-  fill: #ffffff30;
+.motionToggle {
+  position: absolute;
+  right: 12px;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--release-border);
+  border-radius: 50%;
+  background: var(--release-fill);
+  color: var(--release-muted);
+  cursor: pointer;
 }
-.artCloud {
-  fill: #ffffff6b;
+.motionToggle svg {
+  width: 14px;
+  height: 14px;
 }
-.artRoute {
-  stroke: var(--release-route);
-  opacity: 0.65;
+.motionToggle:hover {
+  color: var(--release-text);
 }
-.artSpark {
-  stroke: var(--release-route);
+.motionToggle:focus-visible {
+  outline: 2px solid var(--release-accent);
+  outline-offset: 3px;
 }
-:global(html[data-system-theme="dark"]) .artHalo {
-  fill: #bdd2fb0b;
-}
-:global(html[data-system-theme="dark"]) .artCloud {
-  fill: #b5c9eb1c;
+@media (prefers-reduced-motion: reduce) {
+  .motionToggle {
+    display: none;
+  }
 }
 .progress {
   padding: 19px 34px 22px;
@@ -464,7 +480,7 @@
     left: -45px;
     width: 160px;
   }
-  .illustration > svg {
+  .illustration picture {
     width: 280px;
     max-width: 100%;
   }

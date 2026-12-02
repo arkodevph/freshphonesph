@@ -166,6 +166,10 @@
   }
 }
 
+.blurClearance {
+  padding-bottom: 64px;
+}
+
 .footerScene {
   background-color: var(--landing-sky, #c1e4f4);
   background-image:

@@ -87,6 +87,7 @@ enum TaskStatus {
   IN_PROGRESS
   SUBMITTED
   DONE
+  CANCELLED
 }
 enum TaskAlertKind {
   TASK_ASSIGNED
@@ -138,9 +139,14 @@ enum StaffEmailStatus {
   SKIPPED
 }
 model User {
+  conversationsAsA StaffConversation[] @relation("ConversationA")
+  conversationsAsB StaffConversation[] @relation("ConversationB")
+  staffMessages StaffMessage[]
+
   monitoringEvents OperationsFollowUpEvent[]
   paymentOperationalReviews PaymentOperationalReview[]
   assistantConversations AssistantConversation[]
+  assistantProjects AssistantProject[]
   assistantActions AssistantAction[]
   enrollmentFormDrafts EnrollmentFormConfig[] @relation("EnrollmentFormReceivingAgent")
   enrollmentFormRevisions EnrollmentFormRevision[] @relation("EnrollmentRevisionReceivingAgent")
@@ -213,6 +219,10 @@ model User {
   kpiReviews KpiReview[]
   proposedHrActions HrActionRequest[] @relation("HrActionProposer")
   decidedHrActions HrActionRequest[] @relation("HrActionDecider")
+  personnelSubmissions PersonnelOnboarding[] @relation("PersonnelSubmitter")
+  personnelDecisions PersonnelOnboarding[] @relation("PersonnelDecider")
+  personnelSupervision PersonnelOnboarding[] @relation("PersonnelSupervisor")
+  personnelOnboarding PersonnelOnboarding? @relation("PersonnelAccount")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -648,6 +658,7 @@ model StoredFile {
   @@index([createdAt])
 }
 model Task {
+  staffConversations StaffConversation[]
   inboxNotifications StaffInboxNotification[]
   attachments TaskAttachment[]
   id String @id @default(uuid()) @db.Uuid
@@ -660,6 +671,9 @@ model Task {
   priority TaskPriority @default(MEDIUM)
   deadline DateTime
   status TaskStatus @default(TODO)
+  cancelledAt DateTime?
+  cancellationReason String?
+  assignmentRevision Int @default(1)
   report String @default("")
   submittedAt DateTime?
   lateFlag Boolean?
@@ -791,6 +805,24 @@ model AuditEntry {
   @@index([createdAt])
   @@index([entity, recordId, action])
 }
+// Monotonic write metadata only: cached response bodies never enter this table.
+model CooReadRevision {
+  id String @id
+  version BigInt @default(0)
+}
+
+// Successful COO commands only. Payloads expire; key tombstones prevent accidental re-execution.
+model CooRequestReplay {
+  actorId String @db.Uuid
+  keyHash String @db.VarChar(64)
+  fingerprint String @db.VarChar(64)
+  result Json?
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  @@id([actorId, keyHash])
+  @@index([expiresAt])
+}
+
 model ChangeEvent {
   id BigInt @id @default(autoincrement())
   entity String
@@ -1449,16 +1481,33 @@ model AssistantAction {
   @@index([expiresAt, status])
 }
 
+model AssistantProject {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name String @db.VarChar(100)
+  revision Int @default(1)
+  conversations AssistantConversation[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([id, userId])
+  @@index([userId, updatedAt, id])
+}
+
 model AssistantConversation {
   id String @id @db.Uuid
   userId String @db.Uuid
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   title String @db.VarChar(100)
+  titleEdited Boolean @default(false)
+  projectId String? @db.Uuid
+  project AssistantProject? @relation(fields: [projectId, userId], references: [id, userId], onDelete: Restrict)
   revision Int @default(1)
   state Json
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([userId, updatedAt])
+  @@index([userId, projectId, updatedAt, id])
 }
 
 model PaymentOperationalReview {
@@ -1552,4 +1601,81 @@ model EvidenceRequirement {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([batchId, cancelled, periodStart, periodEnd])
+}
+
+// Submitted training evidence is immutable; COO records a separate enrollment decision.
+model PersonnelOnboarding {
+  id String @id @default(uuid()) @db.Uuid
+  submissionId String @unique @db.Uuid
+  name String
+  email String
+  role Role
+  supervisorId String @db.Uuid
+  supervisor User @relation("PersonnelSupervisor", fields: [supervisorId], references: [id], onDelete: Restrict)
+  orientationCompletedAt DateTime
+  trainingCompletedAt DateTime
+  confirmedBy String
+  evidenceNote String
+  status PersonnelOnboardingStatus @default(PENDING)
+  submittedById String @db.Uuid
+  submittedBy User @relation("PersonnelSubmitter", fields: [submittedById], references: [id], onDelete: Restrict)
+  decidedById String? @db.Uuid
+  decidedBy User? @relation("PersonnelDecider", fields: [decidedById], references: [id], onDelete: Restrict)
+  accountId String? @unique @db.Uuid
+  account User? @relation("PersonnelAccount", fields: [accountId], references: [id], onDelete: Restrict)
+  decisionReason String?
+  decidedAt DateTime?
+  version Int @default(1)
+  createdAt DateTime @default(now())
+  @@index([status, createdAt, id])
+  @@index([createdAt, id])
+}
+
+enum PersonnelOnboardingStatus {
+  PENDING
+  ENROLLED
+  REJECTED
+}
+
+model StaffConversation {
+  id String @id @default(uuid()) @db.Uuid
+  aId String @db.Uuid
+  bId String @db.Uuid
+  a User @relation("ConversationA", fields: [aId], references: [id], onDelete: Restrict)
+  b User @relation("ConversationB", fields: [bId], references: [id], onDelete: Restrict)
+  readA BigInt @default(0)
+  readB BigInt @default(0)
+  updatedAt DateTime @default(now())
+  messages StaffMessage[]
+  // A task thread never grants access to the general direct thread.
+  scope String @default("direct") @db.VarChar(40)
+  taskId String? @db.Uuid
+  task Task? @relation(fields: [taskId], references: [id], onDelete: Restrict)
+  accessState String @default("LEGACY") @db.VarChar(20)
+  requestedBy String? @db.Uuid
+  blockedBy String? @db.Uuid
+  reason String @default("") @db.VarChar(500)
+  accessUpdatedAt DateTime @default(now())
+  aVersion Int?
+  bVersion Int?
+  aRole Role?
+  bRole Role?
+  @@unique([aId, bId, scope])
+  @@index([requestedBy, accessUpdatedAt])
+  @@index([aId, updatedAt])
+  @@index([bId, updatedAt])
+}
+
+model StaffMessage {
+  id String @id @default(uuid()) @db.Uuid
+  seq BigInt @unique @default(autoincrement())
+  conversationId String @db.Uuid
+  conversation StaffConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId String @db.Uuid
+  sender User @relation(fields: [senderId], references: [id], onDelete: Restrict)
+  clientId String @db.Uuid
+  body String @db.VarChar(5000)
+  createdAt DateTime @default(now())
+  @@unique([senderId, clientId])
+  @@index([conversationId, seq])
 }

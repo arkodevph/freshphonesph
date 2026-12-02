@@ -1,9 +1,16 @@
 "use client";
 
-import HandlerSystemLayout from "./handler/HandlerSystemLayout";
-import { isBatchHandler } from "@/lib/handler-workspace";
+import { HandlerDropdownScope } from "@/components/dropdown/HandlerDropdownScope";
+import {
+  handlerNavigationLabels,
+  isBatchHandler,
+} from "@/lib/handler-workspace";
 import SystemSidebar from "./SystemSidebar";
-import { systemNavigation } from "./system-navigation";
+import AccountAvatar from "@/components/AccountAvatar";
+import {
+  systemNavigation,
+  type SystemNavigationItem,
+} from "./system-navigation";
 import CeoDashboardSkeleton from "./ceo-dashboard/CeoDashboardSkeleton";
 import CooDashboardSkeleton from "./coo-dashboard/CooDashboardSkeleton";
 import WorkspacePageSearch from "@/components/WorkspacePageSearch";
@@ -22,23 +29,25 @@ import { availableRoute } from "@/lib/backend";
 import { can, useMe, CurrentUserContext } from "@/lib/useMe";
 import { canOpenWorkspace } from "@/lib/workspace-access";
 import {
-  Bell,
   CaretDown,
-  ChartBar,
   Moon,
   SignOut,
-  Sparkle,
-  SquaresFour,
   Sun,
+  UserCircle,
+  ShieldCheck,
+  SlidersHorizontal,
+  FileText,
 } from "@phosphor-icons/react";
-import Image from "next/image";
+import { Bell } from "@/components/JiggIcons";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import ceoStyles from "./ceo-portal.module.css";
+import ceoStyles from "./_role-designs/ceo/app/system/ceo-portal.module.css";
+import { workspaceDesignRole } from "@/lib/workspace-design-role";
 import "./ios-menus.css";
-import "./coo-workspace.css";
-import "./workspace-modals.css";
+import "./_role-designs/workspaces.css";
+import "./workspace-detail-panels.css";
+import WorkspaceModalMotion from "@/components/WorkspaceModalMotion";
 
 const formatRole = (role?: string | null) => {
   if (role === "ceo") {
@@ -70,10 +79,11 @@ export default function SystemLayout({
 }) {
   const me = useMe();
 
-  return isBatchHandler(me?.role) ? (
-    <HandlerSystemLayout>{children}</HandlerSystemLayout>
-  ) : (
-    <StandardSystemLayout>{children}</StandardSystemLayout>
+  return (
+    <HandlerDropdownScope enabled={isBatchHandler(me?.role)}>
+      <WorkspaceModalMotion />
+      <StandardSystemLayout>{children}</StandardSystemLayout>
+    </HandlerDropdownScope>
   );
 }
 
@@ -111,11 +121,26 @@ function StandardSystemLayout({ children }: { children: React.ReactNode }) {
   }, [me, router]);
 
   useEffect(() => {
-    setTheme(
-      document.documentElement.dataset.systemTheme === "dark"
-        ? "dark"
-        : "light",
-    );
+    const sync = () => {
+      return setTheme(
+        document.documentElement.dataset.systemTheme === "dark"
+          ? "dark"
+          : "light",
+      );
+    };
+
+    sync();
+
+    const observer = new MutationObserver(sync);
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-system-theme"],
+    });
+
+    return () => {
+      return observer.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -247,6 +272,20 @@ function StandardSystemLayout({ children }: { children: React.ReactNode }) {
       setTheme(nextTheme);
     };
 
+    if (me?.role === "agent") {
+      root.dataset.agentThemeChanging = "true";
+
+      applyTheme();
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          delete root.dataset.agentThemeChanging;
+        });
+      });
+
+      return;
+    }
+
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       applyTheme();
 
@@ -279,7 +318,7 @@ function StandardSystemLayout({ children }: { children: React.ReactNode }) {
     return <WorkspaceSessionPending />;
   }
 
-  const visibleNav = systemNavigation.filter((item) => {
+  const visibleNav: SystemNavigationItem[] = systemNavigation.filter((item) => {
     return (
       item.href &&
       canOpenWorkspace(me.role, item.href, me.permissions) &&
@@ -292,37 +331,88 @@ function StandardSystemLayout({ children }: { children: React.ReactNode }) {
     );
   });
 
-  const ownerNav = [
-    { href: "/system", icon: SquaresFour },
-    { href: "/system/assistant", icon: Sparkle },
-    { href: "/system/reports", icon: ChartBar },
-  ].flatMap(({ href, icon }) => {
-    const item = visibleNav.find((candidate) => {
-      return candidate.href === href;
-    });
+  if (isBatchHandler(me.role)) {
+    const order = [
+      "/system",
+      "/system/records",
+      "/system/payments",
+      "/system/gcash-history",
+      "/system/clients",
+      "/system/tasks",
+    ];
 
-    return item ? [{ ...item, icon }] : [];
-  });
+    for (const [index, item] of visibleNav.entries()) {
+      visibleNav[index] = {
+        ...item,
+        group: "Workspace",
+        label:
+          item.href === "/system"
+            ? "Dashboard"
+            : (handlerNavigationLabels[item.href] ?? item.label),
+      };
+    }
+
+    visibleNav.sort((a, b) => {
+      return (
+        (order.indexOf(a.href) < 0 ? 100 : order.indexOf(a.href)) -
+        (order.indexOf(b.href) < 0 ? 100 : order.indexOf(b.href))
+      );
+    });
+  }
+
+  if (me.role === "finance_officer") {
+    const order = [
+      "/system",
+      "/system/payments",
+      "/system/reports",
+      "/system/gcash-history",
+      "/system/withdrawals",
+      "/system/tasks",
+      "/system/customer-work",
+    ];
+
+    for (const item of visibleNav) {
+      if (order.includes(item.href)) {
+        // Clone entries so Finance ordering never mutates shared navigation.
+        const index = visibleNav.indexOf(item);
+
+        visibleNav[index] = {
+          ...item,
+          group: "Workspace",
+          ...(item.href === "/system/customer-work"
+            ? { label: "Ready for Finance" }
+            : {}),
+        };
+      }
+    }
+
+    visibleNav.sort((a, b) => {
+      return (
+        (order.indexOf(a.href) < 0 ? 100 : order.indexOf(a.href)) -
+        (order.indexOf(b.href) < 0 ? 100 : order.indexOf(b.href))
+      );
+    });
+  }
+
+  if (me.role === "agent") {
+    for (const [index, item] of visibleNav.entries()) {
+      if (item.href === "/system/tasks") {
+        visibleNav[index] = { ...item, label: "My tasks" };
+      }
+    }
+  }
 
   const current =
     visibleNav.find((item) => {
       return item.href === pathname;
-    })?.label ?? "Workspace";
-
-  const initials = (me?.full_name ?? "Fresh Phones")
-    .split(" ")
-    .map((part) => {
-      return part[0];
-    })
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+    })?.label ??
+    (pathname === "/system/settings" ? "Account settings" : "Workspace");
 
   return (
     <div
-      className={`system-shell${me.role === "ceo" ? ` ${ceoStyles.shell}` : ""}${pathname === "/system/assistant" ? ` ${ceoStyles.assistantShell}` : ""}`}
+      className={`system-shell${me.role === "ceo" ? ` ${ceoStyles.standardShell}` : ""}${pathname === "/system/assistant" ? ` ${ceoStyles.assistantShell}` : ""}`}
       data-workspace-theme="monex"
-      data-workspace-role={me.role}
+      data-workspace-role={workspaceDesignRole(me.role) ?? me.role}
     >
       <SystemSidebar
         accountId={String(me.id)}
@@ -343,70 +433,29 @@ function StandardSystemLayout({ children }: { children: React.ReactNode }) {
           </div>
         }
         pathname={pathname}
-        showAccount={me.role !== "ceo"}
+        showAccount
         name={me.full_name ?? "Fresh Phones"}
         role={formatRole(me.role)}
-        initials={initials}
+        image={me.image}
         onLogout={logout}
       />
 
       <section className="system-main">
         <header className="system-topbar">
-          {me.role === "ceo" ? (
-            <Link
-              href="/system"
-              className="system-brand"
-              aria-label="Fresh Phones PH dashboard"
+          {me.role === "agent" ? (
+            <div
+              className="system-agent-context"
+              style={{ fontSize: "1.25rem", fontWeight: 600, lineHeight: 1.35 }}
             >
-              <span className="system-brand-mark">
-                <Image
-                  src="/brand/fresh-phones-logo.png"
-                  alt=""
-                  width={38}
-                  height={38}
-                  className="h-9 w-9 scale-150 object-cover"
-                />
-              </span>
-              <span>
-                <strong>Fresh Phones</strong>
-                <small>CEO portal</small>
-              </span>
-            </Link>
+              {current}
+            </div>
           ) : (
             <div>
               <p className="system-eyebrow">Fresh Phones PH</p>
               <h1>{current}</h1>
             </div>
           )}
-          {me.role === "ceo" && (
-            <nav className={ceoStyles.headerNav} aria-label="Owner navigation">
-              {ownerNav.map(({ icon: Icon, label, href }) => {
-                return (
-                  <Link
-                    key={href}
-                    href={href!}
-                    aria-current={pathname === href ? "page" : undefined}
-                  >
-                    <Icon aria-hidden="true" />
-                    {label}
-                  </Link>
-                );
-              })}
-            </nav>
-          )}
           <div className="system-topbar-actions" ref={actionsRef}>
-            {me.role === "ceo" && (
-              <WorkspacePageSearch
-                label="Search pages"
-                open={openPanel === "search"}
-                onOpenChange={(open) => {
-                  return setOpenPanel(open ? "search" : null);
-                }}
-                pages={visibleNav.map(({ label, href, icon }) => {
-                  return { label, href: href!, icon };
-                })}
-              />
-            )}
             <button
               className="system-icon-button"
               type="button"
@@ -512,7 +561,7 @@ function StandardSystemLayout({ children }: { children: React.ReactNode }) {
                       ) : (
                         <div className="system-notification-empty">
                           <span>
-                            <Bell weight="fill" />
+                            <Bell />
                           </span>
                           <strong>You&apos;re all caught up</strong>
                           <p>No new staff notifications.</p>
@@ -535,7 +584,11 @@ function StandardSystemLayout({ children }: { children: React.ReactNode }) {
                   );
                 }}
               >
-                <span className="system-avatar">{initials}</span>
+                <AccountAvatar
+                  className="system-avatar"
+                  name={me.full_name}
+                  image={me.image}
+                />
                 <span className="hidden min-w-0 sm:block">
                   <strong className="block max-w-36 truncate">
                     {me?.full_name ?? "Staff"}
@@ -549,36 +602,72 @@ function StandardSystemLayout({ children }: { children: React.ReactNode }) {
                 id="profile-panel"
                 className="system-popover system-profile-popover"
                 aria-label="Account menu"
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    setOpenPanel(null);
+
+                    actionsRef.current
+                      ?.querySelector<HTMLButtonElement>(
+                        ".system-profile-button",
+                      )
+                      ?.focus();
+                  }
+                }}
               >
                 <div className="system-profile-summary">
-                  <span className="system-avatar">{initials}</span>
+                  <AccountAvatar
+                    className="system-avatar"
+                    name={me.full_name}
+                    image={me.image}
+                  />
                   <div>
                     <strong>{me?.full_name ?? "Staff"}</strong>
                     <small>{me?.email}</small>
+                    <small className="system-profile-access">
+                      {formatRole(me?.role)}
+                    </small>
                   </div>
                 </div>
-                <div className="system-profile-role">
-                  <span>Access level</span>
-                  <strong>{formatRole(me?.role)}</strong>
+                <div className="system-profile-group">
+                  <Link
+                    href="/system/settings"
+                    onClick={() => {
+                      return setOpenPanel(null);
+                    }}
+                    className="system-profile-legal-link"
+                  >
+                    <UserCircle /> Profile &amp; settings
+                  </Link>
+                  <Link
+                    href="/security"
+                    onClick={() => {
+                      return setOpenPanel(null);
+                    }}
+                    className="system-profile-legal-link"
+                  >
+                    <ShieldCheck /> Password &amp; security
+                  </Link>
+                  <Link
+                    href="/system/settings#appearance"
+                    onClick={() => {
+                      return setOpenPanel(null);
+                    }}
+                    className="system-profile-legal-link"
+                  >
+                    <SlidersHorizontal /> Appearance
+                  </Link>
                 </div>
-                <Link
-                  href="/privacy/employee"
-                  onClick={() => {
-                    return setOpenPanel(null);
-                  }}
-                  className="system-profile-legal-link"
-                >
-                  Employee privacy notice
-                </Link>
-                <Link
-                  href="/security"
-                  onClick={() => {
-                    return setOpenPanel(null);
-                  }}
-                  className="system-profile-legal-link"
-                >
-                  Account security
-                </Link>
+                <div className="system-profile-group">
+                  <Link
+                    href="/privacy/employee"
+                    onClick={() => {
+                      return setOpenPanel(null);
+                    }}
+                    className="system-profile-legal-link"
+                  >
+                    <FileText /> Employee privacy notice
+                  </Link>
+                </div>
                 <button type="button" onClick={logout}>
                   <SignOut /> Log out
                 </button>
@@ -624,25 +713,6 @@ function StandardSystemLayout({ children }: { children: React.ReactNode }) {
           )}
         </main>
       </section>
-      {me.role === "ceo" && (
-        <nav className={ceoStyles.mobileNav} aria-label="CEO mobile navigation">
-          {ownerNav.map(({ icon: Icon, label, href }) => {
-            return (
-              <Link
-                key={href}
-                href={href!}
-                aria-current={pathname === href ? "page" : undefined}
-              >
-                <Icon
-                  weight={pathname === href ? "fill" : "regular"}
-                  aria-hidden="true"
-                />
-                <span>{label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-      )}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { replayCooWrite } from "../coo-security/request-replay";
 import {
   applicationChanged,
   receivingAgentWhere,
@@ -22,6 +23,7 @@ import { Prisma } from "../generated/prisma/client";
 import { allowed } from "../auth/access";
 import { safeUser } from "../auth/auth.service";
 import { batchScope, staffScope } from "./scope";
+import { enrollmentScope } from "./enrollment-scope";
 import { RecordsService } from "./records.service";
 
 @Injectable()
@@ -37,6 +39,7 @@ export class RoleWorkspaceService {
       select: {
         id: true,
         name: true,
+        image: true,
         role: true,
         active: true,
         supervisor: { select: { name: true } },
@@ -81,24 +84,6 @@ export class RoleWorkspaceService {
     return { staff, profiles };
   }
 
-  private enrollmentScope(user: User): Prisma.EnrollmentRequestWhereInput {
-    const role = businessRole(user.role);
-
-    if (role === "SYSTEM_ADMIN" || role === "COO") {
-      return {};
-    }
-
-    if (role === "BATCH_MANAGER") {
-      return { batch: batchScope(user) };
-    }
-
-    if (role === "PIONEER_AGENT" || role === "OPERATIONS_COORDINATOR") {
-      return { submittedBy: { ...staffScope(user), role: "AGENT" } };
-    }
-
-    return { submittedById: user.id };
-  }
-
   async network(user: User) {
     const agents = await this.db.user.findMany({
       where: { ...staffScope(user), role: "AGENT", active: true },
@@ -127,7 +112,7 @@ export class RoleWorkspaceService {
 
     const counts = await this.db.enrollmentRequest.groupBy({
       by: ["status"],
-      where: this.enrollmentScope(user),
+      where: enrollmentScope(user),
       _count: true,
     });
 
@@ -185,7 +170,7 @@ export class RoleWorkspaceService {
   ) {
     const where: Prisma.EnrollmentRequestWhereInput = {
       AND: [
-        this.enrollmentScope(user),
+        enrollmentScope(user),
         status ? { status } : {},
         requestId ? { id: requestId } : {},
       ],
@@ -282,7 +267,9 @@ export class RoleWorkspaceService {
         throw new ForbiddenException("Your enrollment access has changed.");
       }
 
-      return run(tx, safeUser(current));
+      return replayCooWrite(tx, user.id, () => {
+        return run(tx, safeUser(current));
+      });
     });
   }
 
@@ -562,7 +549,7 @@ export class RoleWorkspaceService {
   ) {
     return this.write(user, "ENROLLMENT_REVIEW", async (tx, current) => {
       const request = await tx.enrollmentRequest.findFirst({
-        where: { id, ...this.enrollmentScope(current) },
+        where: { id, ...enrollmentScope(current) },
       });
 
       if (!request) {

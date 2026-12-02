@@ -1,4 +1,17 @@
+"use client";
+
 import type { CSSProperties } from "react";
+import {
+  Agents,
+  Calendar,
+  Enrollment,
+  Lock,
+  Message,
+  Money,
+  Package,
+  Personnel,
+  Phone,
+} from "./JiggIcons";
 
 export type DoodleName =
   | "application"
@@ -15,6 +28,24 @@ export type DoodleName =
   | "wallet-heart"
   | "gift";
 
+// Preserve existing public-page call sites and sizing while replacing every
+// former doodle with the same authored glass artwork used in navigation.
+const publicIcons = {
+  application: Enrollment,
+  "arrow-up-right": Enrollment,
+  heart: Agents,
+  "package-check": Package,
+  "phone-heart": Phone,
+  "join-heart": Agents,
+  "lock-heart": Lock,
+  "calendar-heart": Calendar,
+  "chat-heart": Message,
+  "shield-heart": Lock,
+  "id-heart": Personnel,
+  "wallet-heart": Money,
+  gift: Package,
+} satisfies Record<DoodleName, typeof Phone>;
+
 type Props = {
   name: DoodleName;
   size?: number;
@@ -28,19 +59,9 @@ export default function DoodleIcon({
   className,
   style,
 }: Props) {
+  const Icon = publicIcons[name];
+
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 40 40"
-      width={size}
-      height={size}
-      className={className}
-      style={{ flexShrink: 0, color: "var(--doodle-ink, #82678f)", ...style }}
-      aria-hidden="true"
-      focusable="false"
-      data-doodle={name}
-    >
-      <use href={`/brand/v2/doodles/icons.svg?v=pastel-pink-heart-1#${name}`} />
-    </svg>
+    <Icon width={size} height={size} className={className} style={style} />
   );
 }

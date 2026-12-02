@@ -1,9 +1,20 @@
+import { MessagingController } from "./messaging/messaging.controller";
+import { MessagingService } from "./messaging/messaging.service";
+import { RecordsOverviewController } from "./records/records-overview.controller";
+import { RecordsOverviewService } from "./records/records-overview.service";
+import { AgentNetworkController } from "./records/agent-network.controller";
+import { AgentNetworkService } from "./records/agent-network.service";
+import { PersonnelController } from "./personnel/personnel.controller";
+import { PersonnelService } from "./personnel/personnel.service";
 import { SubmissionChecklistsController } from "./submission-checklists/checklists.controller";
 import { SubmissionChecklistsService } from "./submission-checklists/checklists.service";
 import { OperationsMonitorController } from "./operations-monitor/monitor.controller";
 import { OperationsMonitorService } from "./operations-monitor/monitor.service";
 import { AssistantConversationsService } from "./assistant/conversations.service";
-import { AssistantConversationsController } from "./assistant/conversations.controller";
+import {
+  AssistantConversationsController,
+  AssistantProjectsController,
+} from "./assistant/conversations.controller";
 import { WithdrawalsController } from "./withdrawals/withdrawals.controller";
 import { assistantCallContext } from "./assistant/access";
 import { AssistantToolsService } from "./assistant/tools.service";
@@ -11,6 +22,8 @@ import { AssistantController } from "./assistant/assistant.controller";
 import { WithdrawalsService } from "./withdrawals/withdrawals.service";
 import { RoleWorkspaceController } from "./records/role-workspace.controller";
 import { RoleWorkspaceService } from "./records/role-workspace.service";
+import { PioneerOverviewController } from "./records/pioneer-overview.controller";
+import { PioneerOverviewService } from "./records/pioneer-overview.service";
 import "reflect-metadata";
 import {
   Controller,
@@ -20,7 +33,11 @@ import {
   Module,
   ServiceUnavailableException,
 } from "@nestjs/common";
-import { APP_GUARD, NestFactory } from "@nestjs/core";
+import { APP_GUARD, APP_INTERCEPTOR, NestFactory } from "@nestjs/core";
+import { cooRequestContext } from "./coo-security/request-replay";
+import { CooReadCache } from "./coo-security/read-cache.service";
+import { CooReplayMaintenance } from "./coo-security/replay-maintenance.service";
+import { CooReadCacheInterceptor } from "./coo-security/read-cache.interceptor";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import type { Request, Response, NextFunction } from "express";
@@ -52,6 +69,7 @@ import { FinanceController } from "./finance/finance.controller";
 import { FinanceAlertsController } from "./finance/finance-alerts.controller";
 import { FinanceAlertsService } from "./finance/finance-alerts.service";
 import { FinanceService } from "./finance/finance.service";
+import { FinanceOverviewService } from "./finance/finance-overview.service";
 import { ReceiptService } from "./finance/receipt.service";
 import { PrivateStorageService } from "./storage/private-storage.service";
 import { ReportsController } from "./reports/reports.controller";
@@ -132,10 +150,12 @@ export async function createApp(config: Config = readConfig()) {
     {
       module: AppModule,
       controllers: [
+        MessagingController,
         SubmissionChecklistsController,
         OperationsMonitorController,
         AssistantController,
         AssistantConversationsController,
+        AssistantProjectsController,
         OperationsController,
         RetentionController,
         CatalogController,
@@ -146,7 +166,10 @@ export async function createApp(config: Config = readConfig()) {
         DashController,
         LegalController,
         RecordsController,
+        AgentNetworkController,
         RoleWorkspaceController,
+        PioneerOverviewController,
+        RecordsOverviewController,
         WithdrawalsController,
         GcashHistoryController,
         AgentsController,
@@ -158,6 +181,7 @@ export async function createApp(config: Config = readConfig()) {
         CustomerWorkController,
         TasksController,
         HrActionsController,
+        PersonnelController,
         StaffAlertsController,
         StaffEmailController,
         RequirementsController,
@@ -167,11 +191,14 @@ export async function createApp(config: Config = readConfig()) {
         OperationsSupportController,
       ],
       providers: [
+        MessagingService,
         SubmissionChecklistsService,
         OperationsMonitorService,
         AssistantToolsService,
         AssistantConversationsService,
         AbuseService,
+        CooReadCache,
+        CooReplayMaintenance,
         RedisEventsService,
         WorkQueueService,
         CatalogService,
@@ -183,11 +210,15 @@ export async function createApp(config: Config = readConfig()) {
         AuthService,
         LegalService,
         RecordsService,
+        AgentNetworkService,
         RoleWorkspaceService,
+        PioneerOverviewService,
+        RecordsOverviewService,
         WithdrawalsService,
         GcashHistoryService,
         GcashPdfService,
         FinanceService,
+        FinanceOverviewService,
         FinanceAlertsService,
         ReceiptService,
         PrivateStorageService,
@@ -200,6 +231,7 @@ export async function createApp(config: Config = readConfig()) {
         CustomerWorkService,
         TasksService,
         HrActionsService,
+        PersonnelService,
         StaffAlertsService,
         StaffEmailService,
         RequirementsService,
@@ -210,6 +242,7 @@ export async function createApp(config: Config = readConfig()) {
         { provide: APP_GUARD, useClass: PublicAbuseGuard },
         { provide: APP_GUARD, useClass: AccessGuard },
         { provide: APP_GUARD, useClass: AccountAbuseGuard },
+        { provide: APP_INTERCEPTOR, useClass: CooReadCacheInterceptor },
       ],
     },
     { logger: config.NODE_ENV === "test" ? false : ["log", "warn", "error"] },
@@ -232,9 +265,9 @@ export async function createApp(config: Config = readConfig()) {
   app.enableCors({
     origin: browserOrigins(config),
     credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "X-Membership-Id"],
-    exposedHeaders: ["Retry-After"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "X-Membership-Id", "Idempotency-Key"],
+    exposedHeaders: ["Retry-After", "Idempotency-Replayed"],
     preflightContinue: true,
   });
 
@@ -279,6 +312,8 @@ export async function createApp(config: Config = readConfig()) {
   app.useBodyParser("json", { limit: "512kb" });
 
   app.use(assistantCallContext);
+
+  app.use(cooRequestContext(config));
 
   app.use((req: Request, res: Response, next: NextFunction) => {
     res.setHeader("Cache-Control", "no-store");

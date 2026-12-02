@@ -5,22 +5,31 @@ import Image from "next/image";
 import { CaretDown, List, X } from "@phosphor-icons/react";
 import { systemHref } from "@/lib/site-links";
 import styles from "./Navbar.module.css";
-import DoodleIcon from "./DoodleIcon";
+import {
+  Calendar,
+  Clients,
+  Enrollment,
+  Lock,
+  Message,
+  Personnel,
+  Phone,
+  Support,
+} from "./JiggIcons";
 import PublicNavigationLink from "./PublicNavigationLink";
 import { landingV2Font } from "./font";
 import typography from "./typography.module.css";
 import "./landing-v2.css";
 
 const primaryLinks = [
-  { href: "/#units", label: "Units", icon: "phone-heart" },
-  { href: "/about", label: "About", icon: "heart" },
-  { href: "/inquire", label: "Inquire", icon: "chat-heart" },
+  { href: "/#units", label: "Units", Icon: Phone },
+  { href: "/about", label: "About", Icon: Clients },
+  { href: "/inquire", label: "Inquire", Icon: Message },
 ] as const;
 
 const exploreLinks = [
-  { href: "/#how", label: "How it works", icon: "calendar-heart" },
-  { href: "/careers", label: "Careers", icon: "id-heart" },
-  { href: "/support", label: "Support", icon: "chat-heart" },
+  { href: "/#how", label: "How it works", Icon: Calendar },
+  { href: "/careers", label: "Careers", Icon: Personnel },
+  { href: "/support", label: "Support", Icon: Support },
 ] as const;
 
 export default function Navbar() {
@@ -328,7 +337,7 @@ export default function Navbar() {
       className={styles.login}
       onClick={closeMenus}
     >
-      <DoodleIcon name="lock-heart" size={24} />
+      <Lock />
       Log in
     </PublicNavigationLink>
   );
@@ -339,7 +348,7 @@ export default function Navbar() {
       className={styles.apply}
       onClick={closeMenus}
     >
-      <DoodleIcon name="application" size={24} />
+      <Enrollment />
       Apply to join
     </PublicNavigationLink>
   );
@@ -417,7 +426,7 @@ export default function Navbar() {
                           href={link.href}
                           onClick={closeMenus}
                         >
-                          <DoodleIcon name={link.icon} size={28} />
+                          <link.Icon width={28} height={28} />
                           {link.label}
                         </PublicNavigationLink>
                       </li>
@@ -457,7 +466,7 @@ export default function Navbar() {
                           href={link.href}
                           onClick={closeMenus}
                         >
-                          <DoodleIcon name={link.icon} size={28} />
+                          <link.Icon width={28} height={28} />
                           {link.label}
                         </PublicNavigationLink>
                       </li>

@@ -1,3 +1,5 @@
+import { refundQueuePage } from "../finance/refund-queue-query";
+import { replayCooWrite } from "../coo-security/request-replay";
 import {
   BadRequestException,
   ConflictException,
@@ -26,6 +28,7 @@ import { Prisma } from "../generated/prisma/client";
 import { allowed } from "../auth/access";
 import { safeUser } from "../auth/auth.service";
 import { batchScope } from "../records/scope";
+import { enrollmentScope } from "../records/enrollment-scope";
 import { notifyCustomer } from "../portal/notifications.service";
 import {
   replacementItems,
@@ -202,7 +205,9 @@ export class WithdrawalsService {
           throw new ForbiddenException("Your withdrawal access has changed.");
         }
 
-        return run(tx, { ...safeUser(current), clientId: user.clientId });
+        return replayCooWrite(tx, user.id, () => {
+          return run(tx, { ...safeUser(current), clientId: user.clientId });
+        });
       },
       { timeout: 20000 },
     );
@@ -261,6 +266,19 @@ export class WithdrawalsService {
 
     const approved = ["APPROVED", "REPLACED"].includes(row.status);
 
+    const canReadReplacement = Boolean(
+      row.replacementEnrollmentId &&
+      (allowed(user, "ENROLLMENT_SUBMIT") ||
+        allowed(user, "ENROLLMENT_REVIEW") ||
+        allowed(user, "AGENT_NETWORK_READ")) &&
+      (await tx.enrollmentRequest.findFirst({
+        where: {
+          AND: [{ id: row.replacementEnrollmentId }, enrollmentScope(user)],
+        },
+        select: { id: true },
+      })),
+    );
+
     return {
       id: row.id,
       clientId: row.clientId,
@@ -317,11 +335,7 @@ export class WithdrawalsService {
           allowed(user, "WITHDRAWAL_AGENT_REVIEW") &&
           row.status === "APPROVED" &&
           Boolean(row.replacementMode),
-        viewReplacementEnrollment:
-          Boolean(row.replacementEnrollmentId) &&
-          (allowed(user, "ENROLLMENT_SUBMIT") ||
-            allowed(user, "ENROLLMENT_REVIEW") ||
-            allowed(user, "AGENT_NETWORK_READ")),
+        viewReplacementEnrollment: canReadReplacement,
         payout:
           allowed(user, "WITHDRAWAL_REFUND_PAY") &&
           approved &&
@@ -395,16 +409,18 @@ export class WithdrawalsService {
           ],
         };
 
-        const [rows, total] = await Promise.all([
-          tx.withdrawalRequest.findMany({
-            where,
-            select: { id: true },
-            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-            take: 20,
-            skip: (query.page - 1) * 20,
-          }),
-          tx.withdrawalRequest.count({ where }),
-        ]);
+        const [rows, total] = query.refund
+          ? await refundQueuePage(tx, user, query)
+          : await Promise.all([
+              tx.withdrawalRequest.findMany({
+                where,
+                select: { id: true },
+                orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+                take: 20,
+                skip: (query.page - 1) * 20,
+              }),
+              tx.withdrawalRequest.count({ where }),
+            ]);
 
         const items = [];
 

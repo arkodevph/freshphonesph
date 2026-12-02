@@ -956,6 +956,32 @@ export function fetchMe() {
   return identityRequest;
 }
 
+export async function updateMyProfile(name: string): Promise<Me> {
+  return toMe(
+    await tsRequest<User>("/auth/profile", {
+      method: "POST",
+      body: JSON.stringify({ name }),
+    }),
+  );
+}
+
+export async function uploadMyProfilePhoto(file: File): Promise<Me> {
+  const body = new FormData();
+
+  body.set("image", file);
+
+  return toMe(await tsUpload<User>("/auth/profile-photo", body));
+}
+
+export async function removeMyProfilePhoto(): Promise<Me> {
+  return toMe(
+    await tsRequest<User>("/auth/profile-photo/remove", {
+      method: "POST",
+      body: "{}",
+    }),
+  );
+}
+
 // ── Customer portal (M5) ───────────────────────────────────────────────────
 export type PortalSummary = {
   membership_id?: string;
@@ -2213,3 +2239,12 @@ export const downloadOperationsExport = (
 };
 
 export * from "./gcash-history";
+
+export {
+  getPersonnelOnboarding,
+  getPersonnelOnboardingOptions,
+  getPersonnelOnboardingHistory,
+  submitPersonnelOnboarding,
+  enrollPersonnel,
+  rejectPersonnelOnboarding,
+} from "./personnel-api";

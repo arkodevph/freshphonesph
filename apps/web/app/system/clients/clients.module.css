@@ -18,8 +18,8 @@
 .tools {
   display: block;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 20px;
+  gap: 12px;
+  margin-bottom: 24px;
 }
 :global(.system-shell[data-workspace-role="coo"]) .tools {
   display: flex;
@@ -28,7 +28,8 @@
   display: none;
 }
 .tools :global(.coo-action-disclosure) {
-  width: auto;
+  width: 100%;
+  flex: 1 0 100%;
   margin: 0;
   border-radius: 10px;
 }
@@ -36,7 +37,8 @@
   flex: 1 0 100%;
 }
 .tools :global(.coo-action-disclosure > summary) {
-  padding: 10px 14px;
+  min-height: 48px;
+  padding: 12px 18px;
 }
 .tableScroll {
   max-width: 100%;
@@ -57,7 +59,7 @@
   font-size: 13px;
   line-height: 1.5;
 }
-.table.table thead th {
+.table.table > thead > tr > th {
   padding: 12px 16px;
   font-size: 12px;
   font-weight: 500;
@@ -67,15 +69,15 @@
   background: color-mix(in srgb, var(--system-text) 5%, transparent);
   border-bottom: 1px solid var(--system-border);
 }
-.workspace.workspace .table.table tbody > tr > :is(td, th) {
+.workspace.workspace .table.table > tbody > tr > :is(td, th) {
   padding: 16px;
   vertical-align: top;
   border-bottom: 1px solid var(--system-border);
 }
-.table tbody > tr:last-child > :is(td, th) {
+.table > tbody > tr:last-child > :is(td, th) {
   border-bottom: 0;
 }
-.table tbody > tr:hover {
+.table > tbody > tr:hover {
   background: color-mix(in srgb, var(--system-text) 5%, transparent);
 }
 .table .identity {
@@ -167,7 +169,7 @@
   .table {
     min-width: 680px;
   }
-  .workspace.workspace .table.table tbody > tr > :is(td, th) {
+  .workspace.workspace .table.table > tbody > tr > :is(td, th) {
     padding: 12px;
   }
   .table .identity {
@@ -202,4 +204,23 @@
 .releaseButton:focus-visible {
   outline: 2px solid var(--system-accent);
   outline-offset: 2px;
+}
+
+.documentRow:has(> .documentCell > details:not([open])) {
+  display: none;
+}
+.tableScroll .table .documentRow > .documentCell,
+.workspace.workspace .table.table .documentRow > .documentCell {
+  padding: 0;
+  border: 0;
+}
+.documentPanel {
+  position: sticky;
+  left: 0;
+  width: min(calc(100% - 32px), calc(100vw - 64px));
+  margin: 0 16px 16px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--system-surface);
+  text-align: left;
 }

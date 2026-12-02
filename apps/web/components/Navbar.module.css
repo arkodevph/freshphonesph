@@ -194,8 +194,8 @@
   color: #60739d;
 }
 
-.explorePanel a > svg[data-doodle],
-.mobileLinks a > svg[data-doodle] {
+.explorePanel a > svg[data-jigg-icon],
+.mobileLinks a > svg[data-jigg-icon] {
   width: 1.75rem;
   height: 1.75rem;
 }
@@ -474,7 +474,7 @@
     transform: translateX(4px);
   }
 
-  .explorePanel a:hover > svg {
+  .explorePanel a:hover > svg:not([data-jigg-icon]) {
     transform: rotate(-8deg) scale(1.12);
   }
 
@@ -493,8 +493,8 @@
     background: var(--landing-accent-hover);
   }
 
-  .login[href]:hover > svg,
-  .apply:hover > svg {
+  .login[href]:hover > svg:not([data-jigg-icon]),
+  .apply:hover > svg:not([data-jigg-icon]) {
     transform: translateY(-1px) rotate(-9deg) scale(1.14);
   }
 }
@@ -508,8 +508,8 @@
   transition-duration: 100ms;
 }
 
-.login[href]:active > svg,
-.apply:active > svg {
+.login[href]:active > svg:not([data-jigg-icon]),
+.apply:active > svg:not([data-jigg-icon]) {
   transform: scale(0.95);
 }
 
@@ -628,7 +628,7 @@
   }
 
   .explorePanel a:hover,
-  .explorePanel a:hover > svg {
+  .explorePanel a:hover > svg:not([data-jigg-icon]) {
     transform: none;
   }
 }

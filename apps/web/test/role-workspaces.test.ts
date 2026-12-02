@@ -67,6 +67,8 @@ test("every business role has a matching workspace policy, including direct URL 
   };
 
   for (const [role, pages] of Object.entries(expected)) {
+    pages.push("/system/messages");
+
     if (role !== "CEO" && !pages.includes("/system/notifications")) {
       pages.push("/system/notifications");
     }

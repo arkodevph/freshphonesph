@@ -1,5 +1,14 @@
+export * from "./messaging";
+
+export * from "./personnel";
+
 import { z } from "zod";
 import { previewInstallments } from "./installment-schedule";
+import { financePaymentQueues } from "./finance-workspace";
+
+export * from "./finance-workspace";
+
+export * from "./pioneer-overview";
 
 export * from "./installment-schedule";
 
@@ -300,6 +309,7 @@ export const rolePermissions: Record<Role, readonly Permission[]> = {
     "AGENT_NETWORK_READ",
     "ENROLLMENT_SUBMIT",
     "TASK_READ",
+    "TASK_SUBMIT",
     "NOTIFICATION_READ",
   ],
   CSR: csr,
@@ -818,6 +828,7 @@ export type PaymentOperationalReviewInput = z.infer<
 >;
 
 export interface PaymentWorkflow {
+  membershipOpen?: boolean;
   submissionComplete?: boolean;
   evidenceVersion: number;
   recordsApproved: boolean;
@@ -879,6 +890,8 @@ export type PaymentSortField = (typeof paymentSortFields)[number];
 
 export const paymentListQuerySchema = listQuerySchema
   .extend({
+    financeQueue: z.enum(financePaymentQueues).optional(),
+    membershipBatchId: z.string().uuid().optional(),
     id: z.string().uuid().optional(),
     clientId: z.string().uuid().optional(),
     proof: z.enum(["missing"]).optional(),
@@ -1777,6 +1790,7 @@ export const taskStatuses = [
   "IN_PROGRESS",
   "SUBMITTED",
   "DONE",
+  "CANCELLED",
 ] as const;
 
 export const taskSchema = z
@@ -2108,3 +2122,7 @@ export * from "./event-stream";
 export * from "./operations-monitor";
 
 export * from "./submission-checklists";
+
+export * from "./agent-network";
+
+export * from "./records-overview";

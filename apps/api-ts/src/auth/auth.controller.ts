@@ -7,7 +7,11 @@ import {
   Post,
   Req,
   Res,
+  SetMetadata,
+  UploadedFile,
+  UseInterceptors,
 } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
 import type { Request, Response } from "express";
 import { z } from "zod";
 import { loginSchema, passwordSchema, type User } from "@freshphones/contracts";
@@ -21,6 +25,8 @@ import {
 } from "./access";
 import { AuthService, localDemoEmails } from "./auth.service";
 import { AbusePolicy, addressGroup } from "../abuse/policies";
+import { normalizeProfilePhoto, profilePhotoMaxBytes } from "./profile-photo";
+import type { PrivateUpload } from "../storage/private-storage.service";
 
 const passwordBody = z
   .object({ password: z.string().min(1).max(128) })
@@ -73,8 +79,59 @@ export class AuthController {
   @Get("me") me(@CurrentUser() user: User) {
     return user;
   }
+  @Post("profile")
+  @HttpCode(200)
+  @SetMetadata("mfaExempt", false)
+  updateProfile(
+    @CurrentUser() user: User,
+    @Body(
+      new Validate(
+        z
+          .object({
+            name: z
+              .string()
+              .trim()
+              .min(1)
+              .max(100)
+              .regex(/^[^\p{Cc}]+$/u, "Use a name without control characters."),
+          })
+          .strict(),
+      ),
+    )
+    body: { name: string },
+  ) {
+    return this.auth.updateProfile(user.id, body.name);
+  }
   @Get("security") security(@Req() req: Request) {
     return this.auth.security(req);
+  }
+  @Post("profile-photo")
+  @HttpCode(200)
+  @SetMetadata("mfaExempt", false)
+  @AbusePolicy("upload")
+  @UseInterceptors(
+    FileInterceptor("image", {
+      limits: { fileSize: profilePhotoMaxBytes, files: 1, fields: 0 },
+    }),
+  )
+  async uploadProfilePhoto(
+    @CurrentUser() user: User,
+    @UploadedFile() file?: PrivateUpload,
+  ) {
+    return this.auth.updateProfilePhoto(
+      user.id,
+      await normalizeProfilePhoto(file),
+    );
+  }
+  @Post("profile-photo/remove")
+  @HttpCode(200)
+  @SetMetadata("mfaExempt", false)
+  @AbusePolicy("upload")
+  removeProfilePhoto(
+    @CurrentUser() user: User,
+    @Body(new Validate(z.object({}).strict())) _body: Record<string, never>,
+  ) {
+    return this.auth.updateProfilePhoto(user.id, null);
   }
   @Post("change-password")
   @HttpCode(200)

@@ -1,5 +1,6 @@
 import styles from "./portal.module.css";
 import glass from "./portal-glass.module.css";
+import layout from "./portal-layout.module.css";
 import { DashboardNextStepsSkeleton } from "./DashboardNextSteps";
 import { PaymentOverviewSkeleton } from "./PaymentOverview";
 import { PaymentScheduleSkeleton } from "./PaymentScheduleWorkspace";
@@ -127,8 +128,10 @@ export default function PortalSkeleton({
 
   return (
     <main
-      className={`${styles.shell} ${styles.skeletonShell} ${styles.macDashboard} ${glass.material} ${glass.interactions} portal-shell`}
+      className={`${styles.shell} ${styles.skeletonShell} ${styles.macDashboard} ${glass.material} ${glass.interactions} ${layout.workspace} portal-shell`}
       data-glass-portal=""
+      data-workspace-theme="monex"
+      data-portal-section={section}
       role="status"
       aria-label={`Loading ${titles[section]}`}
     >
@@ -173,62 +176,64 @@ export default function PortalSkeleton({
           </div>
         </div>
       </aside>
-      <div className={styles.container}>
-        <div className={styles.intro} aria-hidden="true">
-          <div className={`${styles.introCopy} ${styles.skeletonIntroText}`}>
-            <Bar width="min(96px, 100%)" height={12} />
-            <Bar width="min(160px, 100%)" height={27} />
-            {section !== "overview" && <Bar width="100%" height={13} />}
-          </div>
-          <div className={styles.mobileTopActions}>
-            {Array.from({ length: 3 }, (_, index) => {
-              return <Bar width="32px" height={36} key={index} />;
-            })}
-          </div>
-        </div>
-        <div aria-hidden="true" className={styles.skeletonContent}>
-          {showMembershipWorkspace && (
-            <div className={styles.dashboardLayout}>
-              <div className={styles.dashboardMain}>
-                {section === "overview" ? (
-                  <MembershipPlaceholder />
-                ) : (
-                  <Card rows={2} />
-                )}
-                {section === "overview" ? (
-                  <DashboardNextStepsSkeleton />
-                ) : (
-                  <Card rows={3} className={styles.membershipDatesCard} />
-                )}
-              </div>
-              {section === "overview" ? (
-                <PaymentOverviewSkeleton />
-              ) : (
-                <Card rows={4} />
-              )}
+      <div className={`${styles.container} ${layout.scroller}`}>
+        <div className={layout.page}>
+          <div className={styles.intro} aria-hidden="true">
+            <div className={`${styles.introCopy} ${styles.skeletonIntroText}`}>
+              <Bar width="min(96px, 100%)" height={12} />
+              <Bar width="min(160px, 100%)" height={27} />
+              {section !== "overview" && <Bar width="100%" height={13} />}
             </div>
-          )}
-          {section === "payments" && <VerifiedPaymentsSkeleton />}
-          {section === "schedule" && <PaymentScheduleSkeleton />}
-          {section === "release" && (
-            <>
-              <div className={styles.skeletonStrip}>
-                <Bar width="46px" height={46} />
-                <div>
-                  <Bar width="180px" height={18} />
-                  <Bar width="72%" height={13} />
+            <div className={styles.mobileTopActions}>
+              {Array.from({ length: 3 }, (_, index) => {
+                return <Bar width="32px" height={36} key={index} />;
+              })}
+            </div>
+          </div>
+          <div aria-hidden="true" className={styles.skeletonContent}>
+            {showMembershipWorkspace && (
+              <div className={`${styles.dashboardLayout} ${layout.grid}`}>
+                <div className={`${styles.dashboardMain} ${layout.main}`}>
+                  {section === "overview" ? (
+                    <MembershipPlaceholder />
+                  ) : (
+                    <Card rows={2} />
+                  )}
+                  {section === "overview" ? (
+                    <DashboardNextStepsSkeleton />
+                  ) : (
+                    <Card rows={3} className={styles.membershipDatesCard} />
+                  )}
                 </div>
+                {section === "overview" ? (
+                  <PaymentOverviewSkeleton />
+                ) : (
+                  <Card rows={4} />
+                )}
               </div>
-              <Card rows={3} />
-            </>
-          )}
-          {(section === "documents" ||
-            section === "notifications" ||
-            section === "support" ||
-            section === "withdrawals" ||
-            section === "settings") && (
-            <Card rows={section === "documents" ? 4 : 3} />
-          )}
+            )}
+            {section === "payments" && <VerifiedPaymentsSkeleton />}
+            {section === "schedule" && <PaymentScheduleSkeleton />}
+            {section === "release" && (
+              <>
+                <div className={styles.skeletonStrip}>
+                  <Bar width="46px" height={46} />
+                  <div>
+                    <Bar width="180px" height={18} />
+                    <Bar width="72%" height={13} />
+                  </div>
+                </div>
+                <Card rows={3} />
+              </>
+            )}
+            {(section === "documents" ||
+              section === "notifications" ||
+              section === "support" ||
+              section === "withdrawals" ||
+              section === "settings") && (
+              <Card rows={section === "documents" ? 4 : 3} />
+            )}
+          </div>
         </div>
       </div>
       <div className={styles.mobileBottomNav} aria-hidden="true">

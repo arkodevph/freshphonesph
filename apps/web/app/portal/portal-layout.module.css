@@ -1,0 +1,160 @@
+/* One content grid for the customer routes, independent of legacy page margins. */
+.workspace.workspace > .scroller.scroller {
+  display: block;
+  padding: 0;
+  scrollbar-gutter: stable;
+}
+
+.page {
+  width: 100%;
+  max-width: 1560px;
+  min-width: 0;
+  margin-inline: auto;
+  padding: 28px 32px 40px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-bottom: 24px;
+}
+
+.workspace .header > .intro {
+  flex: 1 1 280px;
+  min-width: 0;
+  margin: 0;
+}
+
+.workspace .header h1 {
+  margin: 0;
+  font-size: clamp(24px, 2vw, 30px);
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.workspace .header > section {
+  margin: 0;
+}
+
+.header select {
+  max-width: 320px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+  min-width: 0;
+}
+
+.workspace .body > * {
+  min-width: 0;
+  margin-block: 0;
+}
+
+.workspace.workspace .page .grid {
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+.workspace.workspace .page .main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.workspace .main > * {
+  margin-block: 0;
+}
+
+/* Supporting explanations should wrap at reading width, even on wide displays. */
+.workspace[data-portal-section="release"] .body,
+.workspace[data-portal-section="notifications"] .body {
+  max-width: 1120px;
+}
+
+@media (max-width: 1100px) {
+  .page {
+    padding: 24px;
+  }
+
+  .workspace.workspace .page .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .workspace .notificationHeader {
+    flex-wrap: wrap;
+  }
+
+  .workspace .notificationHeader > div:last-child {
+    flex-basis: 100%;
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+
+  .page {
+    padding: 20px 16px calc(108px + env(safe-area-inset-bottom));
+  }
+
+  .header {
+    align-items: stretch;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .workspace .header > .intro {
+    flex-basis: 100%;
+  }
+
+  .header > section,
+  .header select {
+    width: 100%;
+    max-width: none;
+  }
+
+  .body,
+  .workspace.workspace .page .main {
+    gap: 16px;
+  }
+}
+
+/* Chat owns the remaining viewport; its history scrolls inside the panel. */
+.workspace[data-portal-section="support"] .page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspace[data-portal-section="support"] .header {
+  flex: 0 0 auto;
+}
+
+.workspace[data-portal-section="support"] .body {
+  flex: 1;
+  min-height: 0;
+}
+
+.workspace[data-portal-section="support"] .body > [data-portal-messages] {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+@media (max-width: 700px) {
+  .workspace[data-portal-section="support"] .page {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .workspace[data-portal-section="support"] .intro {
+    display: none;
+  }
+}

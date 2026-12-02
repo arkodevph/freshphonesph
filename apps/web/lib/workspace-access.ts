@@ -1,6 +1,7 @@
 import { effectivePermissions, roleSchema } from "@freshphones/contracts";
 
 export const workspacePermissions: Record<string, readonly string[]> = {
+  "/system/messages": [],
   "/system/notifications": [
     "TASK_READ",
     "SUPPORT_MANAGE",
@@ -53,11 +54,15 @@ export function canOpenWorkspace(
     return false;
   }
 
+  if (pathname === "/system/messages") {
+    return roleSchema.safeParse(role.toUpperCase()).success;
+  }
+
   if (pathname === "/system/assistant") {
     return ["ceo", "owner"].includes(role.toLowerCase());
   }
 
-  if (pathname === "/system") {
+  if (pathname === "/system" || pathname === "/system/settings") {
     return true;
   }
 

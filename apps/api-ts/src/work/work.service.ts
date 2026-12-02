@@ -1,3 +1,4 @@
+import { replayCooWrite } from "../coo-security/request-replay";
 import { staffScope, taskScope } from "../records/scope";
 import { businessRole } from "@freshphones/contracts";
 import {
@@ -82,7 +83,20 @@ export class WorkService {
         throw new ForbiddenException("Your access has changed.");
       }
 
-      return run(tx, current);
+      // Agent's new capability uses the report/evidence workflow, not the legacy
+      // status-only submission path. These legacy writes were previously denied.
+      if (
+        businessRole(current.role) === "AGENT" &&
+        permission === "TASK_SUBMIT"
+      ) {
+        throw new ForbiddenException(
+          "Use your task details to start work and submit a report or evidence.",
+        );
+      }
+
+      return replayCooWrite(tx, user.id, () => {
+        return run(tx, current);
+      });
     });
   }
 
@@ -103,7 +117,9 @@ export class WorkService {
 
     if (
       query.status &&
-      !["TODO", "IN_PROGRESS", "SUBMITTED", "DONE"].includes(query.status)
+      !["TODO", "IN_PROGRESS", "SUBMITTED", "DONE", "CANCELLED"].includes(
+        query.status,
+      )
     ) {
       throw new ConflictException("Invalid task status.");
     }
@@ -221,9 +237,9 @@ export class WorkService {
         throw new NotFoundException("Task not found.");
       }
 
-      if (["SUBMITTED", "DONE"].includes(before.status)) {
+      if (!["TODO", "IN_PROGRESS"].includes(before.status)) {
         throw new ConflictException(
-          "Submitted tasks cannot return to progress.",
+          "Only tasks awaiting submission can change progress.",
         );
       }
 
@@ -268,8 +284,8 @@ export class WorkService {
         throw new NotFoundException("Task not found.");
       }
 
-      if (["SUBMITTED", "DONE"].includes(before.status)) {
-        throw new ConflictException("This task was already submitted.");
+      if (!["TODO", "IN_PROGRESS"].includes(before.status)) {
+        throw new ConflictException("Only active tasks can be submitted.");
       }
 
       const submittedAt = new Date();
@@ -348,9 +364,9 @@ export class WorkService {
           throw new NotFoundException("Task not found.");
         }
 
-        if (task.status === "DONE") {
+        if (!["TODO", "IN_PROGRESS"].includes(task.status)) {
           throw new ConflictException(
-            "Completed tasks cannot receive attachments.",
+            "Only tasks awaiting submission can receive attachments.",
           );
         }
 

@@ -232,8 +232,8 @@
       inset 0 2px 0 #fff;
   }
 
-  .cta:hover svg,
-  .apply:hover svg {
+  .cta:hover svg:not([data-jigg-icon]),
+  .apply:hover svg:not([data-jigg-icon]) {
     transform: translateY(-1px) rotate(-9deg) scale(1.14);
   }
 }
@@ -247,8 +247,8 @@
   transition-duration: 100ms;
 }
 
-.cta:active svg,
-.apply:active svg {
+.cta:active svg:not([data-jigg-icon]),
+.apply:active svg:not([data-jigg-icon]) {
   transform: scale(0.95);
 }
 

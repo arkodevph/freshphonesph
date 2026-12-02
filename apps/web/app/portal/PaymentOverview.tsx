@@ -3,10 +3,11 @@
 import { pesoFormat as currency } from "@/lib/currency";
 import type { Payment, PortalScheduleItem, PortalSummary } from "@/lib/api";
 import {
-  ArrowRight,
-  ArrowRightUp as ArrowUpRight,
-  ChatRoundDots as ChatCircleText,
-} from "@/components/SolarIcons";
+  Records as ArrowRight,
+  Reports,
+  Calendar,
+  Message as ChatCircleText,
+} from "@/components/JiggIcons";
 import Link from "next/link";
 import {
   installmentProgress,
@@ -96,7 +97,7 @@ export default function PaymentOverview({
           aria-label="View verified payment history"
           title="View verified payment history"
         >
-          <ArrowUpRight aria-hidden="true" />
+          <Reports aria-hidden="true" />
         </Link>
       </header>
       {status === "error" ? (
@@ -168,7 +169,7 @@ export default function PaymentOverview({
                 href="/portal/schedule"
                 aria-label="View installment schedule"
               >
-                <ArrowUpRight aria-hidden="true" />
+                <Calendar aria-hidden="true" />
               </Link>
             </div>
             {progress.installments.length === 0 ? (
@@ -235,7 +236,7 @@ export default function PaymentOverview({
                         {formatDate(progress.next.dueDate)}
                       </small>
                     </div>
-                    <ArrowUpRight aria-hidden="true" />
+                    <Reports aria-hidden="true" />
                   </Link>
                 ) : (
                   <p className={styles.installmentsComplete}>
@@ -289,7 +290,7 @@ export default function PaymentOverview({
                           aria-label={`View payment record involving ${person.name}`}
                         >
                           View
-                          <ArrowUpRight aria-hidden="true" />
+                          <Reports aria-hidden="true" />
                         </Link>
                       </li>
                     );

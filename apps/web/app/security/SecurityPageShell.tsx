@@ -29,7 +29,7 @@ export default function SecurityPageShell({
             />
             <span>
               <strong>Fresh Phones</strong>
-              <small>Account security</small>
+              <small>Personal settings</small>
             </span>
           </Link>
           {workspaceHref && (
@@ -41,9 +41,7 @@ export default function SecurityPageShell({
       </header>
       <main className={styles.wrap}>
         <header className={styles.intro}>
-          <p className={styles.eyebrow}>Your account</p>
           <h1>Account security</h1>
-          <p>Protect your account and manage where you are signed in.</p>
         </header>
         {children}
       </main>

@@ -320,6 +320,12 @@ export class AuthService {
 
     await this.limit(`login-email:${email}`, 15);
 
+    // Password sign-in establishes a new identity. A revoked session cookie must
+    // not cause the framework's stale-session cleanup to clear the new cookie.
+    const headers = identityHeaders(req);
+
+    headers.delete("cookie");
+
     return this.locked(async () => {
       const user = await this.store.user.findUnique({ where: { email } });
 
@@ -329,7 +335,7 @@ export class AuthService {
         throw new UnauthorizedException("Email or password is incorrect.");
       }
 
-      const result = await this.call("/sign-in/email", identityHeaders(req), {
+      const result = await this.call("/sign-in/email", headers, {
         email,
         password,
       });
@@ -348,7 +354,7 @@ export class AuthService {
         return { twoFactorRedirect: true as const };
       }
 
-      return this.completed(identityHeaders(req), result, res);
+      return this.completed(headers, result, res);
     });
   }
   async localDemoLogin(email: string, req: Request, res: Response) {
@@ -549,6 +555,80 @@ export class AuthService {
           recordId: record.user.id,
         },
       });
+    });
+  }
+  async updateProfile(userId: string, name: string) {
+    return this.db.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(740015)`;
+
+      const current = await tx.user.findUnique({ where: { id: userId } });
+
+      if (
+        !current?.active ||
+        current.retentionErasedAt ||
+        current.role === "CUSTOMER"
+      ) {
+        throw new ForbiddenException(
+          "Only active staff can update their own profile.",
+        );
+      }
+
+      if (current.name === name) {
+        return safeUser(current);
+      }
+
+      const updated = await tx.user.update({
+        where: { id: userId },
+        data: { name, version: { increment: 1 } },
+      });
+
+      await tx.auditEntry.create({
+        data: {
+          actorId: userId,
+          action: "profile.updated",
+          entity: "account",
+          recordId: userId,
+          before: { name: current.name },
+          after: { name },
+        },
+      });
+
+      return safeUser(updated);
+    });
+  }
+  async updateProfilePhoto(userId: string, image: string | null) {
+    return this.db.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(740015)`;
+
+      const current = await tx.user.findUnique({ where: { id: userId } });
+
+      if (!current?.active || current.retentionErasedAt) {
+        throw new ForbiddenException(
+          "This account cannot update its profile picture.",
+        );
+      }
+
+      if (current.image === image) {
+        return safeUser(current);
+      }
+
+      const updated = await tx.user.update({
+        where: { id: userId },
+        data: { image, version: { increment: 1 } },
+      });
+
+      await tx.auditEntry.create({
+        data: {
+          actorId: userId,
+          action: image ? "profile.photo_updated" : "profile.photo_removed",
+          entity: "account",
+          recordId: userId,
+          before: { hasImage: !!current.image },
+          after: { hasImage: !!image },
+        },
+      });
+
+      return safeUser(updated);
     });
   }
   async security(req: Request) {

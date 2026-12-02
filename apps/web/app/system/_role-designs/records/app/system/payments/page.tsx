@@ -1,0 +1,179 @@
+"use client";
+
+import CooActionDisclosure from "@/app/system/_role-designs/records/app/system/CooActionDisclosure";
+import { isBatchHandler } from "@/lib/handler-workspace";
+import {
+  HandlerReceiptDialogs,
+  PaymentReceiptNotice,
+} from "@/app/system/_role-designs/records/app/system/payments/HandlerReceiptDialogs";
+import { usePaymentsWorkspace } from "@/app/system/payments/usePaymentsWorkspace";
+import SubmissionChecklist from "@/app/system/_role-designs/records/app/system/payments/SubmissionChecklist";
+import { CheckCircle, WarningCircle, X } from "@phosphor-icons/react";
+import { Suspense } from "react";
+import { PaymentReviewDetails } from "@/app/system/_role-designs/records/components/PaymentReviewDetails";
+import { PaymentResultDetails } from "@/app/system/_role-designs/records/components/PaymentResultDetails";
+import { ClientPicker } from "@/app/system/_role-designs/records/app/system/payments/ClientPicker";
+import FinanceReviewDialog from "@/app/system/_role-designs/records/app/system/payments/FinanceReviewDialog";
+import PaymentAdjustmentDialog from "@/app/system/_role-designs/records/app/system/payments/PaymentAdjustmentDialog";
+import PaymentDetailsDialog from "@/app/system/_role-designs/records/app/system/payments/PaymentDetailsDialog";
+import PaymentListPanel from "@/app/system/_role-designs/records/app/system/payments/PaymentListPanel";
+import ReceiptViewerDialog from "@/app/system/_role-designs/records/app/system/payments/ReceiptViewerDialog";
+import RecordPaymentForm from "@/app/system/_role-designs/records/app/system/payments/RecordPaymentForm";
+import {
+  PaymentLocationSync,
+  Row,
+} from "@/app/system/_role-designs/records/app/system/payments/payment-view";
+
+export default function PaymentsPage() {
+  const {
+    recordPaymentFormProps,
+    receiptViewerDialogProps,
+    financeReviewDialogProps,
+    paymentDetailsDialogProps,
+    paymentListPanelProps,
+    me,
+    receiptFlow,
+    canRead,
+    openLocation,
+    canRecord,
+    canVerify,
+    adjustmentPayment,
+    setAdjustmentPayment,
+    load,
+    setDetailsPayment,
+    setBalance,
+    setPayments,
+    flash,
+    error,
+    notice,
+    setError,
+    setNotice,
+    balanceClientChoice,
+    setBalanceClientChoice,
+    setBalanceClient,
+    lookupBalance,
+    balanceClient,
+    balance,
+  } = usePaymentsWorkspace();
+
+  if (me && !canRead) {
+    return (
+      <section className="glass rounded-3xl p-10 text-center">
+        <h1 className="font-display text-xl font-700 text-blue-ink">
+          No access
+        </h1>
+        <p className="mt-2 text-sm text-ink-soft">
+          Your role doesn&apos;t have access to Payments &amp; Finance.
+        </p>
+      </section>
+    );
+  }
+
+  return (
+    <>
+      <Suspense fallback={null}>
+        <PaymentLocationSync onLocation={openLocation} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <PaymentResultDetails enabled={canRead && canRecord} />
+        <PaymentReviewDetails enabled={canRead && isBatchHandler(me?.role)} />
+      </Suspense>
+      {canVerify && adjustmentPayment && (
+        <PaymentAdjustmentDialog
+          key={String(adjustmentPayment.id)}
+          payment={adjustmentPayment}
+          onClose={() => {
+            return setAdjustmentPayment(null);
+          }}
+          onRefresh={() => {
+            setAdjustmentPayment(null);
+
+            void load();
+          }}
+          onSuccess={(updated) => {
+            setAdjustmentPayment(null);
+
+            setDetailsPayment(null);
+
+            setBalance(null);
+
+            setPayments((rows) => {
+              return rows.map((row) => {
+                return row.id === updated.id ? updated : row;
+              });
+            });
+
+            flash(
+              "Finance adjustment saved. The original payment is preserved.",
+            );
+
+            void load();
+          }}
+        />
+      )}
+
+      <HandlerReceiptDialogs flow={receiptFlow} />
+      {isBatchHandler(me?.role) && <PaymentReceiptNotice flow={receiptFlow} />}
+      <SubmissionChecklist enabled={Boolean(me && canRead)} />
+      {canRecord && (
+        <CooActionDisclosure role={me?.role} title="Record a payment">
+          <RecordPaymentForm {...recordPaymentFormProps} />
+        </CooActionDisclosure>
+      )}
+      <CooActionDisclosure role={me?.role} title="Balance lookup">
+        {/* Balance lookup */}
+        <div className="glass rounded-3xl p-5">
+          <div className="flex gap-2">
+            <ClientPicker
+              label="Balance client"
+              selected={balanceClientChoice}
+              onSelect={(client) => {
+                setBalanceClientChoice(client);
+
+                setBalanceClient(client ? String(client.id) : "");
+
+                setBalance(null);
+              }}
+            />
+            <button
+              onClick={lookupBalance}
+              disabled={!balanceClient}
+              className="balance-check-button shrink-0 rounded-2xl px-4 py-2 text-sm font-700 disabled:opacity-50"
+            >
+              Check
+            </button>
+          </div>
+          {balance && (
+            <dl className="mt-4 space-y-1.5 text-sm">
+              <Row k="Total due" v={`₱${balance.total_due}`} />
+              <Row k="Verified paid" v={`₱${balance.verified_paid}`} strong />
+              <Row k="Remaining" v={`₱${balance.remaining_balance}`} strong />
+              {balance.pending_amount && (
+                <Row
+                  k="Awaiting verification"
+                  v={`₱${balance.pending_amount}`}
+                />
+              )}
+              {balance.overpaid && balance.overpaid !== "0.00" && (
+                <Row k="Overpayment" v={`₱${balance.overpaid}`} strong />
+              )}
+            </dl>
+          )}
+        </div>
+      </CooActionDisclosure>
+
+      <ReceiptViewerDialog {...receiptViewerDialogProps} />
+
+      <FinanceReviewDialog {...financeReviewDialogProps} />
+
+      <PaymentDetailsDialog {...paymentDetailsDialogProps} />
+
+      {/* List */}
+      <PaymentListPanel {...paymentListPanelProps} />
+
+      <p className="records-context-note">
+        Only Finance-verified payments update client balances.
+      </p>
+    </>
+  );
+}

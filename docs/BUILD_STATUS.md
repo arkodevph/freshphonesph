@@ -1,5 +1,13 @@
 # Build Status
 
+## December 2 selective staff messaging
+
+Staff messaging now requires a current supervisor relationship, a scoped active task, recipient acceptance, or a deliberate CEO invitation. Existing threads do not authorize unsolicited CEO contact. Requests, approvals, decline, revocation, pair-wide blocks, role-bound approval and request limits are enforced in the API. Customer support retains its existing case flow.
+
+Landing verification passes 147 API unit tests, 282 web tests and 511 API integration tests across all 46 integration files, with each file run against an isolated freshly migrated PostgreSQL database. Two failing files were corrected and rerun: obsolete CEO stream-denial assertions and the retained-inactive-Agent assignment bypass. Batch-numbering tests now use the correct COO write budget. API typecheck/build, the optimized web build and the client-credential check pass.
+
+Access transitions coordinate with account/retention writes; employee erasure blocks authored messages and request reasons pending separate disposition. Browser checks on build `4FmK3Eino1X-FMv3Vd0a_` retain all 161 and 272 messages after burst refreshes, preserve request/reply drafts and recover errors. Support request/history links pass at 1440px, 390px and short 320px widths, including links from an open conversation and the membership page. Current evidence: `.local/ship-20261202/validation.json` and adjacent logs/captures. Local migration and coordinated rollout details: [messaging guide](175-staff-customer-messaging.md#selective-messaging--december-2-2026). Prepared for protected-branch review; no production rollout.
+
 ## October 30 editable website enrollment form
 
 Checklist #11 now includes landing-page intake and a COO/Records question builder: save/preview/publish, immutable revisions, assigned Agent review and existing assigned Manager approval. Website submissions do not enroll or reserve capacity. The local starter form is published to the existing Demo Agent; original applications retain answered wording. Current staff scopes, Finance-only verification, CEO reports and the My documents summary are preserved. [Guide and links](81-editable-public-enrollment-form.md).
@@ -659,3 +667,13 @@ their owned domains against the accepted business requirements.
 `pnpm test:api-ts` runs the API unit suite; PostgreSQL integration checks use `pnpm test:api-ts:integration`.
 Run web checks with `pnpm --filter @fresh/web test` and static checks with `pnpm typecheck`.
 Run instructions: see [../AGENTS.md](../AGENTS.md). Dev accounts: [DEV_ACCOUNTS.md](DEV_ACCOUNTS.md).
+
+## HR training submission and personnel enrollment — 2026-11-19
+
+The user confirmed HR submits completed training evidence and COO creates the account.
+The API, additive migration and typed web client now support private training submissions,
+server-filtered onboarding records/history, COO enrollment/rejection, role/supervisor
+checks, Agent-profile linking, atomic account/audit linkage and retry/concurrency controls.
+HR/COO screen integration and named acceptance remain open. Nami's required vault context
+is unavailable (`/mnt/storage`: No such device), so visual changes are deferred.
+See [the implementation and remaining work](159-hr-personnel-onboarding.md).

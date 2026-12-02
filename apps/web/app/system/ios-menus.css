@@ -1,15 +1,15 @@
 /* Nami: shared iOS material for header menus; motion comes from WorkspacePopover. */
 .system-shell {
-  --ios-menu-solid: #f8f9fc;
-  --ios-menu-material: rgb(248 249 252 / 94%);
+  --ios-menu-solid: #fafafa;
+  --ios-menu-material: #fafafa;
   --ios-menu-rim: rgb(255 255 255 / 90%);
-  --ios-menu-inset: rgb(112 125 150 / 9%);
-  --ios-menu-edge: rgb(35 49 72 / 12%);
+  --ios-menu-inset: rgb(0 0 0 / 4%);
+  --ios-menu-edge: rgb(0 0 0 / 10%);
   --ios-menu-shadow: 0 18px 56px -12px rgb(23 37 64 / 24%);
 }
 html[data-system-theme="dark"] .system-shell {
-  --ios-menu-solid: #24262c;
-  --ios-menu-material: rgb(36 38 44 / 96%);
+  --ios-menu-solid: #0b0b0b;
+  --ios-menu-material: #0b0b0b;
   --ios-menu-rim: rgb(255 255 255 / 9%);
   --ios-menu-inset: rgb(255 255 255 / 6%);
   --ios-menu-edge: rgb(255 255 255 / 12%);
@@ -19,7 +19,7 @@ html[data-system-theme="dark"] .system-shell {
   .system-topbar
   .system-ios-popover.system-popover[aria-hidden] {
   border: 1px solid var(--ios-menu-edge);
-  border-radius: 26px;
+  border-radius: 16px;
   background: var(--ios-menu-solid);
   box-shadow:
     var(--ios-menu-shadow),
@@ -34,8 +34,8 @@ html[data-system-theme="dark"] .system-shell {
     .system-topbar
     .system-ios-popover.system-popover[aria-hidden] {
     background: var(--ios-menu-material);
-    -webkit-backdrop-filter: blur(28px) saturate(160%);
-    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 .system-ios-popover[aria-hidden="true"] {
@@ -120,4 +120,81 @@ html[data-system-theme="dark"]
   .system-ios-popover :is(button, a) {
     transition: none;
   }
+}
+
+/* Personal utilities: neutral material independent of business-role palettes. */
+.system-shell[data-workspace-theme]
+  .system-topbar
+  .system-ios-popover.system-popover {
+  --system-text: #202020;
+  --system-muted: #666;
+  --system-accent: #202020;
+  --system-accent-soft: #f1f1f1;
+  --system-border: #e5e5e5;
+  --system-surface: #fafafa;
+  --portal-text: var(--system-text);
+  --portal-muted: var(--system-muted);
+  --portal-accent: var(--system-accent);
+  --portal-border: var(--system-border);
+  --portal-surface: var(--system-surface);
+  --portal-accent-soft: var(--system-accent-soft);
+}
+html[data-system-theme="dark"]
+  .system-shell[data-workspace-theme]
+  .system-topbar
+  .system-ios-popover.system-popover {
+  --system-text: #f2f2f2;
+  --system-muted: #aaa;
+  --system-accent: #f2f2f2;
+  --system-accent-soft: #202020;
+  --system-border: #2b2b2b;
+  --system-surface: #0b0b0b;
+}
+.system-ios-popover.system-profile-popover {
+  width: 320px;
+  padding: 8px;
+}
+.system-ios-popover .system-profile-summary {
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 12px;
+}
+.system-ios-popover .system-profile-summary .system-avatar {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 50%;
+  background: var(--ios-menu-inset);
+  color: var(--system-text);
+}
+.system-ios-popover .system-profile-summary :is(strong, small) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.system-ios-popover .system-profile-summary .system-profile-access {
+  margin-top: 5px;
+  font-size: 11px;
+}
+.system-profile-group {
+  border-top: 1px solid var(--system-border);
+  padding-block: 6px;
+}
+.system-ios-popover .system-profile-legal-link,
+.system-ios-popover.system-profile-popover > button {
+  gap: 12px;
+  border-radius: 8px;
+  font-weight: 450;
+}
+.system-profile-legal-link > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--system-muted);
+}
+.system-ios-popover :is(a, button):focus-visible {
+  outline: 2px solid var(--system-text);
+  outline-offset: -2px;
+}
+.system-profile-group + button {
+  margin-top: 4px;
 }
