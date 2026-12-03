@@ -10,6 +10,7 @@ import {
 } from "@/components/RecentLandingSections";
 import ScrollPhoneStory from "@/components/ScrollPhoneStory";
 import LandingLoader from "@/components/LandingLoader";
+import ProgressiveBlur from "@/components/ProgressiveBlur";
 import { landingV2Font } from "./font";
 import scene from "./LandingContent.module.css";
 import typography from "./typography.module.css";
@@ -31,10 +32,11 @@ export default function LandingPageV2() {
         <RequirementsAndPayments />
         <Faq />
       </main>
-      <div className={scene.footerScene}>
+      <div className={`${scene.footerScene} ${scene.blurClearance}`}>
         <CtaJoin />
         <Footer standalone={false} />
       </div>
+      <ProgressiveBlur viewport />
     </div>
   );
 }

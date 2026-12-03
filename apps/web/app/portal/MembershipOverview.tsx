@@ -2,7 +2,7 @@
 
 import type { PortalSection } from "./portal-view";
 import { type PortalSummary } from "@/lib/api";
-import { ArrowRight, Box as Package } from "@/components/SolarIcons";
+import { Monitor as ArrowRight, Package } from "@/components/JiggIcons";
 import Image from "next/image";
 import Link from "next/link";
 import styles from "./portal.module.css";

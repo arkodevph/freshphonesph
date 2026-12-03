@@ -7,7 +7,16 @@ import WorkspaceProgress from "@/components/WorkspaceProgress";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell } from "@phosphor-icons/react";
+import Select from "./Select";
+import {
+  Bell,
+  CheckCircle,
+  ClipboardText,
+  CreditCard,
+  ChatCircle,
+  Users,
+  Files,
+} from "@phosphor-icons/react";
 import {
   getStaffAlerts,
   readAllStaffAlerts,
@@ -290,10 +299,12 @@ function StandardStaffAlerts({
       >
         <header className={styles.heading}>
           <div>
-            <h2>Staff alerts</h2>
+            <h2>
+              Notifications <span className={styles.unreadCount}>{unread}</span>
+            </h2>
             <p>
               {snapshot
-                ? `${unread} unread · ${snapshot.filteredCount} in this view`
+                ? `${snapshot.filteredCount} ${snapshot.filteredCount === 1 ? "update" : "updates"}`
                 : "Your tasks and reminders"}
             </p>
           </div>
@@ -312,64 +323,53 @@ function StandardStaffAlerts({
             {busy ? "Updating…" : "Mark all as read"}
           </button>
         </header>
-        <nav className={styles.tabs} aria-label="Alert type">
-          {(
-            [
-              "all",
-              "tasks",
-              ...(canWorkflow ? ["workflow"] : []),
-              ...(canFinance ? ["finance"] : []),
-              ...(canResults ? ["results"] : []),
-              ...(canSupport ? ["support"] : []),
-              ...(canAccounts ? ["accounts"] : []),
-              ...(canEnrollments ? ["enrollments"] : []),
-            ] as StaffAlertScope[]
-          ).map((value) => {
-            return (
-              <button
-                type="button"
-                key={value}
-                aria-pressed={scope === value}
-                onClick={() => {
-                  setScope(value);
-
-                  setPage(1);
-
-                  setActionError(null);
-                }}
-              >
-                {value === "all"
-                  ? "All alerts"
-                  : value === "workflow"
-                    ? "Workflow"
-                    : value === "enrollments"
-                      ? "Enrollments"
-                      : value === "tasks"
-                        ? "Tasks"
-                        : value === "finance"
-                          ? "Finance"
-                          : value === "support"
-                            ? "Support"
-                            : value === "accounts"
-                              ? "Accounts"
-                              : "Results"}
-              </button>
-            );
-          })}
-        </nav>
         <div className={styles.controls}>
-          <label>
-            <input
-              type="checkbox"
-              checked={unreadOnly}
-              onChange={(event) => {
-                setUnreadOnly(event.target.checked);
+          <div className={styles.category}>
+            <span id={`${panelId}-category-label`} className={styles.srOnly}>
+              Alert category
+            </span>
+            <Select
+              id={`${panelId}-category`}
+              labelId={`${panelId}-category-label`}
+              value={scope}
+              fitViewport
+              options={[
+                { value: "all", label: "All activity" },
+                { value: "tasks", label: "Tasks" },
+                ...(canWorkflow
+                  ? [{ value: "workflow", label: "Workflow" }]
+                  : []),
+                ...(canFinance ? [{ value: "finance", label: "Finance" }] : []),
+                ...(canResults ? [{ value: "results", label: "Results" }] : []),
+                ...(canSupport ? [{ value: "support", label: "Support" }] : []),
+                ...(canAccounts
+                  ? [{ value: "accounts", label: "Accounts" }]
+                  : []),
+                ...(canEnrollments
+                  ? [{ value: "enrollments", label: "Enrollments" }]
+                  : []),
+              ]}
+              onValueChange={(value) => {
+                setScope(value as StaffAlertScope);
 
                 setPage(1);
+
+                setActionError(null);
               }}
             />
-            Unread only
-          </label>
+          </div>
+          <button
+            type="button"
+            aria-pressed={unreadOnly}
+            className={styles.unreadToggle}
+            onClick={() => {
+              setUnreadOnly(!unreadOnly);
+
+              setPage(1);
+            }}
+          >
+            Unread{unreadOnly && <CheckCircle size={14} />}
+          </button>
           <button
             type="button"
             disabled={loading}
@@ -377,7 +377,7 @@ function StandardStaffAlerts({
               return void load();
             }}
           >
-            Refresh alerts
+            Refresh
           </button>
         </div>
         {actionError && (
@@ -440,7 +440,7 @@ function StandardStaffAlerts({
             </p>
           </div>
         ) : (
-          <ul className={styles.list} aria-busy={loading}>
+          <ul className={styles.list} data-compact="true" aria-busy={loading}>
             {snapshot.items.map((alert) => {
               return (
                 <li key={`${alert.entity}:${alert.id}:${alert.kind}`}>
@@ -471,12 +471,24 @@ function StandardStaffAlerts({
                       });
                     }}
                   >
-                    <span className={styles.dot} aria-hidden="true" />
+                    <span className={styles.activityIcon} aria-hidden="true">
+                      {alert.entity === "task" ? (
+                        <ClipboardText />
+                      ) : alert.entity === "payment" ? (
+                        <CreditCard />
+                      ) : alert.entity === "support" ? (
+                        <ChatCircle />
+                      ) : alert.entity === "account" ? (
+                        <Users />
+                      ) : (
+                        <Files />
+                      )}
+                      {!alert.readAt && <i />}
+                    </span>
                     <div>
                       <strong>{alert.title}</strong>
                       <p>{alert.message}</p>
                       <small>
-                        {alert.readAt ? "Read" : "Unread"} ·{" "}
                         {new Date(alert.occurredAt).toLocaleString("en-PH", {
                           timeZone: "Asia/Manila",
                           month: "short",
@@ -494,58 +506,36 @@ function StandardStaffAlerts({
           </ul>
         )}
         <footer className={styles.footer}>
-          <nav aria-label="Staff alert pages">
-            <button
-              type="button"
-              disabled={loading || page === 1}
-              onClick={() => {
-                return setPage(page - 1);
-              }}
-            >
-              Previous alerts
-            </button>
-            <span>Page {page}</span>
-            <button
-              type="button"
-              disabled={
-                loading ||
-                !snapshot ||
-                page * snapshot.pageSize >= snapshot.total
-              }
-              onClick={() => {
-                return setPage(page + 1);
-              }}
-            >
-              Next alerts
-            </button>
-          </nav>
-          <div className={styles.links}>
-            <Link href="/system/tasks" onClick={onClose}>
-              Open tasks
-            </Link>
-            {canFinance && (
-              <Link href="/system/payments?status=pending" onClick={onClose}>
-                Open pending payments
-              </Link>
-            )}
-          </div>
-          {canAccounts && (
-            <div className={styles.links}>
-              <Link href="/system/team" onClick={onClose}>
-                Open account directory
-              </Link>
-            </div>
+          {snapshot && snapshot.total > snapshot.pageSize && (
+            <nav aria-label="Staff alert pages">
+              <button
+                type="button"
+                disabled={loading || page === 1}
+                onClick={() => {
+                  return setPage(page - 1);
+                }}
+              >
+                Previous
+              </button>
+              <span>Page {page}</span>
+              <button
+                type="button"
+                disabled={
+                  loading ||
+                  !snapshot ||
+                  page * snapshot.pageSize >= snapshot.total
+                }
+                onClick={() => {
+                  return setPage(page + 1);
+                }}
+              >
+                Next
+              </button>
+            </nav>
           )}
-          {canSupport && (
-            <div className={styles.links}>
-              <Link href="/system/support" onClick={onClose}>
-                Open Support cases
-              </Link>
-            </div>
-          )}
-          <p>
-            Reading an alert marks it as seen. Take action in the source record.
-          </p>
+          <Link href="/system/notifications" onClick={onClose}>
+            View all alerts
+          </Link>
         </footer>
       </WorkspacePopover>
     </div>

@@ -66,6 +66,15 @@ export class AccountAbuseGuard implements CanActivate {
       response,
     );
 
+    // HR uses the same stricter account budgets as COO, including across replicas.
+    if (["COO", "HR_PAYROLL"].includes(request.user.role)) {
+      await this.abuse.consume(
+        ["GET", "HEAD"].includes(request.method) ? "cooRead" : "cooWrite",
+        `account:${request.user.id}`,
+        response,
+      );
+    }
+
     const configured = this.reflector.getAllAndOverride<AbusePolicyName>(
       "abusePolicy",
       [context.getHandler(), context.getClass()],

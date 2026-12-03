@@ -91,9 +91,6 @@ export default function PortalMoreSheet({
                   <strong>{item.label}</strong>
                   <small>{moreToolDetails[item.id]}</small>
                 </span>
-                <span className={styles.moreToolArrow} aria-hidden="true">
-                  →
-                </span>
               </Link>
             );
           })}

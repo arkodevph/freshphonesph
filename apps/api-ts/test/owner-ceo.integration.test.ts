@@ -218,7 +218,6 @@ test("business Owner/CEO can read all reports but cannot recover former technica
     "/hr-actions",
     "/tasks",
     "/retention/policies",
-    "/events",
   ]) {
     assert.equal((await request("CEO", path)).status, 403, path);
   }

@@ -1,0 +1,94 @@
+.editor {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  min-width: 0;
+  color: var(--portal-text, var(--settings-text, #202020));
+}
+.preview {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--portal-surface-alt, var(--settings-inset, #f5f5f5));
+  font-size: 24px;
+  font-weight: 600;
+}
+.controls {
+  min-width: 0;
+  flex: 1;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.editor .actions button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--portal-border, var(--settings-edge, #e5e5e5));
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background-color 220ms ease,
+    opacity 160ms ease;
+}
+.editor .actions button:hover:not(:disabled) {
+  background: var(--portal-surface-alt, var(--settings-inset, #f5f5f5));
+}
+.editor .actions .primary {
+  background: var(--portal-text, var(--settings-action, #202020));
+  color: var(--portal-bg, var(--settings-on-action, #fff));
+  border-color: transparent;
+}
+.editor .actions .primary:hover:not(:disabled) {
+  background: var(--portal-text, var(--settings-action, #202020));
+  opacity: 0.85;
+}
+.editor .actions button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.editor button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.editor .hint,
+.editor .error,
+.editor .notice {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.hint {
+  color: var(--portal-muted, var(--settings-muted, #666));
+}
+.error {
+  color: var(--security-error, var(--photo-error, #b91c43));
+}
+:global(html[data-system-theme="dark"]) .editor {
+  --photo-error: #ffb5c2;
+}
+.notice:empty {
+  display: none;
+}
+@media (max-width: 420px) {
+  .editor {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .controls {
+    flex-basis: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .editor .actions button {
+    transition: none;
+  }
+}

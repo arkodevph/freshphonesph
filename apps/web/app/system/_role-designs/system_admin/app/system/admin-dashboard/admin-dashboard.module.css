@@ -1,0 +1,369 @@
+.page {
+  min-width: 0;
+  color: var(--system-text);
+  padding-bottom: 24px;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.toolbar p {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.button,
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--system-border);
+  border-radius: var(--workspace-control-radius);
+  background: var(--workspace-control);
+  color: var(--system-text);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.primary {
+  background: var(--workspace-action);
+  color: var(--workspace-on-action);
+  border-color: transparent;
+}
+.button:hover:not(:disabled) {
+  background: var(--workspace-control-hover);
+}
+.primary:hover {
+  background: var(--workspace-action-hover);
+}
+.button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.page :is(a, button):focus-visible {
+  outline: 2px solid var(--workspace-focus);
+  outline-offset: 3px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.accounts,
+.panel {
+  min-width: 0;
+  border: 1px solid var(--system-border);
+  border-radius: var(--workspace-panel-radius);
+  background: var(--system-surface);
+  overflow: hidden;
+}
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  padding: 24px;
+}
+.featured {
+  min-width: 0;
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--system-accent-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+.featured > span,
+.accountStates span {
+  font-size: 14px;
+}
+.featured > strong {
+  display: block;
+  margin: 12px 0 24px;
+  font-size: 42px;
+  font-weight: 500;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.featured a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  color: var(--system-accent);
+  text-decoration: none;
+}
+.featured a:hover {
+  text-decoration: underline;
+}
+.accountStates {
+  display: grid;
+  gap: 16px;
+}
+.accountStates > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 12px;
+  padding: 14px 16px;
+  background: var(--workspace-inset);
+  border-radius: 12px;
+}
+.accountStates strong {
+  font-size: 26px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.accountStates small {
+  grid-column: 1 / -1;
+  color: var(--system-muted);
+  font-size: 12px;
+}
+.sectionHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px 16px;
+}
+.sectionHeading h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.sectionHeading > span {
+  color: var(--system-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.sectionHeading > a {
+  color: var(--system-accent);
+  font-size: 13px;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+.accountList,
+.tools,
+.requests {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.accountList li + li {
+  border-top: 1px solid var(--system-border);
+}
+.accountLink {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) 56px;
+  align-items: start;
+  gap: 4px 16px;
+  padding: 18px 24px;
+  color: var(--system-text);
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+.accountLink:hover {
+  background: var(--workspace-inset);
+}
+.identity {
+  display: grid;
+  gap: 4px;
+  grid-row: span 2;
+  min-width: 0;
+}
+.identity strong {
+  font-weight: 500;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.identity > span {
+  color: var(--system-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.role {
+  min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.status {
+  font-size: 12px;
+  text-align: right;
+  color: var(--system-muted);
+}
+.status[data-active="true"] {
+  color: var(--system-accent);
+}
+.accountLink time {
+  grid-column: 2 / -1;
+  color: var(--system-muted);
+  font-size: 12px;
+}
+.footnote {
+  padding: 12px 24px 20px;
+  margin: 0;
+  color: var(--system-muted);
+  font-size: 12px;
+}
+.maintenance {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.tools {
+  padding: 0 12px 12px;
+}
+.tools a {
+  display: grid;
+  gap: 5px;
+  padding: 16px 12px;
+  color: var(--system-text);
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+.tools a:hover {
+  background: var(--workspace-inset);
+}
+.tools strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.tools span {
+  color: var(--system-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.requests {
+  padding: 0 24px;
+}
+.requests li {
+  display: grid;
+  gap: 5px;
+  padding: 14px 0;
+}
+.requests li + li {
+  border-top: 1px solid var(--system-border);
+}
+.requests strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.requests span {
+  font-size: 13px;
+}
+.requests small {
+  color: var(--system-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.empty {
+  margin: 0;
+  padding: 16px 24px 28px;
+  color: var(--system-muted);
+  font-size: 14px;
+}
+.error {
+  margin: 0 24px 16px;
+  font-size: 14px;
+}
+.error p {
+  margin: 0 0 12px;
+}
+.progress {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 24px;
+}
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .maintenance {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .actions {
+    justify-content: space-between;
+  }
+  .grid,
+  .maintenance {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .summary {
+    padding: 16px;
+    gap: 12px;
+  }
+  .featured {
+    padding: 16px;
+  }
+  .featured > strong {
+    font-size: 36px;
+  }
+  .accountStates > div {
+    padding: 12px;
+  }
+  .sectionHeading {
+    padding: 18px 16px 12px;
+    flex-wrap: wrap;
+  }
+  .accountLink {
+    padding: 16px;
+    grid-template-columns: minmax(0, 1fr) 64px;
+    gap: 6px 12px;
+  }
+  .identity {
+    grid-row: auto;
+  }
+  .role {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .status {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .accountLink time {
+    grid-column: 1 / -1;
+  }
+  .footnote,
+  .empty {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .error {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+  .requests {
+    padding: 0 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .primary,
+  .accountLink,
+  .tools a {
+    transition: none;
+  }
+}

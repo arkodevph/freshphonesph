@@ -22,6 +22,8 @@ existing landing page becomes the public-website surface (§4) of a larger produ
 
 Follow [Workspace UI patterns](UI-PATTERNS.md) for screen-specific patterns, current decisions and the People repair queue.
 
+Latest verification: [Cloud — CEO assistant](155-cloud-ceo-assistant.md). Previous: [Clients checklist and Public catalog](154-clients-checklist-and-catalog-copy.md), [Handler dialogs, report controls and Fresh AI loading](153-handler-dialogs-report-controls-and-ai-loading.md).
+
 ## What this system is (and is not)
 
 | It IS                                                 | It is NOT                                     |
@@ -43,6 +45,36 @@ it, Finance **verifies** it, and only then does it affect a customer's balance. 
 
 For a quick summary and full current scope of the Batch Handler role, use
 [Batch Handler — role and portal access](batch-handler-role-and-access.md).
+
+For Pioneer Agent, use [role and portal access](pioneer-agent-role-and-access.md)
+and the [phased plan and design notebook](pioneer-agent-remaining-work-plan.md).
+All four implementation phases are integrated: daily totals, Agent/enrollment
+follow-up, own and Agent-team tasks, and submission/recovery verification.
+The [quality test manual](pioneer-agent-quality-test-manual.md),
+[results template](pioneer-agent-test-results-template.csv) and
+[combined walkthrough](pioneer-agent-phase4-manual-test.md) retain the exact
+local synthetic preview instructions. Human business and screen-reader review
+remain pending until actual results are recorded.
+
+For Agent, use [role and portal access](agent-role-and-access.md) and the
+[review, phased plan and design notebook](agent-remaining-work-plan.md).
+The review reflects the merged HR/personnel update. The four phases are implemented
+and technically verified locally: scoped desk/batch facts, profile readiness,
+own-task counts, application closing, enrollment recovery and withdrawal/
+replacement follow-up, own-task recovery and exact notification destinations.
+The Phase 2 selected-intake status correction is integrated and verified.
+All four implementation phases pass technical checks; human acceptance remains
+unrecorded. For full manual testing, use the
+[104-case whole Agent role manual](agent-whole-role-manual-test.md) and
+[blank whole-role results sheet](agent-whole-role-test-results.csv).
+They cover account security, all Agent workspaces, cross-role handoffs,
+recovery, server access boundaries and accessibility. The earlier
+[26-case acceptance summary](agent-quality-test-manual.md) and
+[results sheet](agent-quality-test-results.csv) remain available.
+
+The [login design notebook](login-design-notebook.md) records the split layout,
+pastel navigation and nine original animated pets gripping the sign-in card.
+
 For the audited gaps, proposed home priorities and pending implementation phases,
 use [Batch Handler — findings and remaining-work plan](batch-handler-remaining-work-plan.md).
 
@@ -167,3 +199,9 @@ The scheduled installment report is documented in [Scheduled installment earning
 - [F18 Excel payroll acceptance](134-f18-payroll-acceptance.md): retained workbook format, delivered artifact verification, calculation boundaries and manual Excel checklist.
 
 - [145 — COO portal remodel continuation](145-coo-portal-remodel.md): searchable People directories, earnings containment, Analysis, shared controls and route verification.
+- [156 — Independent role designs](156-independent-role-designs.md): separate page components and styles for each staff role, with shared business behavior and authorization.
+- [157 — Cloud workspace and retrieval](157-cloud-workspace-and-retrieval.md): live 3D mascot, conversation/project controls, safe answer formatting, live-data recovery and browser deletion fix.
+
+- [System Admin home](174-system-admin-dashboard.md): account overview, exact-account links, retention requests and permission-aware maintenance tools.
+
+- [Staff and customer messaging](175-staff-customer-messaging.md): private team threads, customer support conversations, retry and history boundaries.

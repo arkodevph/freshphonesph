@@ -24,6 +24,7 @@ import type {
   Permission,
   User,
   PaymentSortField,
+  FinancePaymentQueue,
 } from "@freshphones/contracts";
 import { allowed } from "../auth/access";
 import { Database } from "../database";
@@ -37,6 +38,15 @@ import { notifyPaymentResult } from "../staff/payment-results";
 import { queuePendingEmails } from "../staff/email-queue";
 import { adjustmentInclude, effectiveAmount, verifiedTotals } from "./ledger";
 import { paymentListOrder } from "./payment-list-order";
+import {
+  paymentReadEvidence,
+  type PaymentReadEvidence,
+} from "./payment-read-evidence";
+import {
+  financePaymentFrom,
+  financePaymentWhere,
+  financePaymentOrder,
+} from "./finance-workspace-query";
 
 const pageSize = 20;
 
@@ -52,6 +62,7 @@ const paymentInclude = {
     select: {
       id: true,
       name: true,
+      replacementCompletedAt: true,
       batch: { select: { id: true, code: true } },
     },
   },
@@ -62,6 +73,8 @@ const paymentInclude = {
 } as const;
 
 type Query = {
+  financeQueue?: FinancePaymentQueue;
+  membershipBatchId?: string;
   page: number;
   q: string;
   id?: string;
@@ -110,7 +123,11 @@ function workflow(payment: PaymentRow) {
     manager.reviewerId !== records?.reviewerId,
   );
 
-  return { recordsApproved, managerApproved };
+  return {
+    recordsApproved,
+    managerApproved,
+    membershipOpen: !payment.client.replacementCompletedAt,
+  };
 }
 
 const json = (value: unknown): Prisma.InputJsonValue => {
@@ -224,20 +241,28 @@ export class FinanceService {
     tx: Prisma.TransactionClient | Database,
     payment: PaymentRow,
     customer = false,
+    evidence?: PaymentReadEvidence,
   ) {
     const { operationalReviews, batch, ...record } = payment;
 
     return {
       ...record,
+      client: {
+        id: payment.client.id,
+        name: payment.client.name,
+        batch: payment.client.batch,
+      },
       ...(!customer
         ? {
             workflow: {
               ...workflow(payment),
-              submissionComplete: await submissionReady(
-                tx,
-                payment.batchId,
-                payment.paymentDate,
-              ),
+              submissionComplete:
+                evidence?.submissionComplete ??
+                (await submissionReady(
+                  tx,
+                  payment.batchId,
+                  payment.paymentDate,
+                )),
               evidenceVersion: payment.evidenceVersion,
               managerId: batch.managerId,
               history: operationalReviews.map((review) => {
@@ -273,12 +298,14 @@ export class FinanceService {
         };
       }),
       paymentDate: payment.paymentDate.toISOString().slice(0, 10),
-      duplicateReference: await this.duplicateReference(
-        tx,
-        payment.clientId,
-        payment.referenceNumber,
-        payment.id,
-      ),
+      duplicateReference:
+        evidence?.duplicateReference ??
+        (await this.duplicateReference(
+          tx,
+          payment.clientId,
+          payment.referenceNumber,
+          payment.id,
+        )),
     };
   }
 
@@ -329,6 +356,9 @@ export class FinanceService {
     const where: Prisma.PaymentWhereInput = {
       ...this.scope(user),
       ...(query.id ? { id: query.id } : {}),
+      ...(query.membershipBatchId
+        ? { client: { batchId: query.membershipBatchId } }
+        : {}),
       ...(query.proof === "missing" ? { proofFileId: null } : {}),
       OR: query.q
         ? [
@@ -372,6 +402,63 @@ export class FinanceService {
       };
     }
 
+    if (query.financeQueue) {
+      if (
+        businessRole(user.role) !== "FINANCE_OFFICER" ||
+        !allowed(user, "PAYMENT_VERIFY")
+      ) {
+        throw new ForbiddenException("Finance queue access required.");
+      }
+
+      const financeQuery = { ...query, financeQueue: query.financeQueue };
+
+      const predicate = financePaymentWhere(financeQuery);
+
+      return this.db.$transaction(
+        async (tx) => {
+          const ids = await tx.$queryRaw<
+            { id: string }[]
+          >`SELECT p.id ${financePaymentFrom} ${predicate}
+          ${financePaymentOrder(financeQuery)} LIMIT ${pageSize} OFFSET ${(query.page - 1) * pageSize}`;
+
+          const [count] = await tx.$queryRaw<
+            { total: bigint }[]
+          >`SELECT COUNT(*) AS total ${financePaymentFrom} ${predicate}`;
+
+          const rows = await tx.payment.findMany({
+            where: {
+              AND: [
+                where,
+                {
+                  id: {
+                    in: ids.map((row) => {
+                      return row.id;
+                    }),
+                  },
+                },
+              ],
+            },
+            include: paymentInclude,
+            orderBy: paymentListOrder(query),
+          });
+
+          const evidence = await paymentReadEvidence(tx, rows);
+
+          return {
+            items: await Promise.all(
+              rows.map((payment) => {
+                return this.view(tx, payment, false, evidence.get(payment.id));
+              }),
+            ),
+            total: Number(count.total),
+            page: query.page,
+            pageSize,
+          };
+        },
+        { isolationLevel: "RepeatableRead" },
+      );
+    }
+
     const [items, total] = await this.db.$transaction([
       this.db.payment.findMany({
         where,
@@ -383,10 +470,21 @@ export class FinanceService {
       this.db.payment.count({ where }),
     ]);
 
+    const evidence = await paymentReadEvidence(
+      this.db,
+      items,
+      user.role === "CUSTOMER",
+    );
+
     return {
       items: await Promise.all(
         items.map((payment) => {
-          return this.view(this.db, payment, user.role === "CUSTOMER");
+          return this.view(
+            this.db,
+            payment,
+            user.role === "CUSTOMER",
+            evidence.get(payment.id),
+          );
         }),
       ),
       total,

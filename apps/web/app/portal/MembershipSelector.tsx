@@ -69,7 +69,7 @@ export default function MembershipSelector({
       className={styles.membershipSelector}
       aria-label="Batch membership"
     >
-      <label htmlFor="portal-membership">Viewing batch</label>
+      <label htmlFor="portal-membership">Your batch</label>
       <select
         id="portal-membership"
         value={selectedId ?? ""}
@@ -96,7 +96,6 @@ export default function MembershipSelector({
           );
         })}
       </select>
-      <p>Schedules, payments and balances below belong to this batch.</p>
     </section>
   );
 }

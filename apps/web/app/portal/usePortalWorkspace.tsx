@@ -108,6 +108,8 @@ export function usePortalWorkspace({ section }: { section: PortalSection }) {
 
   const [replyText, setReplyText] = useState("");
 
+  const replyDrafts = useRef<Record<string, string>>({});
+
   const [replying, setReplying] = useState(false);
 
   const [supportStatus, setSupportStatus] = useState<
@@ -150,6 +152,8 @@ export function usePortalWorkspace({ section }: { section: PortalSection }) {
   });
 
   const [submitting, setSubmitting] = useState(false);
+
+  const [requestError, setRequestError] = useState<string | null>(null);
 
   const [error, setError] = useState<string | null>(null);
 
@@ -297,6 +301,16 @@ export function usePortalWorkspace({ section }: { section: PortalSection }) {
 
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        for (const id of ["customer-page-search", "customer-profile-menu"]) {
+          const panel = document.getElementById(id);
+
+          if (panel?.contains(document.activeElement)) {
+            topbarActionsRef.current
+              ?.querySelector<HTMLButtonElement>(`[aria-controls="${id}"]`)
+              ?.focus();
+          }
+        }
+
         setSearchOpen(false);
 
         setProfileOpen(false);
@@ -866,6 +880,8 @@ export function usePortalWorkspace({ section }: { section: PortalSection }) {
 
     setSubmitting(true);
 
+    setRequestError(null);
+
     setError(null);
 
     try {
@@ -885,7 +901,7 @@ export function usePortalWorkspace({ section }: { section: PortalSection }) {
 
       loadSupport();
     } catch (caughtError) {
-      setError(
+      setRequestError(
         caughtError instanceof Error
           ? caughtError.message
           : "Could not submit.",
@@ -896,6 +912,10 @@ export function usePortalWorkspace({ section }: { section: PortalSection }) {
   }
 
   function changeSupportPage(page: number) {
+    if (activeCaseId) {
+      replyDrafts.current[activeCaseId] = replyText;
+    }
+
     setSupportPage(page);
 
     setActiveCaseId(null);
@@ -910,11 +930,15 @@ export function usePortalWorkspace({ section }: { section: PortalSection }) {
   }
 
   async function openCase(id: string) {
+    if (activeCaseId) {
+      replyDrafts.current[activeCaseId] = replyText;
+    }
+
     const nextId = conversation.selected?.id === id ? null : id;
 
     setActiveCaseId(nextId);
 
-    setReplyText("");
+    setReplyText(nextId ? (replyDrafts.current[nextId] ?? "") : "");
 
     setError(null);
 
@@ -937,19 +961,17 @@ export function usePortalWorkspace({ section }: { section: PortalSection }) {
     try {
       await replySupportCase(selection.id, replyText.trim());
 
+      delete replyDrafts.current[selection.id];
+
       loadSupport();
 
-      if (conversation.selected === selection) {
+      if (conversation.selected?.id === selection.id) {
         setReplyText("");
 
         await conversation.reload();
-
-        if (conversation.selected === selection) {
-          setNotice("Reply sent to Customer Service.");
-        }
       }
     } catch (caughtError) {
-      if (conversation.selected === selection) {
+      if (conversation.selected?.id === selection.id) {
         setError(
           caughtError instanceof Error
             ? caughtError.message
@@ -1275,6 +1297,10 @@ export function usePortalWorkspace({ section }: { section: PortalSection }) {
       concern,
       setConcern,
       submitting,
+      requestError,
+      clearRequestError: () => {
+        return setRequestError(null);
+      },
       supportStatus,
       cases,
       loadSupport,

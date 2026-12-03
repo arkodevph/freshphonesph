@@ -58,6 +58,8 @@ export function useMe() {
         });
     };
 
+    window.addEventListener("fp-profile-updated", refresh);
+
     refresh();
 
     return () => {
@@ -68,6 +70,8 @@ export function useMe() {
       window.removeEventListener("fp-session-expired", expire);
 
       window.removeEventListener("fp-mfa-required", requireMfa);
+
+      window.removeEventListener("fp-profile-updated", refresh);
     };
   }, [router, inherited]);
 

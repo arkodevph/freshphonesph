@@ -5,7 +5,10 @@ import Image from "next/image";
 import { useWorkspaceMotion } from "@/lib/useWorkspaceMotion";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Logout } from "@/components/SolarIcons";
+import ProgressiveBlur from "@/components/ProgressiveBlur";
+import AccountAvatar from "@/components/AccountAvatar";
+import { Logout } from "@/components/JiggIcons";
+import { CloudMark } from "./_role-designs/ceo/app/system/CloudMark";
 import {
   navigationGroups,
   type SystemNavigationItem,
@@ -21,7 +24,7 @@ type Props = {
   showAccount: boolean;
   name: string;
   role: string;
-  initials: string;
+  image?: string | null;
   onLogout: () => Promise<void>;
 };
 
@@ -34,7 +37,7 @@ export default function SystemSidebar({
   showAccount,
   name,
   role,
-  initials,
+  image,
   onLogout,
 }: Props) {
   const motion = useWorkspaceMotion<HTMLElement>();
@@ -108,7 +111,13 @@ export default function SystemSidebar({
                     className={`system-nav-item ${styles.link}${active ? " is-active" : ""}`}
                     aria-current={active ? "page" : undefined}
                   >
-                    <Icon className={styles.icon} />
+                    {href === "/system/assistant" ? (
+                      <span className={`${styles.icon} ${styles.cloudIcon}`}>
+                        <CloudMark />
+                      </span>
+                    ) : (
+                      <Icon className={styles.icon} />
+                    )}
                     <span>{label}</span>
                     {updates.has(href) && (
                       <>
@@ -127,10 +136,15 @@ export default function SystemSidebar({
           );
         })}
       </nav>
+      <ProgressiveBlur desktopOnly />
       {showAccount && (
         <div className={`system-sidebar-footer ${styles.footer}`}>
           <div className="system-profile">
-            <span className="system-avatar">{initials}</span>
+            <AccountAvatar
+              className="system-avatar"
+              name={name}
+              image={image}
+            />
             <span className={`min-w-0 flex-1 ${styles.account}`}>
               <strong className="block truncate" title={name}>
                 {name}

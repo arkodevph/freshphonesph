@@ -82,6 +82,10 @@ export default function PortalTopbar({
   summary,
   logout,
 }: Props) {
+  const matchingPages = portalNav.filter((item) => {
+    return item.label.toLowerCase().includes(pageQuery.trim().toLowerCase());
+  });
+
   return (
     <header className={styles.topbar} data-portal-material="toolbar">
       <button
@@ -148,32 +152,31 @@ export default function PortalTopbar({
                 />
               </label>
               <div>
-                {portalNav
-                  .filter((item) => {
-                    return item.label
-                      .toLowerCase()
-                      .includes(pageQuery.trim().toLowerCase());
-                  })
-                  .map((item) => {
-                    const Icon = item.icon;
+                {matchingPages.map((item) => {
+                  const Icon = item.icon;
 
-                    return (
-                      <Link
-                        key={item.id}
-                        href={
-                          item.id === "overview"
-                            ? "/portal"
-                            : `/portal/${item.id}`
-                        }
-                        onClick={() => {
-                          return setSearchOpen(false);
-                        }}
-                      >
-                        <Icon aria-hidden="true" />
-                        {item.label}
-                      </Link>
-                    );
-                  })}
+                  return (
+                    <Link
+                      key={item.id}
+                      href={
+                        item.id === "overview"
+                          ? "/portal"
+                          : `/portal/${item.id}`
+                      }
+                      onClick={() => {
+                        return setSearchOpen(false);
+                      }}
+                    >
+                      <Icon aria-hidden="true" />
+                      {item.label}
+                    </Link>
+                  );
+                })}
+                {matchingPages.length === 0 && (
+                  <p className={styles.searchEmpty} role="status">
+                    No pages found. Try another name.
+                  </p>
+                )}
               </div>
             </div>
           )}

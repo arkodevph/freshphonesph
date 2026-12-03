@@ -4,14 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowRight,
-  Calendar as CalendarBlank,
   AltArrowLeft as CaretLeft,
   AltArrowRight as CaretRight,
-  ChatRoundDots as ChatCircleText,
-  FileText,
-  Delivery as Truck,
 } from "@/components/SolarIcons";
+import {
+  Enrollment as ArrowRight,
+  Calendar as CalendarBlank,
+  Message as ChatCircleText,
+  Reports as FileText,
+  Package as Truck,
+} from "@/components/JiggIcons";
 import type { PortalAttention } from "@/lib/portal-attention";
 import styles from "./dashboard-next-steps.module.css";
 
@@ -222,7 +224,6 @@ export default function DashboardNextSteps({
             <span className={styles.desktopStatus}>Installment plan</span>
             <span className={styles.mobileStatus}>View plan</span>
           </span>
-          <ArrowRight className={styles.tileArrow} aria-hidden="true" />
         </Link>
         <Link
           href="/portal/release"
@@ -241,7 +242,6 @@ export default function DashboardNextSteps({
             </span>
             <span className={styles.mobileStatus}>View status</span>
           </span>
-          <ArrowRight className={styles.tileArrow} aria-hidden="true" />
         </Link>
         <Link
           href={support.href}
@@ -271,7 +271,6 @@ export default function DashboardNextSteps({
             <span className={styles.desktopStatus}>Follow your concerns</span>
             <span className={styles.mobileStatus}>View requests</span>
           </span>
-          <ArrowRight className={styles.tileArrow} aria-hidden="true" />
         </Link>
       </div>
 

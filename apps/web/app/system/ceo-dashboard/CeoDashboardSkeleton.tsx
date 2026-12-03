@@ -1,4 +1,4 @@
-import CeoDashboardLayout from "./CeoDashboardLayout";
+import CeoDashboardLayout from "@/app/system/_role-designs/ceo/app/system/ceo-dashboard/CeoDashboardLayout";
 
 const ignore = () => {};
 
