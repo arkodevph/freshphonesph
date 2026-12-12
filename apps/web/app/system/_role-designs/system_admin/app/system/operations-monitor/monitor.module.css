@@ -13,9 +13,9 @@
   line-height: 1.5;
 }
 :global(html[data-system-theme="dark"]) :is(.page, .dialog) {
-  --monitor-surface: #263247;
-  --monitor-inset: #202b3d;
-  --monitor-border: #43516a;
+  --monitor-surface: var(--system-surface);
+  --monitor-inset: var(--workspace-inset);
+  --monitor-border: var(--system-border);
   --monitor-danger: #ffb4be;
   --monitor-on-accent: #152039;
   color-scheme: dark;

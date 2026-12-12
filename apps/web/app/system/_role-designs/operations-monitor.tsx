@@ -2,11 +2,17 @@
 
 import CooPage from "@/app/system/_role-designs/coo/app/system/operations-monitor/page";
 import dynamic from "next/dynamic";
+import { Suspense } from "react";
 import { useMe } from "@/lib/useMe";
 import { workspaceDesignRole } from "@/lib/workspace-design-role";
 import RoleDesignLoading from "./RoleDesignLoading";
 
 const views = {
+  ceo: dynamic(
+    () =>
+      import("@/app/system/_role-designs/ceo/app/system/operations-monitor/page"),
+    { loading: RoleDesignLoading },
+  ),
   system_admin: dynamic(
     () => {
       return import("@/app/system/_role-designs/system_admin/app/system/operations-monitor/page");
@@ -23,6 +29,14 @@ const views = {
 };
 
 export default function RolePage(props: Record<string, never>) {
+  return (
+    <Suspense fallback={<RoleDesignLoading />}>
+      <OperationsMonitorRolePage {...props} />
+    </Suspense>
+  );
+}
+
+function OperationsMonitorRolePage(props: Record<string, never>) {
   const me = useMe();
 
   if (!me) {

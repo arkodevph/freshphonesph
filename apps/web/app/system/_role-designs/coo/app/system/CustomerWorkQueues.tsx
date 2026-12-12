@@ -139,7 +139,7 @@ function WorkSection({
         </p>
       )}
       {!loading && !items?.length && !error ? (
-        <p className="mt-4 rounded-xl bg-white/60 p-3 text-sm text-ink-soft">
+        <p className="mt-4 rounded-xl bg-[var(--workspace-control)] p-3 text-sm text-ink-soft">
           Nothing waiting here.
         </p>
       ) : (
@@ -182,7 +182,7 @@ function WorkSection({
                 return current - 1;
               });
             }}
-            className="rounded-lg bg-white px-3 py-1.5 font-700 text-blue-ink disabled:opacity-40"
+            className="rounded-lg bg-[var(--workspace-control)] px-3 py-1.5 font-700 text-blue-ink disabled:opacity-40"
           >
             Previous
           </button>
@@ -197,7 +197,7 @@ function WorkSection({
                 return current + 1;
               });
             }}
-            className="rounded-lg bg-white px-3 py-1.5 font-700 text-blue-ink disabled:opacity-40"
+            className="rounded-lg bg-[var(--workspace-control)] px-3 py-1.5 font-700 text-blue-ink disabled:opacity-40"
           >
             Next
           </button>
@@ -245,7 +245,7 @@ export default function CustomerWorkQueues({
 
 function QueueRow({ item }: { item?: CustomerWorkItem }) {
   const className =
-    "group flex items-center justify-between gap-3 rounded-xl border border-violet-100 bg-white/75 p-3 transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600";
+    "group flex items-center justify-between gap-3 rounded-xl border border-[var(--system-border)] bg-[var(--workspace-control)] p-3 transition-colors hover:bg-[var(--workspace-control-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600";
 
   const content = (
     <>

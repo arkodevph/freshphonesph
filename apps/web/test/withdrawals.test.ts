@@ -135,12 +135,18 @@ test("withdrawal API preserves membership and replay identifiers and returns enr
   assert.equal(calls[2].body.requestId, "payout-replay-id");
 });
 
-test("withdrawal staff navigation excludes CEO, handler and customer roles", () => {
-  for (const role of ["CEO", "BATCH_HANDLER", "CUSTOMER"]) {
+test("withdrawal staff navigation excludes handler and customer roles", () => {
+  for (const role of ["BATCH_HANDLER", "CUSTOMER"]) {
     assert.equal(canOpenWorkspace(role, "/system/withdrawals"), false);
   }
 
-  for (const role of ["COO", "AGENT", "BATCH_MANAGER", "FINANCE_OFFICER"]) {
+  for (const role of [
+    "CEO",
+    "COO",
+    "AGENT",
+    "BATCH_MANAGER",
+    "FINANCE_OFFICER",
+  ]) {
     assert.equal(canOpenWorkspace(role, "/system/withdrawals"), true);
   }
 });

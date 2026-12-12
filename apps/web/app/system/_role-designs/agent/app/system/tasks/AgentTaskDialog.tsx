@@ -9,6 +9,10 @@ import { agentTaskLabels } from "./agent-task";
 import { useAgentTask } from "./useAgentTask";
 import AgentTaskWork from "./AgentTaskWork";
 import TaskActivity from "./TaskActivity";
+import TaskProgressPanel from "./TaskProgressPanel";
+import TaskPresence from "./TaskPresence";
+import { tsRequest } from "@/lib/ts-api";
+import { can } from "@/lib/useMe";
 import styles from "./task-detail-panel.module.css";
 
 export default function AgentTaskDialog({
@@ -30,6 +34,8 @@ export default function AgentTaskDialog({
 
   const [dirty, setDirty] = useState(false);
 
+  const [progressDirty, setProgressDirty] = useState(false);
+
   const [activity, setActivity] = useState(false);
 
   useSpringDialog(dialog, !closing, close);
@@ -39,7 +45,7 @@ export default function AgentTaskDialog({
   }, []);
 
   useEffect(() => {
-    if (!dirty && !detail.busy && !detail.uncertain) {
+    if (!dirty && !progressDirty && !detail.busy && !detail.uncertain) {
       return;
     }
 
@@ -52,11 +58,11 @@ export default function AgentTaskDialog({
     return () => {
       return window.removeEventListener("beforeunload", warn);
     };
-  }, [dirty, detail.busy, detail.uncertain]);
+  }, [dirty, progressDirty, detail.busy, detail.uncertain]);
 
   function mayDiscard() {
     return (
-      !(dirty || detail.uncertain) ||
+      !(dirty || progressDirty || detail.uncertain) ||
       window.confirm(
         "Discard your unsaved task draft? Check an unconfirmed submission’s current result before starting another attempt.",
       )
@@ -136,10 +142,23 @@ export default function AgentTaskDialog({
       }}
     >
       <header data-modal-header className={styles.detailHeader}>
-        <h2 id="agent-task-title" ref={title} tabIndex={-1}>
-          {row?.title ??
-            (detail.loading ? "Loading task…" : "Task unavailable")}
-        </h2>
+        <div className={styles.detailTitle}>
+          <h2 id="agent-task-title" ref={title} tabIndex={-1}>
+            {row?.title ??
+              (detail.loading ? "Loading task…" : "Task unavailable")}
+          </h2>
+          {row && (
+            <TaskPresence
+              key={row.id}
+              taskId={row.id}
+              editable={
+                can(me, "TASK_SUBMIT") &&
+                row.assigneeId === me.id &&
+                ["TODO", "IN_PROGRESS"].includes(row.status)
+              }
+            />
+          )}
+        </div>
         <ModalCloseButton onClick={leave} disabled={detail.busy} />
       </header>
       {detail.error && (
@@ -302,6 +321,31 @@ export default function AgentTaskDialog({
                   {row.cancelledAt && <p>{formatDate(row.cancelledAt)}</p>}
                 </section>
               )}
+              <TaskProgressPanel
+                key={row.id}
+                task={row}
+                editable={
+                  can(me, "TASK_SUBMIT") &&
+                  row.assigneeId === me.id &&
+                  ["TODO", "IN_PROGRESS"].includes(row.status)
+                }
+                disabled={detail.blocked}
+                onDirty={setProgressDirty}
+                save={async (input) => {
+                  const saved = await detail.run(() => {
+                    return tsRequest(`/tasks/${row.id}/work-progress`, {
+                      method: "PATCH",
+                      body: JSON.stringify(input),
+                    });
+                  }, "Progress shared.");
+
+                  if (saved) {
+                    onSaved();
+                  }
+
+                  return saved;
+                }}
+              />
               <AgentTaskWork
                 key={`${row.id}:${detail.revision}`}
                 row={row}

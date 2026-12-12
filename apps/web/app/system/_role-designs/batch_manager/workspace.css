@@ -42,16 +42,16 @@ html[data-system-theme="dark"]
   --system-surface-inset: #131313;
   --system-text: #f2f4f8;
   --system-muted: #a8afb9;
-  --system-border: #292d34;
+  --system-border: #2b2b2b;
   --system-accent: #78a9ff;
-  --system-accent-soft: #152238;
-  --workspace-raised: #202226;
-  --workspace-inset: #121416;
+  --system-accent-soft: #202020;
+  --workspace-raised: #202020;
+  --workspace-inset: #121212;
   --workspace-action: #0f62fe;
   --workspace-action-hover: #0353e9;
   --workspace-focus: #78a9ff;
-  --workspace-control: #15171b;
-  --workspace-control-hover: #20242c;
+  --workspace-control: #151515;
+  --workspace-control-hover: #242424;
   color-scheme: dark;
 }
 
@@ -598,7 +598,7 @@ html:has(.system-shell[data-workspace-role="batch_manager"]) {
 }
 html[data-system-theme="dark"]
   .system-shell[data-workspace-role="batch_manager"] {
-  --workspace-modal-surface: #181b21;
+  --workspace-modal-surface: #181818;
 }
 .system-shell[data-workspace-role="batch_manager"][data-workspace-theme]
   dialog[data-workspace-modal][data-modal-size="wide"] {

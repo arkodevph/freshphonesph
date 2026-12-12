@@ -393,7 +393,7 @@ test("Owner and COO can change grants or read decision history; invalid bodies a
   const subject = await person("COO");
 
   for (const role of roles.filter((value) => {
-    return value !== "SYSTEM_ADMIN" && value !== "COO";
+    return value !== "SYSTEM_ADMIN" && value !== "COO" && value !== "CEO";
   })) {
     assert.equal(
       (
@@ -446,7 +446,7 @@ test("Owner and COO can change grants or read decision history; invalid bodies a
   }
 
   for (const role of roles.filter((value) => {
-    return value !== "HR_PAYROLL" && value !== "COO";
+    return value !== "HR_PAYROLL" && value !== "COO" && value !== "CEO";
   })) {
     const target = people.get(role)!;
 

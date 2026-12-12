@@ -703,7 +703,7 @@ test("follow-up alerts honor RLS, dedupe concurrent reads, reopen unread and nev
 
   assert.equal(await realtime.visible(user, event), true);
 
-  assert.equal(await realtime.visible({ ...user, role: "CEO" }, event), false);
+  assert.equal(await realtime.visible({ ...user, role: "CEO" }, event), true);
 });
 
 test("selected workflow read-all spans pages and preserves other categories and recipients", async () => {

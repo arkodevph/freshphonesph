@@ -1,3 +1,4 @@
+import { operationalRole } from "@freshphones/contracts";
 import {
   Inject,
   Injectable,
@@ -67,7 +68,7 @@ export class AccountAbuseGuard implements CanActivate {
     );
 
     // HR uses the same stricter account budgets as COO, including across replicas.
-    if (["COO", "HR_PAYROLL"].includes(request.user.role)) {
+    if (["COO", "HR_PAYROLL"].includes(operationalRole(request.user.role))) {
       await this.abuse.consume(
         ["GET", "HEAD"].includes(request.method) ? "cooRead" : "cooWrite",
         `account:${request.user.id}`,

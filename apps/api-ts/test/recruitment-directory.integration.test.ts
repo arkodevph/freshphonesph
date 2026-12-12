@@ -124,7 +124,7 @@ before(async () => {
         email: `${role.toLowerCase()}-recruit-${suffix}@example.test`,
         passwordHash,
         role,
-        hrConfidentialAccess: role === "HR_PAYROLL" || role === "COO",
+        hrConfidentialAccess: role === "HR_PAYROLL" || role === "COO" || role === "CEO",
         ...(role === "CUSTOMER" ? { clientId: client.id } : {}),
       },
     });

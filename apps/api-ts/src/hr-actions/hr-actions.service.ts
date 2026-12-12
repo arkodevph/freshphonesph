@@ -1,3 +1,4 @@
+import { operationalRole } from "@freshphones/contracts";
 import {
   ConflictException,
   ForbiddenException,
@@ -95,7 +96,7 @@ export class HrActionsService {
   async eligibleReviews(user: User, page: number) {
     const current = await this.current(user);
 
-    if (!["HR_PAYROLL", "COO"].includes(current.role)) {
+    if (!["HR_PAYROLL", "COO"].includes(operationalRole(current.role))) {
       throw new ForbiddenException(
         "Only approved HR or COO staff may submit requests.",
       );
@@ -154,7 +155,7 @@ export class HrActionsService {
     user: User,
     input: { reviewId: string; proposedAction: string; rationale: string },
   ) {
-    if (!["HR_PAYROLL", "COO"].includes(user.role)) {
+    if (!["HR_PAYROLL", "COO"].includes(operationalRole(user.role))) {
       throw new ForbiddenException(
         "Only approved HR or COO staff may submit requests.",
       );
@@ -167,7 +168,7 @@ export class HrActionsService {
 
       if (
         !current?.active ||
-        !["HR_PAYROLL", "COO"].includes(current.role) ||
+        !["HR_PAYROLL", "COO"].includes(operationalRole(current.role)) ||
         !allowed(current, "HR_CONFIDENTIAL")
       ) {
         throw new ForbiddenException(

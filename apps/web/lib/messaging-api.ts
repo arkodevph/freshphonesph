@@ -7,6 +7,17 @@ import type {
 import { tsRequest } from "./ts-api";
 
 export const messagingApi = {
+  typing: (id: string, active?: boolean) => {
+    return tsRequest<{ typing: boolean }>(
+      `/messaging/conversations/${id}/typing`,
+      active === undefined
+        ? undefined
+        : {
+            method: "POST",
+            body: JSON.stringify({ active }),
+          },
+    );
+  },
   people: (query: string) => {
     return tsRequest<MessagingPerson[]>(
       `/messaging/people?q=${encodeURIComponent(query)}`,

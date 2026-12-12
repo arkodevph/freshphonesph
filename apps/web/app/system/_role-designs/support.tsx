@@ -7,6 +7,10 @@ import { workspaceDesignRole } from "@/lib/workspace-design-role";
 import RoleDesignLoading from "./RoleDesignLoading";
 
 const views = {
+  ceo: dynamic(
+    () => import("@/app/system/_role-designs/ceo/app/system/support/page"),
+    { loading: RoleDesignLoading },
+  ),
   system_admin: dynamic(
     () => {
       return import("@/app/system/_role-designs/system_admin/app/system/support/page");

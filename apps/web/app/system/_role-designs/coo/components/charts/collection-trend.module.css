@@ -1,0 +1,319 @@
+.trend {
+  --trend-verified: var(--chart-verified, #0f62fe);
+  --trend-pending: #687789;
+  --trend-grid: color-mix(in srgb, var(--system-text) 7%, transparent);
+  color: var(--system-text);
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+:global(html[data-system-theme="dark"]) .trend {
+  --trend-pending: #9aa9bd;
+}
+
+.readout {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin: 8px 0 20px;
+}
+
+.selectedMonth {
+  padding-bottom: 2px;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--system-muted);
+}
+
+.series {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  margin: 0;
+}
+
+.series dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--system-muted);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.series dd {
+  margin: 4px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.6px;
+}
+
+.series i {
+  width: 16px;
+  height: 0;
+  border-top: 2px solid var(--trend-verified);
+  border-radius: 2px;
+}
+
+.series .pending i {
+  border-color: var(--trend-pending);
+  border-top-style: dashed;
+}
+
+.plot {
+  position: relative;
+  height: 232px;
+  margin-left: 40px;
+  isolation: isolate;
+}
+
+.plot svg {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.grid,
+.line,
+.guide,
+.dot {
+  vector-effect: non-scaling-stroke;
+}
+
+.grid {
+  stroke: var(--trend-grid);
+  stroke-width: 1;
+}
+
+.line {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.verifiedLine {
+  stroke: var(--trend-verified);
+}
+
+.pendingLine {
+  stroke: var(--trend-pending);
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+}
+
+.cursor {
+  transform: translateX(calc(var(--inspect-x, 0) * 1px));
+}
+
+.guide {
+  stroke: color-mix(in srgb, var(--system-text) 22%, transparent);
+  stroke-dasharray: 3 5;
+}
+
+.verifiedMarker {
+  color: var(--trend-verified);
+  transform: translate(
+    calc(var(--inspect-x, 0) * 1px),
+    calc(var(--verified-y, 208) * 1px)
+  );
+}
+
+.pendingMarker {
+  color: var(--trend-pending);
+  transform: translate(
+    calc(var(--inspect-x, 0) * 1px),
+    calc(var(--pending-y, 208) * 1px)
+  );
+}
+
+.dot {
+  fill: currentColor;
+  stroke: var(--system-panel, #fff);
+  stroke-width: 2;
+}
+
+:global(html[data-system-theme="dark"]) .dot {
+  stroke: var(--system-panel, #151617);
+}
+
+.halo {
+  fill: currentColor;
+  opacity: 0.12;
+}
+
+.axis {
+  position: absolute;
+  inset: 0 auto 0 -40px;
+  width: 32px;
+}
+
+.axis span {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: var(--system-muted);
+}
+
+.targets {
+  position: absolute;
+  inset: 8px 0 12px;
+  display: grid;
+}
+
+.targets button[data-chart-month] {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.targets button[data-chart-month]:is(:hover, :active, [aria-pressed="true"]) {
+  background: transparent;
+  box-shadow: none;
+}
+
+.targets button[data-chart-month]:focus-visible {
+  outline: 2px solid var(--trend-verified);
+  outline-offset: -2px;
+}
+
+.months {
+  display: grid;
+  margin-left: 40px;
+  min-height: 20px;
+  text-align: center;
+  color: var(--system-muted);
+  font-size: 11px;
+  line-height: 20px;
+}
+
+.months [data-selected="true"] {
+  color: var(--system-text);
+  font-weight: 600;
+}
+
+.empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  text-align: center;
+  background: var(--coo-panel, var(--system-panel));
+  color: var(--system-muted);
+  font-size: 13px;
+}
+
+.details {
+  margin-top: 20px;
+  color: var(--system-muted);
+  font-size: 12px;
+}
+
+.details summary,
+.pendingDetails {
+  min-height: 28px;
+  line-height: 28px;
+}
+
+.details summary {
+  cursor: pointer;
+}
+
+.tableScroll {
+  overflow-x: auto;
+  margin-top: 12px;
+}
+
+.tableScroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.tableScroll th,
+.tableScroll td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--trend-grid);
+  white-space: nowrap;
+  text-align: right;
+}
+
+.tableScroll th:first-child {
+  text-align: left;
+}
+
+.tableScroll td {
+  color: var(--system-text);
+}
+
+.placeholder {
+  display: block;
+  width: 9ch;
+  min-height: 20px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--system-text) 7%, transparent);
+}
+
+.series dd.placeholder {
+  height: 28px;
+}
+
+@media (max-width: 600px) {
+  .readout {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .selectedMonth {
+    flex-basis: 100%;
+  }
+
+  .series {
+    justify-content: space-between;
+    flex: 1;
+    gap: 16px;
+  }
+
+  .series dt {
+    font-size: 11px;
+    gap: 6px;
+  }
+
+  .series dd {
+    font-size: 18px;
+  }
+
+  .plot {
+    height: 208px;
+    margin-left: 32px;
+  }
+
+  .axis {
+    inset-inline-start: -32px;
+    width: 26px;
+  }
+
+  .months {
+    margin-left: 32px;
+    font-size: 10px;
+  }
+
+  .months:has(> :nth-child(12)) > :nth-child(even):not(:last-child) {
+    visibility: hidden;
+  }
+}

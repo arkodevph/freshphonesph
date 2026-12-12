@@ -1,5 +1,7 @@
 "use client";
 
+import { useMessagingPresence } from "./useMessagingPresence";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MessagingPerson, MessagingAccess } from "@freshphones/contracts";
 import {
@@ -11,6 +13,7 @@ import {
 import { messagingApi } from "./messaging-api";
 import { loadLatestMessages } from "./messaging-history";
 import { ApiError } from "./ts-api";
+import { useMessagingTyping } from "./useMessagingTyping";
 import { useLiveRecords } from "./useLiveRecords";
 
 export type InboxMode = "staff" | "support";
@@ -46,7 +49,11 @@ const denied = (error: unknown) => {
   return error instanceof ApiError && [401, 403].includes(error.status);
 };
 
-export function useMessaging(me: Me | null, initialMode: InboxMode = "staff") {
+export function useMessaging(
+  me: Me | null,
+  initialMode: InboxMode = "staff",
+  enabled = true,
+) {
   const [mode, setModeState] = useState<InboxMode>(initialMode);
 
   const [threads, setThreads] = useState<InboxThread[]>([]);
@@ -93,18 +100,36 @@ export function useMessaging(me: Me | null, initialMode: InboxMode = "staff") {
 
   const mutation = useRef(false);
 
+  const [threadError, setThreadError] = useState<string | null>(null);
+
   const key = `${mode}:${selected}`;
 
   const draft = drafts[key]?.text ?? "";
+
+  const presence = useMessagingTyping(
+    mode === "staff" ? selected : null,
+    enabled &&
+      !!me &&
+      !sending &&
+      !threadError &&
+      threads.some((thread) => {
+        return thread.id === selected && thread.active;
+      }),
+  );
+
+  const onlineLabel = useMessagingPresence(
+    mode === "staff" ? selected : null,
+    enabled &&
+      !!me &&
+      threads.some((thread) => thread.id === selected && thread.active),
+  );
 
   const selection = useRef(key);
 
   selection.current = key;
 
-  const [threadError, setThreadError] = useState<string | null>(null);
-
   const load = useCallback(async () => {
-    if (!me) {
+    if (!me || !enabled) {
       return;
     }
 
@@ -181,11 +206,11 @@ export function useMessaging(me: Me | null, initialMode: InboxMode = "staff") {
         setLoading(false);
       }
     }
-  }, [me?.id, mode, supportPage]);
+  }, [me?.id, mode, supportPage, enabled]);
 
   const loadDetail = useCallback(
     async (older = false) => {
-      if (!selected || !me) {
+      if (!selected || !me || !enabled) {
         setThreadLoading(false);
 
         return;
@@ -323,7 +348,7 @@ export function useMessaging(me: Me | null, initialMode: InboxMode = "staff") {
         }
       }
     },
-    [me?.id, mode, selected, before],
+    [me?.id, mode, selected, before, enabled],
   );
 
   const refreshDetail = useRef(loadDetail);
@@ -362,14 +387,14 @@ export function useMessaging(me: Me | null, initialMode: InboxMode = "staff") {
     return () => {
       detailVersion.current++;
     };
-  }, [mode, selected]);
+  }, [mode, selected, enabled]);
 
-  useLiveRecords(refresh, !!me);
+  useLiveRecords(refresh, !!me && enabled);
 
   const latest = messages.at(-1)?.id;
 
   useEffect(() => {
-    if (mode !== "staff" || !selected || !latest || threadError) {
+    if (!enabled || mode !== "staff" || !selected || !latest || threadError) {
       return;
     }
 
@@ -403,10 +428,10 @@ export function useMessaging(me: Me | null, initialMode: InboxMode = "staff") {
 
       document.removeEventListener("visibilitychange", mark);
     };
-  }, [mode, selected, latest, threadError]);
+  }, [mode, selected, latest, threadError, enabled]);
 
   useEffect(() => {
-    if (!compose) {
+    if (!compose || !enabled) {
       return;
     }
 
@@ -443,7 +468,7 @@ export function useMessaging(me: Me | null, initialMode: InboxMode = "staff") {
 
       clearTimeout(timer);
     };
-  }, [compose, peopleQuery]);
+  }, [compose, peopleQuery, enabled]);
 
   async function start(person: MessagingPerson, taskId?: string) {
     if (mutation.current) {
@@ -617,6 +642,8 @@ export function useMessaging(me: Me | null, initialMode: InboxMode = "staff") {
   }
 
   function setDraft(text: string) {
+    presence.activityChanged(!!text.trim());
+
     setDrafts((current) => {
       return {
         ...current,
@@ -626,6 +653,11 @@ export function useMessaging(me: Me | null, initialMode: InboxMode = "staff") {
   }
 
   return {
+    typing: presence.typing,
+    presenceLabel: onlineLabel,
+    stopTyping: () => {
+      return presence.activityChanged(false);
+    },
     accessBusy,
     accessError,
     requestAccess,

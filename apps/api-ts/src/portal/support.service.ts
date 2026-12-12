@@ -1,3 +1,4 @@
+import { operationalRole } from "@freshphones/contracts";
 import { replayCooWrite } from "../coo-security/request-replay";
 import {
   BadRequestException,
@@ -406,7 +407,9 @@ export class SupportService {
 
           if (
             !assignee?.active ||
-            !["CSR", "COO", "CS_HEAD", "CS_TEAM"].includes(assignee.role)
+            !["CSR", "COO", "CS_HEAD", "CS_TEAM"].includes(
+              operationalRole(assignee.role),
+            )
           ) {
             throw new BadRequestException(
               "Assign an active Customer Service staff member.",

@@ -42,21 +42,21 @@
 html[data-system-theme="dark"]
   .system-shell[data-workspace-role="csr"][data-workspace-theme] {
   --system-bg: #000;
-  --system-surface: #0e1118;
-  --system-surface-inset: #121722;
+  --system-surface: #0d0d0d;
+  --system-surface-inset: #131313;
   --system-text: #eef3ff;
   --system-muted: #a7b3c9;
-  --system-border: #293244;
+  --system-border: #2b2b2b;
   --system-accent: #9bbaff;
-  --system-accent-soft: #192840;
-  --workspace-raised: #1a2232;
-  --workspace-inset: #10151e;
+  --system-accent-soft: #202020;
+  --workspace-raised: #202020;
+  --workspace-inset: #121212;
   --workspace-action: #2857d7;
   --workspace-action-hover: #3a6be7;
   --workspace-focus: #9bbaff;
-  --workspace-control: #151c28;
-  --workspace-control-hover: #202a3e;
-  --csr-hero: #214ab9;
+  --workspace-control: #151515;
+  --workspace-control-hover: #242424;
+  --csr-hero: #0d0d0d;
   --csr-hero-text: #fff;
   --csr-hero-muted: #e1eaff;
   --csr-chart: #91b2ff;
@@ -608,7 +608,7 @@ html:has(.system-shell[data-workspace-role="csr"]) {
   scrollbar-gutter: stable;
 }
 html[data-system-theme="dark"] .system-shell[data-workspace-role="csr"] {
-  --workspace-modal-surface: #151d2a;
+  --workspace-modal-surface: #181818;
 }
 .system-shell[data-workspace-role="csr"][data-workspace-theme]
   dialog[data-workspace-modal][data-modal-size="wide"] {

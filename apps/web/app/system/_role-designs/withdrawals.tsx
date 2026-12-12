@@ -7,6 +7,13 @@ import { workspaceDesignRole } from "@/lib/workspace-design-role";
 import RoleDesignLoading from "./RoleDesignLoading";
 
 const views = {
+  ceo: dynamic(
+    () =>
+      import("@/app/system/_role-designs/ceo/components/withdrawals/WithdrawalStaffWorkspace").then(
+        (module) => module.WithdrawalStaffWorkspace,
+      ),
+    { loading: RoleDesignLoading },
+  ),
   system_admin: dynamic(
     () => {
       return import("@/app/system/_role-designs/system_admin/components/withdrawals/WithdrawalStaffWorkspace").then(

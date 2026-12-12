@@ -303,7 +303,9 @@ export default function CooTasksView({
                           {task.title}
                         </button>
                         <p className={styles.instructions}>
-                          {task.instructions || "No extra instructions"}
+                          {task.workProgress
+                            ? `${task.workProgress.percent !== null ? `${task.workProgress.percent}% reported · ` : ""}${task.workProgress.blocker ? `Blocked: ${task.workProgress.blocker}` : task.workProgress.note}`
+                            : task.instructions || "No extra instructions"}
                         </p>
                       </td>
                       <td data-label="Assignee">

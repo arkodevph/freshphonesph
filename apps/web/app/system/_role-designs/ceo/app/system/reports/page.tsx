@@ -35,7 +35,7 @@ export default function ReportsPage() {
         return kind.toLowerCase() as ReportKind;
       })}
       showVisuals={me.role === "ceo" || me.role === "coo"}
-      minimalHeading={me.role === "coo"}
+      minimalHeading={me.role === "ceo"}
     />
   );
 }

@@ -29,7 +29,7 @@ test("connected instructions permit real API tools instead of claiming records a
   );
 });
 
-test("assistant has scoped operational capabilities without changing Owner CEO portal permissions", () => {
+test("assistant has scoped operational capabilities while Owner CEO portal permissions match COO", () => {
   for (const role of ["CEO", "OWNER"] as const) {
     const permissions = [...assistantPermissions];
 
@@ -49,7 +49,10 @@ test("assistant has scoped operational capabilities without changing Owner CEO p
 
     assert.ok(!permissions.includes("ACCOUNT_MANAGE"));
 
-    assert.deepEqual(effectivePermissions({ role }), ["REPORT_VIEW"]);
+    assert.deepEqual(
+      effectivePermissions({ role }),
+      effectivePermissions({ role: "COO" }),
+    );
   }
 });
 

@@ -1,6 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
 import {
-  businessRole,
+  operationalRole,
   type ChecklistQuery,
   type EvidenceRequirementInput,
   type SubmissionChecklist,
@@ -19,7 +19,7 @@ const date = (value: Date) => {
 };
 
 const canManage = (user: User) => {
-  return ["COO", "RECORDS"].includes(businessRole(user.role));
+  return ["COO", "RECORDS"].includes(operationalRole(user.role));
 };
 
 export async function queryChecklist(

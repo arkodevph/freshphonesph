@@ -46,13 +46,13 @@ html[data-system-theme="dark"]
   --system-accent: #f2f2f2;
   --system-accent-soft: #202020;
   --workspace-raised: #202020;
-  --workspace-inset: #111;
+  --workspace-inset: #121212;
   --workspace-action: #f2f2f2;
   --workspace-action-hover: #d9d9d9;
   --workspace-on-action: #171717;
   --workspace-focus: #f2f2f2;
   --workspace-control: #151515;
-  --workspace-control-hover: #262626;
+  --workspace-control-hover: #242424;
   color-scheme: dark;
 }
 

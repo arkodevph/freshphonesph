@@ -8,7 +8,6 @@ import {
 
 test("every business role has a matching workspace policy, including direct URL denial", () => {
   const expected: Partial<Record<Role, string[]>> = {
-    CEO: ["/system/reports"],
     HR_PAYROLL: [
       "/system/personnel",
       "/system/tasks",

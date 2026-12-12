@@ -10,6 +10,8 @@ import { createApp } from "../src/app";
 import { Database } from "../src/database";
 import { hashPassword } from "../src/auth/password";
 import { safeUser } from "../src/auth/auth.service";
+import { describe } from "../src/retention/manifest";
+import { MessagingGroupsService } from "../src/messaging/groups.service";
 import { MessagingService } from "../src/messaging/messaging.service";
 import { RealtimeController } from "../src/realtime/realtime.controller";
 
@@ -53,6 +55,8 @@ async function request(actor: string | null, path: string, body?: unknown) {
 before(async () => {
   app = await createApp({
     NODE_ENV: "test",
+    REDIS_URL: process.env.TEST_REDIS_URL,
+    REDIS_NAMESPACE: `messaging-test-${suffix}`,
     HOST: "127.0.0.1",
     PORT: 4100,
     DATABASE_URL: url!,
@@ -141,6 +145,16 @@ before(async () => {
 after(async () => {
   try {
     if (db) {
+      await db.staffGroup.deleteMany({
+        where: {
+          creatorId: {
+            in: [...users.values()].map((user) => {
+              return user.id;
+            }),
+          },
+        },
+      });
+
       await db.changeEvent.deleteMany({
         where: { recordId: { in: [...threads] } },
       });
@@ -304,7 +318,65 @@ test("concurrent starts in either direction produce one conversation; invalid re
   );
 });
 
+test("typing is private, expires, validates input and respects pair-wide blocks", async () => {
+  const path = `/messaging/conversations/${conversation}/typing`;
+
+  assert.equal((await request(null, path)).status, 401);
+
+  assert.equal((await request("SYSTEM_ADMIN", path)).status, 404);
+
+  assert.equal((await request("CUSTOMER", path)).status, 403);
+
+  assert.equal((await request("COO", path, { active: "yes" })).status, 400);
+
+  assert.equal((await request("COO", path, { active: true })).status, 201);
+
+  if (process.env.TEST_REDIS_URL) {
+    // The producer intentionally rejects commands while its connection starts.
+    await setTimeout(300);
+
+    await request("COO", path, { active: true });
+
+    assert.equal((await (await request("CSR", path)).json()).typing, true);
+
+    assert.equal((await (await request("COO", path)).json()).typing, false);
+
+    await request("COO", path, { active: false });
+
+    assert.equal((await (await request("CSR", path)).json()).typing, false);
+
+    await request("COO", path, { active: true });
+
+    await setTimeout(6200);
+
+    assert.equal((await (await request("CSR", path)).json()).typing, false);
+  }
+
+  await db.staffConversation.update({
+    where: { id: conversation },
+    data: { accessState: "BLOCKED", blockedBy: users.get("COO")!.id },
+  });
+
+  try {
+    assert.equal(
+      (await (await request("CSR", path, { active: true })).json()).typing,
+      false,
+    );
+
+    assert.equal((await (await request("COO", path)).json()).typing, false);
+  } finally {
+    await db.staffConversation.update({
+      where: { id: conversation },
+      data: { accessState: "LEGACY", blockedBy: null },
+    });
+  }
+});
+
 test("messages are participant-only, including admins; retries persist once and cannot change payload", async () => {
+  const eventsBeforeSend = await db.changeEvent.count({
+    where: { entity: "staff-message", recordId: conversation },
+  });
+
   const input = {
     clientId: randomUUID(),
     body: "Private synthetic conversation",
@@ -339,7 +411,7 @@ test("messages are participant-only, including admins; retries persist once and 
     await db.changeEvent.count({
       where: { entity: "staff-message", recordId: conversation },
     }),
-    1,
+    eventsBeforeSend + 1,
   );
 
   assert.equal(
@@ -1201,5 +1273,368 @@ test("audited messaging changes follow account-update lock order", async () => {
 
       await holder.end();
     }
+  }
+});
+
+test("CEO and COO may deliberately invite any active staff; ordinary staff still wait for consent", async () => {
+  const target = await db.user.create({
+    data: {
+      name: "Leadership invitation probe",
+      email: `invitation-${suffix}@example.test`,
+      role: "RECORDS",
+      passwordHash: "unavailable",
+    },
+  });
+
+  users.set("INVITATION_TARGET", { id: target.id, cookie: "" });
+
+  assert.equal(
+    (
+      await request("AGENT", "/messaging/conversations", {
+        recipientId: target.id,
+      })
+    ).status,
+    403,
+  );
+
+  for (const role of ["CEO", "COO"]) {
+    const directory = await (
+      await request(role, "/messaging/people?q=Leadership invitation probe")
+    ).json();
+
+    assert.equal(
+      directory.find((person: { id: string }) => {
+        return person.id === target.id;
+      }).canStart,
+      true,
+    );
+
+    const response = await request(role, "/messaging/conversations", {
+      recipientId: target.id,
+    });
+
+    assert.equal(response.status, 201);
+
+    const { id } = await response.json();
+
+    threads.add(id);
+
+    assert.equal(
+      (
+        await request(role, `/messaging/conversations/${id}/messages`, {
+          clientId: randomUUID(),
+          body: "Leadership update",
+        })
+      ).status,
+      201,
+    );
+
+    const targetUser = await db.user.findUniqueOrThrow({
+      where: { id: target.id },
+    });
+
+    await app.get(MessagingService).send(safeUser(targetUser), id, {
+      clientId: randomUUID(),
+      body: "Staff reply after invitation",
+    });
+
+    await app.get(MessagingService).decide(safeUser(targetUser), id, "block");
+
+    const blockedForLeader = await app.get(MessagingService).people(
+      safeUser(
+        await db.user.findUniqueOrThrow({
+          where: { id: users.get(role)!.id },
+        }),
+      ),
+      target.name,
+    );
+
+    assert.deepEqual(
+      blockedForLeader.find((person) => {
+        return person.id === target.id;
+      })?.blockedConversation,
+      { id, byMe: false },
+    );
+
+    const blockedForOwner = await app
+      .get(MessagingService)
+      .people(safeUser(targetUser), "Synthetic");
+
+    assert.deepEqual(
+      blockedForOwner.find((person) => {
+        return person.id === users.get(role)!.id;
+      })?.blockedConversation,
+      { id, byMe: true },
+    );
+
+    assert.equal(
+      (
+        await request(role, "/messaging/conversations", {
+          recipientId: target.id,
+        })
+      ).status,
+      403,
+    );
+  }
+});
+
+test("staff groups enforce membership, leadership publishing, important shares and idempotent retries", async () => {
+  const body = {
+    name: "Operations important updates",
+    memberIds: [users.get("AGENT")!.id, users.get("CEO")!.id],
+  };
+
+  assert.equal((await request(null, "/messaging/groups")).status, 401);
+
+  for (const actor of ["AGENT", "COO", "CUSTOMER"]) {
+    assert.equal((await request(actor, "/messaging/groups", body)).status, 403);
+  }
+
+  assert.equal(
+    (
+      await request("CEO", "/messaging/groups", {
+        ...body,
+        memberIds: [users.get("CUSTOMER")!.id],
+      })
+    ).status,
+    400,
+  );
+
+  const created = await request("SYSTEM_ADMIN", "/messaging/groups", body);
+
+  assert.equal(created.status, 201, await created.clone().text());
+
+  const { id } = await created.json();
+
+  threads.add(id);
+
+  const retention = await describe(
+    db,
+    { scope: "EMPLOYEE", subjectId: users.get("SYSTEM_ADMIN")!.id },
+    users.get("CEO")!.id,
+  );
+
+  assert(
+    retention.blockers.some((reason) => {
+      return reason.includes("created groups");
+    }),
+  );
+
+  const outsider = users.get("BATCH_MANAGER")!.id;
+
+  for (const actor of ["CUSTOMER", "BATCH_MANAGER", "COO"]) {
+    assert.equal(
+      (await request(actor, `/messaging/groups/${id}/messages`)).status,
+      actor === "CUSTOMER" ? 403 : 404,
+    );
+  }
+
+  assert.equal((await request("CUSTOMER", "/messaging/groups")).status, 403);
+
+  const message = {
+    clientId: randomUUID(),
+    body: "Important task handoff",
+    important: true,
+    share: { title: "Review assigned tasks", url: "/system/tasks" },
+  };
+
+  assert.equal(
+    (await request("AGENT", `/messaging/groups/${id}/messages`, message))
+      .status,
+    403,
+  );
+
+  assert.equal(
+    (
+      await request("CEO", `/messaging/groups/${id}/messages`, {
+        ...message,
+        share: { ...message.share, url: "javascript:alert(1)" },
+      })
+    ).status,
+    400,
+  );
+
+  const responses = await Promise.all(
+    Array.from({ length: 3 }, () => {
+      return request("CEO", `/messaging/groups/${id}/messages`, message);
+    }),
+  );
+
+  const messageIds = await Promise.all(
+    responses.map(async (response) => {
+      assert.equal(response.status, 201, await response.clone().text());
+
+      return (await response.json()).id;
+    }),
+  );
+
+  assert.equal(new Set(messageIds).size, 1);
+
+  assert.equal(
+    (
+      await request("CEO", `/messaging/groups/${id}/messages`, {
+        ...message,
+        important: false,
+      })
+    ).status,
+    409,
+  );
+
+  const history = await (
+    await request("AGENT", `/messaging/groups/${id}/messages`)
+  ).json();
+
+  assert.equal(history.items.length, 1);
+
+  assert.equal(history.items[0].important, true);
+
+  assert.deepEqual(history.items[0].share, message.share);
+
+  assert.deepEqual(Object.keys(history.items[0].sender).sort(), [
+    "id",
+    "name",
+    "role",
+  ]);
+
+  const list = await (await request("AGENT", "/messaging/groups")).json();
+
+  assert.equal(
+    list.find((group: { id: string }) => {
+      return group.id === id;
+    }).unread,
+    1,
+  );
+
+  assert.equal(
+    list.find((group: { id: string }) => {
+      return group.id === id;
+    }).canPublish,
+    false,
+  );
+
+  assert.equal(
+    (
+      await request("AGENT", `/messaging/groups/${id}/read`, {
+        messageId: messageIds[0],
+      })
+    ).status,
+    201,
+  );
+
+  assert.equal(
+    (await (await request("AGENT", "/messaging/groups")).json()).find(
+      (group: { id: string }) => {
+        return group.id === id;
+      },
+    ).unread,
+    0,
+  );
+
+  assert.equal(
+    (
+      await request("BATCH_MANAGER", `/messaging/groups/${id}/read`, {
+        messageId: messageIds[0],
+      })
+    ).status,
+    404,
+  );
+
+  assert.equal(
+    (
+      await request("AGENT", `/messaging/groups/${id}/read`, {
+        messageId: randomUUID(),
+      })
+    ).status,
+    400,
+  );
+
+  const events = app.get(RealtimeController);
+
+  const agent = await db.user.findUniqueOrThrow({
+    where: { id: users.get("AGENT")!.id },
+  });
+
+  const other = await db.user.findUniqueOrThrow({ where: { id: outsider } });
+
+  assert.equal(
+    await events["visible"](safeUser(agent), {
+      entity: "staff-group",
+      recordId: id,
+    }),
+    true,
+  );
+
+  assert.equal(
+    await events["visible"](safeUser(other), {
+      entity: "staff-group",
+      recordId: id,
+    }),
+    false,
+  );
+
+  await db.staffGroupMessage.createMany({
+    data: Array.from({ length: 55 }, (_, index) => {
+      return {
+        groupId: id,
+        senderId: users.get("CEO")!.id,
+        clientId: randomUUID(),
+        body: `Group history ${index}`,
+      };
+    }),
+  });
+
+  const recent = await (
+    await request("AGENT", `/messaging/groups/${id}/messages`)
+  ).json();
+
+  assert.equal(recent.items.length, 50);
+
+  assert(recent.nextBefore);
+
+  const older = await (
+    await request(
+      "AGENT",
+      `/messaging/groups/${id}/messages?before=${recent.nextBefore}`,
+    )
+  ).json();
+
+  assert.equal(older.items.length, 6);
+
+  assert.equal(older.nextBefore, null);
+
+  assert.equal(
+    (
+      await request(
+        "AGENT",
+        `/messaging/groups/${id}/messages?before=${randomUUID()}`,
+      )
+    ).status,
+    400,
+  );
+
+  const ceo = await db.user.findUniqueOrThrow({
+    where: { id: users.get("CEO")!.id },
+  });
+
+  try {
+    await db.user.update({ where: { id: ceo.id }, data: { role: "AGENT" } });
+
+    await assert.rejects(
+      app
+        .get(MessagingGroupsService)
+        .send(safeUser(ceo), id, { ...message, clientId: randomUUID() }),
+      /Only admins/,
+    );
+
+    await db.user.update({ where: { id: agent.id }, data: { active: false } });
+
+    await assert.rejects(
+      app.get(MessagingGroupsService).history(safeUser(agent), id),
+      /active staff/,
+    );
+  } finally {
+    await db.user.update({ where: { id: ceo.id }, data: { role: ceo.role } });
+
+    await db.user.update({ where: { id: agent.id }, data: { active: true } });
   }
 });

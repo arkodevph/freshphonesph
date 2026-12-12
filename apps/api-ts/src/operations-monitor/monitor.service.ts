@@ -7,7 +7,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import {
-  businessRole,
+  operationalRole,
   type MonitorDetail,
   type MonitorFollowUpInput,
   type MonitorItem,
@@ -62,7 +62,7 @@ export class OperationsMonitorService {
 
     if (
       !["COO", "OPERATIONS_COORDINATOR", "SYSTEM_ADMIN"].includes(
-        businessRole(current.role),
+        operationalRole(current.role),
       )
     ) {
       throw new ForbiddenException("Operations monitoring access required.");
@@ -355,7 +355,7 @@ export class OperationsMonitorService {
 
       const current = await this.access(tx, user);
 
-      if (businessRole(current.role) !== "COO") {
+      if (operationalRole(current.role) !== "COO") {
         throw new ForbiddenException(
           "Only COO can change the review deadline.",
         );

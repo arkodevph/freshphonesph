@@ -1,5 +1,13 @@
 # Build Status
 
+## CEO operational access — 2026-12-07
+
+The CEO now receives COO feature access while retaining the CEO dashboard and Cloud. Confidential HR still requires an explicit grant; Finance verification and technical administration remain separate. This supersedes older report-only CEO entries. See [implementation and rollout](176-ceo-coo-feature-access.md).
+
+## Messaging requests, leadership and groups — 2026-12-03
+
+Contact requests now explain the 10-character minimum and validate on submission. CEO/COO can initiate staff DMs; admins/CEO can create private staff groups and publish important updates with task/share links. Group membership, publishing, history, unread state and private live events are enforced in the API. Additive migration applied to the backed-up local preview. [Behavior and verification](175-staff-customer-messaging.md#leadership-messaging-and-groups--december-3-2026). Blocked contacts now explain ownership and open the existing Unblock control instead of presenting an invalid request form; request/group primary actions use workspace colors. Saved blocks remain enforced. Local changes; no production rollout.
+
 ## December 2 selective staff messaging
 
 Staff messaging now requires a current supervisor relationship, a scoped active task, recipient acceptance, or a deliberate CEO invitation. Existing threads do not authorize unsolicited CEO contact. Requests, approvals, decline, revocation, pair-wide blocks, role-bound approval and request limits are enforced in the API. Customer support retains its existing case flow.

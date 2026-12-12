@@ -48,6 +48,11 @@ const projectTask = <T extends { review: unknown }>(
       ...task,
       instructions: "",
       report: "",
+      progressNote: "",
+      progressPercent: null,
+      progressBlocker: "",
+      progressWorkUrl: "",
+      progressUpdatedAt: null,
       attachments: [],
       review: task.review,
     };

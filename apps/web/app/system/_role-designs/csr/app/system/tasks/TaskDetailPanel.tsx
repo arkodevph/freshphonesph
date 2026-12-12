@@ -4,6 +4,8 @@ import ModalCloseButton from "@/app/system/_role-designs/csr/components/ModalClo
 import WorkspaceProgress from "@/app/system/_role-designs/csr/components/WorkspaceProgress";
 import { useRef, useState, useEffect } from "react";
 import TaskActivity from "./TaskActivity";
+import TaskProgressPanel from "./TaskProgressPanel";
+import TaskPresence from "./TaskPresence";
 import {
   FileText,
   DownloadMinimalistic,
@@ -52,6 +54,8 @@ export default function TaskDetailPanel(props: StaffTaskDialogProps) {
     canAssign,
   } = props;
 
+  const progressDraft = useRef(false);
+
   const file = useRef<HTMLInputElement>(null);
 
   const [tab, setTab] = useState("details");
@@ -63,7 +67,7 @@ export default function TaskDetailPanel(props: StaffTaskDialogProps) {
   function closeTask() {
     if (
       busy ||
-      (draft.current &&
+      ((draft.current || progressDraft.current) &&
         !window.confirm("Discard your unsaved task report or review?"))
     ) {
       return;
@@ -91,6 +95,18 @@ export default function TaskDetailPanel(props: StaffTaskDialogProps) {
       <header data-modal-header className={styles.detailHeader}>
         <div className={styles.detailTitle}>
           <h2 id="staff-task-title">{active?.title ?? "Loading task…"}</h2>
+          {active &&
+            (me.role !== "kpi_officer" || active.assigneeId === me.id) && (
+              <TaskPresence
+                key={active.id}
+                taskId={active.id}
+                editable={
+                  can(me, "TASK_SUBMIT") &&
+                  active.assigneeId === me.id &&
+                  ["TODO", "IN_PROGRESS"].includes(active.status)
+                }
+              />
+            )}
         </div>
         <ModalCloseButton onClick={closeTask} disabled={busy} />
       </header>
@@ -204,6 +220,29 @@ export default function TaskDetailPanel(props: StaffTaskDialogProps) {
                 <h3>Instructions</h3>
                 <p>{active.instructions || "No extra instructions."}</p>
               </section>
+              {(me.role !== "kpi_officer" || active.assigneeId === me.id) && (
+                <TaskProgressPanel
+                  key={active.id}
+                  task={active}
+                  editable={
+                    can(me, "TASK_SUBMIT") &&
+                    active.assigneeId === me.id &&
+                    ["TODO", "IN_PROGRESS"].includes(active.status)
+                  }
+                  disabled={busy || activeChanged}
+                  onDirty={(dirty) => {
+                    progressDraft.current = dirty;
+                  }}
+                  save={(input) => {
+                    return mutate(() => {
+                      return tsRequest(`/tasks/${active.id}/work-progress`, {
+                        method: "PATCH",
+                        body: JSON.stringify(input),
+                      });
+                    }, "Progress shared.");
+                  }}
+                />
+              )}
               {active.submittedAt && (
                 <section className={styles.submissionBlock}>
                   <header>

@@ -21,7 +21,7 @@ const hash = (value: string) => {
   return createHash("sha256").update(value).digest("hex");
 };
 
-/** Assistant-only operational delegation; never included in /auth/me or navigation. */
+/** Assistant delegation is separate from the current role permissions. */
 export const assistantPermissions: readonly Permission[] = [
   "REPORT_VIEW",
   "BATCH_READ",
