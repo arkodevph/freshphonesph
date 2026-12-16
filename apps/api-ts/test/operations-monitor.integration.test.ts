@@ -243,7 +243,6 @@ after(async () => {
 
 test("only operations roles enter; coordinator sees its network and no financial/customer fields", async () => {
   for (const role of [
-    "CEO",
     "RECORDS",
     "FINANCE_OFFICER",
     "BATCH_HANDLER",

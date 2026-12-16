@@ -1,3 +1,4 @@
+import { operationalRole } from "@freshphones/contracts";
 import { replayCooWrite } from "../coo-security/request-replay";
 import {
   BadRequestException,
@@ -526,7 +527,7 @@ export class EnrollmentFormsService {
       user,
       "ENROLLMENT_APPLICATION_MANAGE",
       async (tx, current) => {
-        if (businessRole(current.role) !== "COO") {
+        if (operationalRole(current.role) !== "COO") {
           throw new ForbiddenException(
             "Only the COO may reassign received applications.",
           );

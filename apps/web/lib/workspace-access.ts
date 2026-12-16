@@ -71,10 +71,8 @@ export function canOpenWorkspace(
   );
 
   const grants =
-    role.toUpperCase() === "OWNER"
-      ? effectivePermissions({ role: "OWNER" })
-      : (permissions ??
-        (parsed.success ? effectivePermissions({ role: parsed.data }) : []));
+    permissions ??
+    (parsed.success ? effectivePermissions({ role: parsed.data }) : []);
 
   return (workspacePermissions[pathname] ?? []).some((permission) => {
     return grants.includes(permission);

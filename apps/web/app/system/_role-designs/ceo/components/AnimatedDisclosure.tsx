@@ -22,6 +22,7 @@ export default function AnimatedDisclosure({
   detailsProps,
   summaryProps,
   indicator = true,
+  unmountOnExit = false,
 }: {
   title: ReactNode;
   children: ReactNode;
@@ -35,6 +36,7 @@ export default function AnimatedDisclosure({
   >;
   summaryProps?: ComponentProps<"summary">;
   indicator?: boolean;
+  unmountOnExit?: boolean;
 }) {
   const [open, setOpen] = useState(Boolean(requestedOpen));
 
@@ -234,7 +236,7 @@ export default function AnimatedDisclosure({
         aria-hidden={!expanded}
       >
         <div ref={content} className={styles.content}>
-          {children}
+          {(!unmountOnExit || expanded || present) && children}
         </div>
       </div>
     </details>

@@ -1,5 +1,5 @@
 import { ConflictException, ForbiddenException } from "@nestjs/common";
-import { businessRole, type User } from "@freshphones/contracts";
+import { operationalRole, type User } from "@freshphones/contracts";
 import { Prisma } from "../generated/prisma/client";
 import { safeUser } from "../auth/auth.service";
 import { batchScope } from "../records/scope";
@@ -25,7 +25,7 @@ export async function completeReplacement(
   applicant: ReplacementApplicant,
   identity: { name: string; email: string; phone: string },
 ) {
-  if (!["COO", "BATCH_MANAGER"].includes(businessRole(current.role))) {
+  if (!["COO", "BATCH_MANAGER"].includes(operationalRole(current.role))) {
     throw new ForbiddenException(
       "Only the assigned Manager or COO may admit a replacement.",
     );

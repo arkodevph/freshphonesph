@@ -14,6 +14,7 @@ type Event = {
 };
 
 const actions: Record<string, string> = {
+  "task.work_progress_shared": "shared work in progress",
   "task.assigned": "assigned this task",
   "task.updated": "edited this task",
   "task.reassigned": "reassigned this task",

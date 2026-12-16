@@ -300,7 +300,10 @@ test("every role has an explicit API access matrix; no operational role inherits
 
       assert.equal(
         response.status,
-        permitted.includes(role) ? 200 : 403,
+        permitted.includes(role) ||
+          (role === "CEO" && permitted.includes("COO"))
+          ? 200
+          : 403,
         `${role} ${path}: ${await response.text()}`,
       );
     }

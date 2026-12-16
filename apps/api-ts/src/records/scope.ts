@@ -1,5 +1,5 @@
 import { assistantAccess } from "../assistant/access";
-import { businessRole, type User } from "@freshphones/contracts";
+import { operationalRole, type User } from "@freshphones/contracts";
 import type { Prisma } from "../generated/prisma/client";
 
 /** Intersect filters with this scope; a requested handler ID never replaces it. */
@@ -13,7 +13,7 @@ export function batchScope(user: User): Prisma.BatchWhereInput {
     return {};
   }
 
-  switch (businessRole(user.role)) {
+  switch (operationalRole(user.role)) {
     case "SYSTEM_ADMIN":
     case "COO":
     case "RECORDS":
@@ -79,7 +79,7 @@ export function staffScope(
   const role =
     assistantAccess(user, "TASK_READ") || assistantAccess(user, "TASK_ASSIGN")
       ? "COO"
-      : businessRole(user.role);
+      : operationalRole(user.role);
 
   const businessStaff = {
     active: true,
@@ -130,7 +130,7 @@ export function taskScope(
   const role =
     assistantAccess(user, "TASK_READ") || assistantAccess(user, "TASK_ASSIGN")
       ? "COO"
-      : businessRole(user.role);
+      : operationalRole(user.role);
 
   if (role === "SYSTEM_ADMIN") {
     return { assignee: { role: { notIn: ["CEO", "CUSTOMER"] } } };

@@ -8,7 +8,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import {
-  businessRole,
+  operationalRole,
   type ChecklistQuery,
   type EvidenceRequirementInput,
   type SubmissionChecklist,
@@ -21,7 +21,7 @@ import { batchScope } from "../records/scope";
 import { queryChecklist } from "./checklist-query";
 
 const canManage = (user: User) => {
-  return ["COO", "RECORDS"].includes(businessRole(user.role));
+  return ["COO", "RECORDS"].includes(operationalRole(user.role));
 };
 
 @Injectable()
@@ -31,7 +31,7 @@ export class SubmissionChecklistsService {
   private async batch(tx: Prisma.TransactionClient, user: User, id: string) {
     const current = await requireCurrentUser(tx, user, "PAYMENT_READ");
 
-    if (businessRole(current.role) === "CUSTOMER") {
+    if (operationalRole(current.role) === "CUSTOMER") {
       throw new ForbiddenException(
         "Submission checklists are for authorized staff.",
       );

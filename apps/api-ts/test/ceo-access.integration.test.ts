@@ -3,7 +3,12 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import type { INestApplication } from "@nestjs/common";
-import { rolePermissions, type Role, type User } from "@freshphones/contracts";
+import {
+  effectivePermissions,
+  rolePermissions,
+  type Role,
+  type User,
+} from "@freshphones/contracts";
 import { createApp } from "../src/app";
 import { Database } from "../src/database";
 import { hashPassword } from "../src/auth/password";
@@ -134,7 +139,7 @@ test("CEO can read all existing report families, history and exports", async () 
 
   assert.equal(user.role, "CEO");
 
-  assert.deepEqual(user.permissions, ["REPORT_VIEW"]);
+  assert.deepEqual(user.permissions, effectivePermissions({ role: "COO" }));
 
   for (const path of [
     "/reports/charts",
@@ -157,16 +162,7 @@ test("CEO can read all existing report families, history and exports", async () 
   assert.equal((await request(null, "/reports/dashboard")).status, 401);
 });
 
-test("CEO cannot read operational modules or write reports, including direct API requests", async () => {
-  const before = {
-    snapshots: await db.reportSnapshot.count(),
-    analyses: await db.reportAnalysis.count(),
-    payments: await db.payment.count(),
-    accounts: await db.user.count(),
-  };
-
-  const id = randomUUID();
-
+test("CEO operational reads match COO, while Finance and confidential boundaries remain enforced", async () => {
   for (const path of [
     "/batches",
     "/clients",
@@ -175,7 +171,6 @@ test("CEO cannot read operational modules or write reports, including direct API
     "/catalog/items",
     "/agents",
     "/work/tasks",
-    "/hr-actions",
     "/support/cases",
     "/recruitment/jobs",
     "/staff-notification-settings",
@@ -183,49 +178,115 @@ test("CEO cannot read operational modules or write reports, including direct API
     "/overview",
     "/staff/alerts",
     "/operations/customer-work?kind=documents",
-    "/portal/support",
     "/reports/reconciliation/exceptions",
+    "/agent-network",
+    "/enrollment/form",
+    "/gcash-history",
+    "/withdrawals",
+    "/operations/monitor",
+  ]) {
+    const coo = await request("COO", path);
+    const ceo = await request("CEO", path);
+    assert.equal(coo.status, 200, `COO ${path}: ${await coo.text()}`);
+    assert.equal(ceo.status, 200, `CEO ${path}: ${await ceo.text()}`);
+  }
+  for (const path of [
+    "/hr-actions",
+    "/personnel/onboarding",
+    "/retention/policies",
   ]) {
     assert.equal((await request("CEO", path)).status, 403, path);
   }
-
-  for (const [path, method, body] of [
-    ["/batches", "POST", {}],
-    ["/clients", "POST", {}],
-    ["/payments", "POST", {}],
-    ["/accounts", "POST", {}],
-    [`/accounts/${id}`, "PATCH", { role: "SYSTEM_ADMIN", version: 1 }],
-    [`/payments/${id}/verify`, "POST", {}],
-    [
-      "/reports/snapshots",
-      "POST",
-      { kind: "PAYMENTS", periodStart: "2045-02-01", periodEnd: "2045-02-28" },
-    ],
-    [
-      `/reports/snapshots/${snapshotId}/analysis`,
-      "POST",
-      { body: "CEO must not submit report analysis." },
-    ],
-  ] as const) {
-    assert.equal(
-      (await request("CEO", path, method, body)).status,
-      403,
-      `${method} ${path}`,
-    );
-  }
-
-  assert.deepEqual(
-    {
-      snapshots: await db.reportSnapshot.count(),
-      analyses: await db.reportAnalysis.count(),
-      payments: await db.payment.count(),
-      accounts: await db.user.count(),
-    },
-    before,
+  assert.equal(
+    (await request("CEO", `/payments/${randomUUID()}/verify`, "POST", {}))
+      .status,
+    403,
+  );
+  assert.equal(
+    (
+      await request("CEO", "/reports/snapshots", "POST", {
+        kind: "PAYMENTS",
+        periodStart: "2045-03-01",
+        periodEnd: "2045-03-31",
+      })
+    ).status,
+    201,
+  );
+  assert.equal(
+    (
+      await request(
+        "CEO",
+        `/reports/snapshots/${snapshotId}/analysis`,
+        "POST",
+        {
+          body: "CEO can now submit report analysis with COO authority.",
+        },
+      )
+    ).status,
+    201,
   );
 });
 
-test("report services recheck current access after a writer becomes CEO", async () => {
+test("CEO can manage business accounts with atomic retries, but cannot provision technical administrators", async () => {
+  const body = {
+    name: "CEO-created operations account",
+    email: `ceo-created-${suffix}@example.test`,
+    password,
+    role: "COO",
+  };
+  const headers = {
+    Origin: origin,
+    Cookie: sessions.get("CEO")!.cookie,
+    "Content-Type": "application/json",
+    "Idempotency-Key": randomUUID(),
+  };
+  const first = await fetch(`${base}/api/accounts`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+  });
+  assert.equal(first.status, 201, await first.clone().text());
+  const created = await first.json();
+  const retry = await fetch(`${base}/api/accounts`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+  });
+  assert.equal(retry.status, 201);
+  assert.equal((await retry.json()).id, created.id);
+  assert.equal(await db.user.count({ where: { email: body.email } }), 1);
+  assert.equal(
+    (
+      await request("CEO", "/accounts", "POST", {
+        ...body,
+        email: `ceo-tech-${suffix}@example.test`,
+        role: "SYSTEM_ADMIN",
+      })
+    ).status,
+    403,
+  );
+});
+
+test("CEO review-deadline writes pass the database policy and preserve stale-write conflicts", async () => {
+  const list = await (await request("CEO", "/operations/monitor")).json();
+  const response = await request("CEO", "/operations/monitor/policy", "POST", {
+    version: list.policy.version,
+    reviewDueHours: 36,
+  });
+  assert.equal(response.status, 200, await response.clone().text());
+  assert.equal((await response.json()).reviewDueHours, 36);
+  assert.equal(
+    (
+      await request("CEO", "/operations/monitor/policy", "POST", {
+        version: list.policy.version,
+        reviewDueHours: 40,
+      })
+    ).status,
+    409,
+  );
+});
+
+test("report services recheck current access after a writer loses operational access", async () => {
   const coo = sessions.get("COO")!;
 
   const user = (await app.get(AuthService).authenticate(coo.cookie)).user;
@@ -247,7 +308,7 @@ test("report services recheck current access after a writer becomes CEO", async 
     where: { taskId: task.id },
   });
 
-  await db.user.update({ where: { id: coo.id }, data: { role: "CEO" } });
+  await db.user.update({ where: { id: coo.id }, data: { role: "AGENT" } });
 
   try {
     const reports = app.get(ReportsService);
@@ -272,18 +333,16 @@ test("report services recheck current access after a writer becomes CEO", async 
 
     const emails = app.get(StaffEmailService);
 
-    assert.match(
-      (await db.$transaction((tx) => {
-        return emails.eligibility(tx, queued, new Date());
-      }))!,
-      /no longer/,
+    assert.equal(
+      await db.$transaction((tx) => emails.eligibility(tx, queued, new Date())),
+      null,
     );
 
     await db.$transaction(async (tx) => {
       await queueTaskEmail(tx, task, "TASK_DUE_SOON");
     });
 
-    assert.equal(await db.staffEmail.count({ where: { taskId: task.id } }), 1);
+    assert.equal(await db.staffEmail.count({ where: { taskId: task.id } }), 2);
 
     assert.equal((await request("COO", "/batches")).status, 401);
 
@@ -307,16 +366,16 @@ test("report services recheck current access after a writer becomes CEO", async 
 
     assert.equal((await request("COO", "/batches")).status, 403);
 
-    assert.equal((await request("COO", "/reports/payments")).status, 200);
+    assert.equal((await request("COO", "/reports/payments")).status, 403);
   } finally {
     await db.user.update({ where: { id: coo.id }, data: { role: "COO" } });
   }
 });
 
-test("other report writers retain authoring and only Finance retains financial verification", async () => {
+test("only Finance retains financial verification", async () => {
   const response = await request(
     "FINANCE_OFFICER",
-    `/reports/snapshots/${snapshotId}/analysis`,
+    `/reports/snapshots/${(await (await request("FINANCE_OFFICER", "/reports/snapshots", "POST", { kind: "PAYMENTS", periodStart: "2045-04-01", periodEnd: "2045-04-30" })).json()).id}/analysis`,
     "POST",
     {
       body: "Finance submitted this analysis while the CEO remains read-only.",
@@ -332,4 +391,59 @@ test("other report writers retain authoring and only Finance retains financial v
       role,
     );
   }
+});
+
+test("CEO confidential personnel access still requires an explicit current grant", async () => {
+  const actor = sessions.get("CEO")!;
+  assert.equal((await request("CEO", "/personnel/onboarding")).status, 403);
+  assert.equal((await request("CEO", "/recruitment/applicants")).status, 403);
+  await db.user.update({
+    where: { id: actor.id },
+    data: { hrConfidentialAccess: true },
+  });
+  const login = await fetch(`${base}/api/auth/login`, {
+    method: "POST",
+    headers: { Origin: origin, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      email: `ceo-access-ceo-${suffix}@example.test`,
+      password,
+    }),
+  });
+  assert.equal(login.status, 200);
+  actor.cookie = login.headers
+    .getSetCookie()
+    .map((cookie) => cookie.split(";")[0])
+    .join("; ");
+  assert.equal((await request("CEO", "/personnel/onboarding")).status, 200);
+  assert.equal(
+    (await request("CEO", "/personnel/onboarding/options")).status,
+    200,
+  );
+  const evidence = await db.personnelOnboarding.create({
+    data: {
+      submissionId: randomUUID(),
+      name: "Synthetic evidence",
+      email: `hr-evidence-${suffix}@example.test`,
+      role: "RECORDS",
+      supervisorId: sessions.get("COO")!.id,
+      orientationCompletedAt: new Date("2026-01-01"),
+      trainingCompletedAt: new Date("2026-01-02"),
+      confirmedBy: "Synthetic HR",
+      evidenceNote: "Completed training evidence.",
+      submittedById: sessions.get("COO")!.id,
+    },
+  });
+  const rejected = await request(
+    "CEO",
+    `/personnel/onboarding/${evidence.id}/reject`,
+    "POST",
+    { version: evidence.version, reason: "Evidence needs clarification." },
+  );
+  assert.equal(rejected.status, 201, await rejected.clone().text());
+  assert.equal((await rejected.json()).decidedBy.id, actor.id);
+  await db.user.update({
+    where: { id: actor.id },
+    data: { hrConfidentialAccess: false },
+  });
+  assert.equal((await request("CEO", "/personnel/onboarding")).status, 401);
 });

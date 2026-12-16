@@ -49,16 +49,16 @@ html[data-system-theme="dark"]
   --system-surface-inset: #131313;
   --system-text: #f0f2f0;
   --system-muted: #a5ada7;
-  --system-border: #2b2f2c;
+  --system-border: #2b2b2b;
   --system-accent: #a0d9ba;
-  --system-accent-soft: #19281f;
-  --workspace-raised: #202321;
-  --workspace-inset: #111312;
+  --system-accent-soft: #202020;
+  --workspace-raised: #202020;
+  --workspace-inset: #121212;
   --workspace-action: #28553e;
   --workspace-action-hover: #346d50;
   --workspace-focus: #a0d9ba;
-  --workspace-control: #151716;
-  --workspace-control-hover: #202622;
+  --workspace-control: #151515;
+  --workspace-control-hover: #242424;
   --pioneer-danger: #ffb4ad;
   --pioneer-danger-bg: #301b1b;
   --pioneer-danger-edge: #68403d;
@@ -647,7 +647,7 @@ html:has(.system-shell[data-workspace-role="pioneer_agent"]) {
 }
 html[data-system-theme="dark"]
   .system-shell[data-workspace-role="pioneer_agent"] {
-  --workspace-modal-surface: #181b19;
+  --workspace-modal-surface: #181818;
 }
 .system-shell[data-workspace-role="pioneer_agent"][data-workspace-theme]
   dialog[data-workspace-modal][data-modal-size="wide"] {

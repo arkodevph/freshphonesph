@@ -1,0 +1,116 @@
+.root {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+.root .trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  max-width: 100%;
+  padding: 3px 8px 3px 0;
+  border: 0;
+  border-radius: 20px;
+  color: var(--system-text);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.root .trigger:hover {
+  background: var(--workspace-control-hover, var(--system-bg));
+}
+.root .trigger:focus-visible {
+  outline: 2px solid var(--workspace-focus, var(--system-accent));
+  outline-offset: 3px;
+}
+.stack {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding-left: 6px;
+}
+.stack > span {
+  margin-left: -6px;
+}
+.avatar,
+.extra {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border: 2px solid var(--system-surface);
+  border-radius: 50%;
+  color: var(--system-text);
+  background: var(--workspace-control-hover, var(--system-bg));
+  font-size: 10px;
+  font-weight: 500;
+}
+.avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.summary,
+.unavailable {
+  color: var(--system-muted);
+  font-size: 12px;
+}
+.unavailable {
+  display: block;
+  padding: 8px 0;
+}
+.popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 10;
+  width: 280px;
+  max-width: calc(100vw - 64px);
+  max-height: 240px;
+  padding: 8px;
+  overflow: auto;
+  border: 1px solid var(--system-border);
+  border-radius: 14px;
+  color: var(--system-text);
+  background: var(--system-surface);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 16%);
+  transform-origin: top left;
+}
+.people {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.people li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px;
+}
+.identity {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.identity strong {
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.identity > span {
+  color: var(--system-muted);
+  font-size: 12px;
+}

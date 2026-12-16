@@ -498,7 +498,7 @@ export class RoleWorkspaceService {
         where: {
           active: true,
           OR: [
-            { role: "COO" },
+            { role: { in: ["CEO", "COO"] } },
             ...(batch.managerId
               ? [
                   {

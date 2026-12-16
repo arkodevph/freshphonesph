@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import type {
   MonitorDetail,
   MonitorItem,
@@ -16,9 +17,15 @@ import { can, useMe } from "@/lib/useMe";
 import { ApiError } from "@/lib/ts-api";
 import { manilaInput, manilaDueAt } from "./monitor-view";
 import { useLiveRecords } from "@/lib/useLiveRecords";
+import { monitorLocation } from "@/lib/monitor-location";
+
+type MonitorSelection = Pick<MonitorItem, "source" | "id"> &
+  Partial<Pick<MonitorItem, "batchCode">>;
 
 export function useOperationsMonitor() {
   const me = useMe();
+
+  const locationQuery = useSearchParams().toString();
 
   const enabled = can(me, "OPERATIONS_MONITOR");
 
@@ -32,7 +39,7 @@ export function useOperationsMonitor() {
 
   const [notice, setNotice] = useState("");
 
-  const [selected, setSelected] = useState<MonitorItem | null>(null);
+  const [selected, setSelected] = useState<MonitorSelection | null>(null);
 
   const [detail, setDetail] = useState<MonitorDetail | null>(null);
 
@@ -75,18 +82,8 @@ export function useOperationsMonitor() {
   const policyVersion = useRef<string | null>(null);
 
   useEffect(() => {
-    const sync = () => {
-      setQuery(window.location.search.slice(1));
-    };
-
-    sync();
-
-    window.addEventListener("popstate", sync);
-
-    return () => {
-      window.removeEventListener("popstate", sync);
-    };
-  }, []);
+    setQuery(locationQuery);
+  }, [locationQuery]);
 
   const refresh = useCallback(async () => {
     if (!enabled) {
@@ -98,7 +95,7 @@ export function useOperationsMonitor() {
     const owner = identityRef.current;
 
     try {
-      const value = await getOperationsMonitor(new URLSearchParams(query));
+      const value = await getOperationsMonitor(monitorLocation(query).filters);
 
       if (token !== request.current || owner !== identityRef.current) {
         return;
@@ -214,59 +211,84 @@ export function useOperationsMonitor() {
     setQuery(next);
   };
 
-  const open = async (
-    item: MonitorItem,
-    preserveDraft = false,
-    historyPage = 1,
-  ) => {
-    const token = ++detailRequest.current;
+  const open = useCallback(
+    async (item: MonitorSelection, preserveDraft = false, historyPage = 1) => {
+      const token = ++detailRequest.current;
 
-    const owner = identityRef.current;
+      const owner = identityRef.current;
 
-    selectedKey.current = `${item.source}:${item.id}`;
+      selectedKey.current = `${item.source}:${item.id}`;
 
-    setSelected(item);
+      setSelected(item);
 
-    setDetail(null);
+      setDetail(null);
 
-    setDetailError("");
+      setDetailError("");
 
-    setDetailLoading(true);
+      setDetailLoading(true);
 
-    if (!preserveDraft) {
+      if (!preserveDraft) {
+        setNote("");
+
+        setDueAt("");
+      }
+
+      try {
+        const value = await getMonitorDetail(item.source, item.id, historyPage);
+
+        if (token !== detailRequest.current || owner !== identityRef.current) {
+          return;
+        }
+
+        setDetail(value);
+
+        setConflict(false);
+
+        if (!preserveDraft) {
+          setDueAt(manilaInput(value.item.followUp?.dueAt));
+        }
+      } catch (reason) {
+        if (token === detailRequest.current && owner === identityRef.current) {
+          setDetailError(
+            reason instanceof Error
+              ? reason.message
+              : "Could not open this item.",
+          );
+        }
+      } finally {
+        if (token === detailRequest.current && owner === identityRef.current) {
+          setDetailLoading(false);
+        }
+      }
+    },
+    [],
+  );
+
+  const location = monitorLocation(query);
+  const targetSource = location.target?.source;
+  const targetId = location.target?.id;
+
+  useEffect(() => {
+    if (!enabled) {
+      return;
+    }
+
+    if (targetSource && targetId) {
+      void open({ source: targetSource, id: targetId });
+    } else {
+      selectedKey.current = "";
+
+      detailRequest.current++;
+
+      setSelected(null);
+
+      setDetail(null);
+
       setNote("");
 
       setDueAt("");
     }
-
-    try {
-      const value = await getMonitorDetail(item.source, item.id, historyPage);
-
-      if (token !== detailRequest.current || owner !== identityRef.current) {
-        return;
-      }
-
-      setDetail(value);
-
-      setConflict(false);
-
-      if (!preserveDraft) {
-        setDueAt(manilaInput(value.item.followUp?.dueAt));
-      }
-    } catch (reason) {
-      if (token === detailRequest.current && owner === identityRef.current) {
-        setDetailError(
-          reason instanceof Error
-            ? reason.message
-            : "Could not open this item.",
-        );
-      }
-    } finally {
-      if (token === detailRequest.current && owner === identityRef.current) {
-        setDetailLoading(false);
-      }
-    }
-  };
+  }, [enabled, me?.id, targetSource, targetId, open]);
 
   const close = () => {
     if (!pending.current) {
@@ -275,6 +297,17 @@ export function useOperationsMonitor() {
       detailRequest.current++;
 
       setSelected(null);
+
+      const params = monitorLocation(query).filters;
+      const next = params.toString();
+
+      window.history.replaceState(
+        null,
+        "",
+        `/system/operations-monitor${next ? `?${next}` : ""}`,
+      );
+
+      setQuery(next);
 
       setDetail(null);
 
@@ -392,7 +425,7 @@ export function useOperationsMonitor() {
     query,
     data,
     loading,
-    error,
+    error: error || location.error,
     notice,
     selected,
     detail,

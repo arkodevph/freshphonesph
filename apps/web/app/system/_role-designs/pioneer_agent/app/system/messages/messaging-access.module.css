@@ -26,9 +26,9 @@
 }
 .panel button {
   font: inherit;
-  color: inherit;
-  background: transparent;
-  border: 1px solid currentColor;
+  color: var(--message-text);
+  background: var(--workspace-raised, var(--message-bg));
+  border: 1px solid var(--message-border);
   border-radius: 18px;
   padding: 7px 13px;
   cursor: pointer;
@@ -42,18 +42,39 @@
   min-height: 80px;
   padding: 10px;
   font: inherit;
-  color: inherit;
-  background: transparent;
-  border: 1px solid currentColor;
+  color: var(--message-text);
+  background: var(--workspace-control, var(--message-bg));
+  border: 1px solid var(--message-border);
   border-radius: 10px;
   resize: vertical;
 }
 .panel :is(button, textarea):focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--workspace-focus, var(--message-accent));
   outline-offset: 3px;
 }
 
 form.panel {
   max-height: none;
   flex: 1 1 auto;
+}
+
+.panel button.primary {
+  color: var(--workspace-on-action, #fff);
+  background: var(--workspace-action, #0f62fe);
+  border-color: transparent;
+}
+.panel button.primary:hover:not(:disabled) {
+  background: var(--workspace-action-hover, #0043ce);
+}
+.panel button:not(.primary):hover:not(:disabled) {
+  background: var(--workspace-control-hover, var(--message-bg));
+}
+.panel [role="alert"] {
+  color: var(--system-danger, #b42335);
+}
+:global(html[data-system-theme="dark"]) .panel [role="alert"] {
+  color: var(--system-danger, #ff9da8);
+}
+.panel textarea:focus-visible {
+  border-color: var(--workspace-focus, var(--message-accent));
 }

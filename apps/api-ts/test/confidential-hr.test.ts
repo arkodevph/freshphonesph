@@ -26,7 +26,8 @@ test("confidential access requires an Owner or an explicit grant for an eligible
     for (const hrConfidentialAccess of [false, true]) {
       const expected =
         role === "SYSTEM_ADMIN" ||
-        (hrConfidentialAccess && (role === "HR_PAYROLL" || role === "COO"));
+        (hrConfidentialAccess &&
+          ["HR_PAYROLL", "COO", "CEO", "OWNER"].includes(role));
 
       const user = {
         role,

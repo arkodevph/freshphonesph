@@ -10,6 +10,7 @@ import {
 } from "@nestjs/common";
 import {
   directConversationSchema,
+  messagingTypingSchema,
   messagingRequestSchema,
   messagingDecisionSchema,
   readConversationSchema,
@@ -27,6 +28,17 @@ export class MessagingController {
   constructor(
     @Inject(MessagingService) private readonly messages: MessagingService,
   ) {}
+
+  @Post("presence") heartbeat(@CurrentUser() user: User) {
+    return this.messages.heartbeat(user);
+  }
+
+  @Get("conversations/:id/presence") presence(
+    @CurrentUser() user: User,
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ) {
+    return this.messages.colleaguePresence(user, id);
+  }
 
   @Get("people") people(@CurrentUser() user: User, @Query("q") q = "") {
     return this.messages.people(user, q);
@@ -76,6 +88,22 @@ export class MessagingController {
     body: z.infer<typeof staffMessageSchema>,
   ) {
     return this.messages.send(user, id, body);
+  }
+
+  @Get("conversations/:id/typing") typing(
+    @CurrentUser() user: User,
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ) {
+    return this.messages.typing(user, id);
+  }
+
+  @Post("conversations/:id/typing") updateTyping(
+    @CurrentUser() user: User,
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Body(new Validate(messagingTypingSchema))
+    body: z.infer<typeof messagingTypingSchema>,
+  ) {
+    return this.messages.typing(user, id, body.active);
   }
 
   @Post("conversations/:id/read") read(

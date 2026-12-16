@@ -1274,27 +1274,27 @@
   }
 }
 
-:global(.system-shell[data-workspace-role="coo"][data-workspace-theme])
+:global(.system-shell[data-workspace-role="ceo"][data-workspace-theme])
   .heading {
   justify-content: flex-start;
 }
 
-:global(.system-shell[data-workspace-role="coo"][data-workspace-theme])
+:global(.system-shell[data-workspace-role="ceo"][data-workspace-theme])
   .titleIcon {
   display: none;
 }
 
-:global(.system-shell[data-workspace-role="coo"][data-workspace-theme])
+:global(.system-shell[data-workspace-role="ceo"][data-workspace-theme])
   .periodStamp {
   margin-left: auto;
 }
 
-:global(.system-shell[data-workspace-role="coo"][data-workspace-theme])
+:global(.system-shell[data-workspace-role="ceo"][data-workspace-theme])
   :is(.panel h2, .highlights dd) {
   font-weight: 500;
 }
 
-:global(.system-shell[data-workspace-role="coo"][data-workspace-theme])
+:global(.system-shell[data-workspace-role="ceo"][data-workspace-theme])
   .highlights
   > div {
   border: 0;
@@ -1351,7 +1351,7 @@
 }
 @media (min-width: 1100px) and (min-height: 640px) {
   :global(
-      .system-shell:is([data-workspace-role="ceo"], [data-workspace-role="coo"])
+      .system-shell:is([data-workspace-role="ceo"], [data-workspace-role="ceo"])
     )
     :global(.system-content):has(.ceoPage) {
     min-height: 0;
@@ -1418,7 +1418,7 @@
 }
 
 /* Share the executive report presentation without adopting the CEO navigation shell. */
-:global(.system-shell[data-workspace-role="coo"][data-workspace-theme])
+:global(.system-shell[data-workspace-role="ceo"][data-workspace-theme])
   .ceoPage {
   --ceo-blue: #448aff;
   --ceo-lilac: #a079b3;
@@ -1434,7 +1434,7 @@
   --ceo-shadow: none;
 }
 :global(html[data-system-theme="dark"])
-  :global(.system-shell[data-workspace-role="coo"][data-workspace-theme])
+  :global(.system-shell[data-workspace-role="ceo"][data-workspace-theme])
   .ceoPage {
   --ceo-blue: #8ab4ff;
   --ceo-lilac: #d2afe4;

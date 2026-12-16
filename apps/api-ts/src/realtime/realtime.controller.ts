@@ -1,3 +1,4 @@
+import { operationalRole } from "@freshphones/contracts";
 import { withdrawalScope } from "../withdrawals/withdrawals.service";
 import { monitorScope } from "../operations-monitor/monitor-query";
 import { AbusePolicy } from "../abuse/policies";
@@ -51,6 +52,20 @@ export class RealtimeController {
     user: User,
     event: { entity: string; recordId: string },
   ) {
+    if (event.entity === "staff-group") {
+      return (
+        user.role !== "CUSTOMER" &&
+        Boolean(
+          await this.db.staffGroupMember.findUnique({
+            where: {
+              groupId_userId: { groupId: event.recordId, userId: user.id },
+            },
+            select: { userId: true },
+          }),
+        )
+      );
+    }
+
     if (event.entity === "staff-message") {
       return (
         user.role !== "CUSTOMER" &&
@@ -208,7 +223,7 @@ export class RealtimeController {
         return false;
       }
 
-      const scope = ["SYSTEM_ADMIN", "COO"].includes(user.role)
+      const scope = ["SYSTEM_ADMIN", "COO"].includes(operationalRole(user.role))
         ? {}
         : ["BATCH_MANAGER", "GENERAL_MANAGER"].includes(user.role)
           ? { batch: batchScope(user) }
