@@ -111,6 +111,7 @@ import { SupportController as OperationsSupportController } from "./support/supp
 import { SupportService as OperationsSupportService } from "./support/support.service";
 import { WorkController } from "./work/work.controller";
 import { WorkService } from "./work/work.service";
+import { PaymentRepository } from "./finance/payment.repository";
 
 @Controller("health")
 @AbusePolicy("health")
@@ -223,6 +224,7 @@ export async function createApp(config: Config = readConfig()) {
         GcashHistoryService,
         GcashPdfService,
         FinanceService,
+        PaymentRepository,
         FinanceOverviewService,
         FinanceAlertsService,
         ReceiptService,
