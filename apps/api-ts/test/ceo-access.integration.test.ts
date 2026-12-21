@@ -17,6 +17,7 @@ import { AuthService } from "../src/auth/auth.service";
 import { queueTaskEmail } from "../src/staff/email-queue";
 import { StaffEmailService } from "../src/staff/staff-email.service";
 import type { Config } from "../src/config";
+import { resetLoopbackLoginAttempts } from "./helpers/login-attempts";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
 
@@ -80,6 +81,8 @@ before(async () => {
   base = await app.getUrl();
 
   db = app.get(Database);
+
+  await resetLoopbackLoginAttempts(db);
 
   await db.abuseBucket.deleteMany();
 

@@ -3,7 +3,6 @@
 import CollectionTrend from "@/app/system/_role-designs/coo/components/charts/CollectionTrend";
 
 import Select from "@/app/system/_role-designs/coo/components/Select";
-import { Calendar } from "@/app/system/_role-designs/coo/components/SolarIcons";
 import type { ChartMonths } from "@freshphones/contracts";
 import { reportingDate } from "@/lib/executive-overview";
 import { useLiveRecords } from "@/lib/useLiveRecords";
@@ -27,7 +26,7 @@ function CooCollectionsView({
     >
       <header className={styles.panelHeader}>
         <div>
-          <h3 id="staff-collections-title">Monthly collections</h3>
+          <h3 id="staff-collections-title">Verified collections</h3>
           <p>
             {data
               ? `${reportingDate(data.dateFrom)} – ${reportingDate(data.dateTo)}`
@@ -39,7 +38,6 @@ function CooCollectionsView({
           <span id="coo-collection-period-label" className="sr-only">
             Collection period
           </span>
-          <Calendar className={styles.periodIcon} />
           <Select
             id="coo-collection-period"
             labelId="coo-collection-period-label"
@@ -72,7 +70,7 @@ function CooCollectionsView({
 }
 
 function LiveCooCollections() {
-  const state = useExecutiveCharts();
+  const state = useExecutiveCharts(12);
 
   useLiveRecords(state.refresh);
 
@@ -89,7 +87,7 @@ export default function CooCollections({
       data={null}
       pending
       error={null}
-      months={6}
+      months={12}
       selectMonths={() => {}}
       refresh={async () => {}}
     />

@@ -32,7 +32,13 @@ const origin = "http://localhost:3100",
 
 const suffix = randomUUID().slice(0, 8);
 
-const authorized: Role[] = ["SYSTEM_ADMIN", "COO", "BATCH_MANAGER", "RECORDS"];
+const authorized: Role[] = [
+  "SYSTEM_ADMIN",
+  "CEO",
+  "COO",
+  "BATCH_MANAGER",
+  "RECORDS",
+];
 
 let app: INestApplication,
   second: INestApplication,

@@ -3,7 +3,7 @@
 import WorkspaceNativeSelect from "@/app/system/_role-designs/system_admin/components/WorkspaceNativeSelect";
 import type { Paginated } from "@/lib/api";
 import { type Applicant, type JobOpening } from "@/lib/api";
-import type { Dispatch, SetStateAction } from "react";
+import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import {
   DirectoryPages,
   DirectoryState,
@@ -26,6 +26,7 @@ type Props = {
   jobFilter: { q: string; status: string };
   setJobFilter: Dispatch<SetStateAction<{ q: string; status: string }>>;
   toggleJob: (row: JobOpening) => Promise<void>;
+  removeJob: (row: JobOpening) => Promise<boolean>;
   busy: string;
   setRoleFilter: Dispatch<SetStateAction<{ id: string; title: string } | null>>;
   setApplicantFilter: Dispatch<SetStateAction<{ q: string; status: string }>>;
@@ -48,11 +49,38 @@ export default function JobOpeningsPanel({
   jobFilter,
   setJobFilter,
   toggleJob,
+  removeJob,
   busy,
   setRoleFilter,
   setApplicantFilter,
   applicants,
 }: Props) {
+  const [confirmDelete, setConfirmDelete] = useState<JobOpening | null>(null);
+
+  const deleteButtons = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  function cancelRemove() {
+    const id = confirmDelete?.id;
+
+    setConfirmDelete(null);
+
+    requestAnimationFrame(() => {
+      if (id) {
+        deleteButtons.current[String(id)]?.focus();
+      }
+    });
+  }
+
+  async function confirmRemove(row: JobOpening) {
+    if (confirmDelete?.id !== row.id) {
+      return;
+    }
+
+    if (await removeJob(row)) {
+      setConfirmDelete(null);
+    }
+  }
+
   return (
     <section className={styles.panel} aria-labelledby="job-list-heading">
       <div className={styles.panelHeading}>
@@ -182,36 +210,100 @@ export default function JobOpeningsPanel({
                       </span>
                     </td>
                     <td className={styles.actionCell}>
-                      <button
-                        type="button"
-                        disabled={disabled}
-                        onClick={() => {
-                          return void toggleJob(row);
-                        }}
-                      >
-                        {busy === `job-${row.id}`
-                          ? "Saving…"
-                          : row.is_open
-                            ? "Close role"
-                            : "Reopen"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const scope = {
-                            id: String(row.id),
-                            title: row.title,
-                          };
+                      {confirmDelete?.id === row.id ? (
+                        <div
+                          className={styles.deleteConfirm}
+                          role="group"
+                          aria-label={`Confirm deleting ${row.title}`}
+                          onKeyDown={(event) => {
+                            if (event.key === "Escape" && !disabled) {
+                              event.preventDefault();
 
-                          setRoleFilter(scope);
+                              cancelRemove();
+                            }
+                          }}
+                        >
+                          <span>Delete opening?</span>
+                          <button
+                            type="button"
+                            autoFocus
+                            disabled={disabled}
+                            onClick={cancelRemove}
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            className={styles.confirmDelete}
+                            disabled={disabled}
+                            onClick={() => {
+                              return void confirmRemove(row);
+                            }}
+                          >
+                            {busy === `delete-job-${row.id}`
+                              ? "Deleting…"
+                              : "Delete"}
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            disabled={disabled}
+                            onClick={() => {
+                              return void toggleJob(row);
+                            }}
+                          >
+                            {busy === `job-${row.id}`
+                              ? "Saving…"
+                              : row.is_open
+                                ? "Close role"
+                                : "Reopen"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const scope = {
+                                id: String(row.id),
+                                title: row.title,
+                              };
 
-                          setApplicantFilter({ q: "", status: "" });
+                              setRoleFilter(scope);
 
-                          applicants.search({ jobId: scope.id });
-                        }}
-                      >
-                        View applicants
-                      </button>
+                              setApplicantFilter({ q: "", status: "" });
+
+                              applicants.search({ jobId: scope.id });
+                            }}
+                          >
+                            View applicants
+                          </button>
+                          <button
+                            type="button"
+                            ref={(element) => {
+                              deleteButtons.current[String(row.id)] = element;
+                            }}
+                            className={styles.deleteAction}
+                            disabled={
+                              disabled || (row.applicant_count ?? 0) > 0
+                            }
+                            aria-label={
+                              (row.applicant_count ?? 0) > 0
+                                ? `Delete ${row.title} (unavailable: opening has applicants)`
+                                : `Delete ${row.title}`
+                            }
+                            title={
+                              (row.applicant_count ?? 0) > 0
+                                ? "Close the role instead — openings with applicants cannot be deleted."
+                                : `Delete ${row.title}`
+                            }
+                            onClick={() => {
+                              setConfirmDelete(row);
+                            }}
+                          >
+                            Delete
+                          </button>
+                        </>
+                      )}
                     </td>
                   </tr>
                 );

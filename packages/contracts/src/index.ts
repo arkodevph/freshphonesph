@@ -1947,6 +1947,12 @@ export const jobOpeningUpdateSchema = z
   })
   .strict();
 
+export const jobOpeningDeleteSchema = z
+  .object({
+    version: z.coerce.number().int().positive(),
+  })
+  .strict();
+
 export const applicantStatuses = [
   "RECEIVED",
   "REVIEWING",

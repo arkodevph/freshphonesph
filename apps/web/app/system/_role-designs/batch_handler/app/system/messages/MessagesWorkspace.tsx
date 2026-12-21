@@ -21,8 +21,8 @@ import { useMessaging } from "@/lib/useMessaging";
 import { createStyleSpring } from "@/lib/style-spring";
 import MessageThread from "./MessageThread";
 import GroupsWorkspace from "./GroupsWorkspace";
-import MessagesLoading from "@/components/MessagesLoading";
-import WorkspaceProgress from "@/components/WorkspaceProgress";
+import MessagesLoading from "@/app/system/_role-designs/batch_handler/components/MessagesLoading";
+import WorkspaceProgress from "@/app/system/_role-designs/batch_handler/components/WorkspaceProgress";
 import styles from "./messages.module.css";
 
 export const initials = (name: string) => {

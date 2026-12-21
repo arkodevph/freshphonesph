@@ -2,6 +2,7 @@ import "reflect-metadata";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 import type { INestApplication } from "@nestjs/common";
 import { createApp } from "../src/app";
 import { Database } from "../src/database";
@@ -413,6 +414,8 @@ test(
 
     const key = `${namespace}:assistant:v1:user:${owner.id}:conversation:${id}:revision:1`;
 
+    const readers = 8;
+
     let fullReads = 0;
 
     const countedDb = {
@@ -425,9 +428,17 @@ test(
           if (args?.where?.revision) {
             fullReads++;
 
-            await new Promise((resolve) => {
-              return setTimeout(resolve, 40);
-            });
+            // Hold the first fill until every reader has missed, even on a busy database.
+            const deadline = Date.now() + 5000;
+
+            while (counted.cacheMetrics.miss < readers) {
+              assert.ok(
+                Date.now() < deadline,
+                "Timed out waiting for concurrent cache misses",
+              );
+
+              await delay(5);
+            }
           }
 
           return result;
@@ -492,14 +503,14 @@ test(
       await redis.del(key);
 
       await Promise.all(
-        Array.from({ length: 8 }, () => {
+        Array.from({ length: readers }, () => {
           return counted.get(owner.id, id);
         }),
       );
 
       assert.equal(fullReads, 1);
 
-      assert.equal(counted.cacheMetrics.coalesced, 7);
+      assert.equal(counted.cacheMetrics.coalesced, readers - 1);
 
       await redis.del(key);
 

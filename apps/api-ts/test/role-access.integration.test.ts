@@ -7,6 +7,7 @@ import { roles, reportKindsFor, type Role } from "@freshphones/contracts";
 import { createApp } from "../src/app";
 import { Database } from "../src/database";
 import { hashPassword } from "../src/auth/password";
+import { resetLoopbackLoginAttempts } from "./helpers/login-attempts";
 
 const url = process.env.TEST_DATABASE_URL;
 
@@ -113,6 +114,8 @@ before(async () => {
   base = await app.getUrl();
 
   db = app.get(Database);
+
+  await resetLoopbackLoginAttempts(db);
 
   await db.abuseBucket.deleteMany();
 

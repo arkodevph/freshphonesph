@@ -34,6 +34,13 @@ const passwordBody = z
 
 const codeBody = z.object({ code: z.string().regex(/^\d{6}$/) }).strict();
 
+const passkeyRegisterBody = z
+  .object({
+    response: z.record(z.string(), z.unknown()),
+    name: z.string().trim().min(1).max(64).optional(),
+    })
+  .strict();
+
 @LegalExempt()
 @MfaExempt()
 @PersonalAccess()
@@ -102,9 +109,26 @@ export class AuthController {
   ) {
     return this.auth.updateProfile(user.id, body.name);
   }
+  @Get("passkeys")
+  @SetMetadata("mfaExempt", false)
+  @SetMetadata("legalExempt", false)
+  listPasskeys(@CurrentUser() user: User) {
+    return this.auth.listPasskeys(user.id);
+  }
   @Get("security") security(@Req() req: Request) {
     return this.auth.security(req);
   }
+  @Post("passkeys/register/options")
+  @HttpCode(200)
+  @SetMetadata("mfaExempt", false)
+  @SetMetadata("legalExempt", false)
+  generatePasskeyOptions(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.auth.generatePasskeyOptions(req, res);
+  }
+
   @Post("profile-photo")
   @HttpCode(200)
   @SetMetadata("mfaExempt", false)

@@ -500,6 +500,21 @@ test("an authorized Manager can manually activate before full with versioned aud
   );
 });
 
+test("CEO can activate a planned batch", async () => {
+  const row = await batch();
+
+  const response = await request(
+    "CEO",
+    `/batches/${row.id}`,
+    batchEdit(row, "ACTIVE"),
+    "PATCH",
+  );
+
+  assert.equal(response.status, 200);
+
+  assert.equal((await response.json()).status, "ACTIVE");
+});
+
 test("manual activation rejects foreign Managers, non-managing roles, revoked access and stale versions", async () => {
   const row = await batch();
 
@@ -515,7 +530,7 @@ test("manual activation rejects foreign Managers, non-managing roles, revoked ac
     404,
   );
 
-  for (const key of ["HANDLER", "FINANCE", "CEO", "AGENT"]) {
+  for (const key of ["HANDLER", "FINANCE", "AGENT"]) {
     assert.equal(
       (
         await request(

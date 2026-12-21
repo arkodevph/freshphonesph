@@ -1,5 +1,6 @@
 "use client";
 
+import { useLayoutEffect, useRef } from "react";
 import type {
   ExecutiveChartData,
   MonthlyCollectionPoint,
@@ -112,6 +113,87 @@ export function CeoPaymentSummary({
   );
 }
 
+function RollingNumber({
+  value,
+  currency = false,
+}: {
+  value: string | number;
+  currency?: boolean;
+}) {
+  const root = useRef<HTMLSpanElement>(null);
+  const formatted = currency ? formatPeso(value) : String(value);
+  const previous = useRef({
+    value: 0,
+    formatted: currency ? formatPeso(0) : "0",
+  });
+
+  useLayoutEffect(() => {
+    const from = previous.current;
+    previous.current = { value: Number(value), formatted };
+    if (
+      !root.current ||
+      from.formatted === formatted ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const direction = Number(value) > from.value ? 1 : -1;
+    const animations: Animation[] = [];
+
+    // Roll the lower places through zero when a higher digit changes,
+    // even if the final digit is identical (for example, 100 → 0).
+    const digits = root.current.querySelectorAll<HTMLElement>("[data-place]");
+    for (const digit of digits) {
+      const place = Number(digit.dataset.place);
+      const old = Number(from.formatted.at(-place)) || 0;
+      const next = Number(digit.textContent);
+      const integer = !currency || place > 3;
+      const higherChanged =
+        from.formatted.slice(0, -place) !== formatted.slice(0, -place);
+      if (old === next && !(integer && higherChanged)) continue;
+
+      const steps = ((next - old) * direction + 10) % 10 || 10;
+      const trail = Array.from(
+        { length: steps },
+        (_, index) => (old + direction * index + 10) % 10,
+      );
+      digit.dataset.trail = (direction > 0 ? trail : trail.reverse()).join("\n");
+      digit.dataset.direction = direction > 0 ? "up" : "down";
+      animations.push(
+        digit.animate(
+          [
+            { transform: `translateY(${direction * steps * 100}%)` },
+            { transform: "translateY(0)" },
+          ],
+          {
+            duration: 620 + steps * 22,
+            easing: "cubic-bezier(.28,.05,.18,1)",
+          },
+        ),
+      );
+    }
+
+    return () => animations.forEach((animation) => animation.cancel());
+  }, [value, formatted]);
+
+  return (
+    <>
+      <span className="sr-only">{formatted}</span>
+      <span ref={root} className={styles.rollingNumber} aria-hidden="true">
+        {formatted.split("").map((character, index) => {
+          const place = formatted.length - index;
+          return /\d/.test(character) ? (
+            <span key={place} data-place={place}>
+              {character}
+            </span>
+          ) : character;
+        })}
+      </span>
+    </>
+  );
+}
+
 export function CeoMonthSnapshot({
   data,
   month,
@@ -155,7 +237,7 @@ export function CeoMonthSnapshot({
       </header>
       <p className={styles.monthAmount} data-month-verified>
         {month ? (
-          formatPeso(month.verifiedAmount)
+          <RollingNumber value={month.verifiedAmount} currency />
         ) : loading ? (
           <CeoPlaceholder width="9ch" />
         ) : (
@@ -170,7 +252,7 @@ export function CeoMonthSnapshot({
           <dt>Pending claims</dt>
           <dd>
             {month ? (
-              formatPeso(month.pendingAmount)
+              <RollingNumber value={month.pendingAmount} currency />
             ) : loading ? (
               <CeoPlaceholder width="8ch" />
             ) : (
@@ -181,8 +263,13 @@ export function CeoMonthSnapshot({
         <div>
           <dt>Verified payments</dt>
           <dd>
-            {month?.verifiedPayments ??
-              (loading ? <CeoPlaceholder width="2ch" /> : "—")}
+            {month ? (
+              <RollingNumber value={month.verifiedPayments} />
+            ) : loading ? (
+              <CeoPlaceholder width="2ch" />
+            ) : (
+              "—"
+            )}
           </dd>
         </div>
       </dl>

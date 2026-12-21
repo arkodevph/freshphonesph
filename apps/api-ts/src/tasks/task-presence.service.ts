@@ -17,7 +17,7 @@ import { z } from "zod";
 import { allowed, requireCurrentUser } from "../auth/access";
 import { CONFIG, type Config } from "../config";
 import { Database } from "../database";
-import { taskScope } from "../records/scope";
+import { taskScope, taskViewerScope } from "../records/scope";
 import { namespace, redisConnection } from "../redis/connection";
 
 // One bounded registry per task. Redis time keeps expiry consistent across API replicas.
@@ -63,7 +63,7 @@ export class TaskPresenceService implements OnModuleDestroy, OnModuleInit {
 
   onModuleInit() {
     if (this.config.REDIS_URL) {
-      this.redis = redisConnection(this.config);
+      this.redis = redisConnection(this.config, false, 2000);
     }
   }
 
@@ -80,7 +80,7 @@ export class TaskPresenceService implements OnModuleDestroy, OnModuleInit {
 
     const task = await this.db.task.findFirst({
       where: { id, ...taskScope(user) },
-      select: { id: true, assigneeId: true, status: true },
+      select: { assigneeId: true, status: true },
     });
 
     if (!task) {
@@ -126,7 +126,7 @@ export class TaskPresenceService implements OnModuleDestroy, OnModuleInit {
     let now: number;
 
     try {
-      this.redis ??= redisConnection(this.config);
+      this.redis ??= redisConnection(this.config, false, 2000);
 
       const result = z
         .array(z.string())
@@ -154,6 +154,25 @@ export class TaskPresenceService implements OnModuleDestroy, OnModuleInit {
       return unavailable;
     }
 
+    if (!entries.length) return { available: true, participants: [] };
+
+    // Redis may have stalled while the task was reassigned. Confirm the
+    // assignment and the caller's scope before looking up any names.
+    const assignee = await this.db.user.findFirst({
+      where: {
+        id: task.assigneeId,
+        assignedTasks: { some: { id, ...taskScope(user) } },
+      },
+      select: {
+        id: true,
+        role: true,
+        active: true,
+        supervisorId: true,
+        supervisor: { select: { active: true, supervisorId: true } },
+      },
+    });
+    if (!assignee) return unavailable;
+
     const people = await this.db.user.findMany({
       where: {
         id: {
@@ -167,6 +186,7 @@ export class TaskPresenceService implements OnModuleDestroy, OnModuleInit {
         },
         active: true,
         role: { not: "CUSTOMER" },
+        AND: taskViewerScope(assignee),
       },
       select: {
         id: true,
@@ -186,15 +206,6 @@ export class TaskPresenceService implements OnModuleDestroy, OnModuleInit {
         (businessRole(person.role) === "KPI_OFFICER" &&
           person.id !== task.assigneeId)
       ) {
-        continue;
-      }
-
-      const visible = await this.db.task.findFirst({
-        where: { id, ...taskScope(person) },
-        select: { id: true },
-      });
-
-      if (!visible) {
         continue;
       }
 

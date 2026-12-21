@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import type { useMessaging } from "@/lib/useMessaging";
-import MessagesLoading from "@/components/MessagesLoading";
+import MessagesLoading from "@/app/system/_role-designs/hr_payroll/components/MessagesLoading";
 import styles from "./messages.module.css";
 
 export default function MessageThread({

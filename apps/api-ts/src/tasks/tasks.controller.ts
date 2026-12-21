@@ -102,12 +102,14 @@ export class TasksController {
 
   @Get("tasks/:id/presence")
   @Requires("TASK_READ")
+  @AbusePolicy("taskPresence")
   @Header("Cache-Control", "private, no-store")
   viewers(@CurrentUser() user: User, @Param("id", ParseUUIDPipe) id: string) {
     return this.presence.snapshot(user, id);
   }
 
   @Post("tasks/:id/presence")
+  @AbusePolicy("taskPresence")
   @Requires("TASK_READ")
   @HttpCode(200)
   @Header("Cache-Control", "private, no-store")

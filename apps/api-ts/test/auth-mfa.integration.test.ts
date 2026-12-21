@@ -7,6 +7,7 @@ import type { INestApplication } from "@nestjs/common";
 import { createApp } from "../src/app";
 import { Database } from "../src/database";
 import { hashPassword, tokenHash } from "../src/auth/password";
+import { LegalService } from "../src/legal/legal.service";
 import sharp from "sharp";
 
 const url = process.env.TEST_DATABASE_URL;
@@ -196,6 +197,61 @@ after(async () => {
   if (enforced) {
     await enforced.close();
   }
+});
+
+test("passkeys require a session, staff MFA and current legal acknowledgements", async (t) => {
+  const browser = new Browser();
+  assert.equal((await browser.call("/auth/passkeys")).status, 401);
+
+  await browser.login(identity, enforcedBase);
+  assert.equal(
+    (await browser.call("/auth/passkeys", undefined, enforcedBase)).status,
+    412,
+  );
+
+  await browser.login();
+  t.mock.method(app.get(LegalService), "hasPending", async () => true);
+  assert.equal((await browser.call("/auth/passkeys")).status, 428);
+});
+
+test("passkeys list only the signed-in user's metadata, newest first", async () => {
+  const owner = await person();
+  const other = await person();
+  const browser = new Browser();
+  await browser.login(owner);
+
+  const empty = await browser.call("/auth/passkeys");
+  assert.equal(empty.status, 200);
+  assert.deepEqual(await empty.json(), []);
+
+  const older = {
+    id: randomUUID(),
+    name: null,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  };
+  const newer = {
+    id: randomUUID(),
+    name: "Phone",
+    createdAt: "2026-02-01T00:00:00.000Z",
+  };
+  await db.authPasskey.createMany({
+    data: [
+      { ...older, userId: owner.id },
+      { ...newer, userId: owner.id },
+      { ...newer, id: randomUUID(), userId: other.id },
+    ].map((key) => ({
+      ...key,
+      credentialID: randomUUID(),
+      publicKey: "test-key",
+      counter: 0,
+      deviceType: "singleDevice",
+      backedUp: false,
+    })),
+  });
+
+  const response = await browser.call(`/auth/passkeys?userId=${other.id}`);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), [newer, older]);
 });
 
 test("credentials preserve account IDs and hashes, signed HTTP-only cookies replace JWTs, and CSRF/logout are enforced", async () => {

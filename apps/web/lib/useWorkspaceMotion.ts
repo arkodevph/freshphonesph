@@ -53,6 +53,26 @@ export function useWorkspaceMotion<T extends HTMLElement = HTMLDivElement>() {
       }
     }
 
+    // Popovers can remove entire groups of controls while the workspace stays mounted.
+    const removals = new MutationObserver((records) => {
+      if (
+        !motions.size ||
+        !records.some((record) => record.removedNodes.length)
+      ) {
+        return;
+      }
+
+      for (const [element, motion] of motions) {
+        if (!node.contains(element)) {
+          pressed.delete(element);
+          motion.dispose();
+          motions.delete(element);
+        }
+      }
+    });
+
+    removals.observe(node, { childList: true, subtree: true });
+
     node.addEventListener("pointerdown", press);
 
     node.addEventListener("keydown", keydown);
@@ -66,6 +86,8 @@ export function useWorkspaceMotion<T extends HTMLElement = HTMLDivElement>() {
     window.addEventListener("blur", release);
 
     return () => {
+      removals.disconnect();
+
       node.removeEventListener("pointerdown", press);
 
       node.removeEventListener("keydown", keydown);

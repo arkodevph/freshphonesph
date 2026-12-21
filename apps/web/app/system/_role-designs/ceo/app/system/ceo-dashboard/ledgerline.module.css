@@ -558,6 +558,27 @@
   font-size: clamp(22px, 2vw, 30px);
   letter-spacing: -0.055em;
 }
+.rollingNumber {
+  display: inline-flex;
+  align-items: baseline;
+  overflow: clip;
+  vertical-align: top;
+}
+.rollingNumber [data-place] {
+  position: relative;
+}
+.rollingNumber [data-place]::before {
+  content: attr(data-trail);
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  white-space: pre;
+  user-select: none;
+}
+.rollingNumber [data-direction="down"]::before {
+  bottom: auto;
+  top: 100%;
+}
 .monthScope {
   margin-top: 4px !important;
   color: var(--ledger-muted);

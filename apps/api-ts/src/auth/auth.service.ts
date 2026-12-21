@@ -631,6 +631,46 @@ export class AuthService {
       return safeUser(updated);
     });
   }
+
+
+  listPasskeys(userId: string) {
+    return this.store.authPasskey.findMany({
+      where: { userId },
+      select: { id: true,
+                name: true, 
+                createdAt: true 
+              },
+      orderBy: { createdAt: "desc" },
+    });
+  }
+
+  async generatePasskeyOptions(req: Request, res: Response) {
+    const result = await this.call(
+      "/passkey/generate-register-options", 
+      identityHeaders(req)
+    );
+
+  this.forward(result, res);
+
+  return result.json();
+}
+
+async verifiedPasskeyRegistration(
+  response: Record<string, unknown>,
+  name: string | undefined,
+  req: Request,
+){
+  await this.call(
+    "/passkey/verify-registration",
+    identityHeaders(req),
+  {
+    response,
+    name,
+    },
+  );
+  return { ok: true };
+}
+
   async security(req: Request) {
     const session = await this.authenticate(req.headers.cookie ?? "");
 

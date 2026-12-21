@@ -23,6 +23,7 @@ export const abusePolicies = {
   email: [[10, 3600]],
   stream: [[400, 60]],
   streamAccount: [[40, 60]],
+  taskPresence: [[90, 60]],
   accountRead: [[600, 60]],
   accountWrite: [[120, 60]],
   cooRead: [[300, 60]],

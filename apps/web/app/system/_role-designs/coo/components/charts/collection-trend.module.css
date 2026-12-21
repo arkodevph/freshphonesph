@@ -1,319 +1,210 @@
-.trend {
-  --trend-verified: var(--chart-verified, #0f62fe);
-  --trend-pending: #687789;
-  --trend-grid: color-mix(in srgb, var(--system-text) 7%, transparent);
-  color: var(--system-text);
+.collectionAmount {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  min-height: 54px;
+  padding-top: 10px;
+  font-family: var(--mono);
+  font-size: clamp(27px, 2.6vw, 42px);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.065em;
+  white-space: nowrap;
+}
+.cents {
+  color: var(--system-muted);
+}
+.collectionContext {
+  margin-top: 4px !important;
+  color: var(--system-muted);
+  font-size: 12px;
+  min-height: 18px;
+}
+.pendingDot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  margin: 0 6px 2px 0;
+  background: var(--accent);
+}
+.plotViewport {
+  overflow-x: auto;
+  overflow-y: hidden;
   min-width: 0;
-  font-variant-numeric: tabular-nums;
+  margin-top: 14px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
 }
-
-:global(html[data-system-theme="dark"]) .trend {
-  --trend-pending: #9aa9bd;
+.plotInner {
+  min-width: 100%;
 }
-
-.readout {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 16px 24px;
-  margin: 8px 0 20px;
-}
-
-.selectedMonth {
-  padding-bottom: 2px;
-  font-size: 12px;
-  line-height: 20px;
-  color: var(--system-muted);
-}
-
-.series {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 32px;
-  margin: 0;
-}
-
-.series dt {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--system-muted);
-  font-size: 12px;
-  line-height: 20px;
-}
-
-.series dd {
-  margin: 4px 0 0;
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 28px;
-  letter-spacing: -0.6px;
-}
-
-.series i {
-  width: 16px;
-  height: 0;
-  border-top: 2px solid var(--trend-verified);
-  border-radius: 2px;
-}
-
-.series .pending i {
-  border-color: var(--trend-pending);
-  border-top-style: dashed;
-}
-
-.plot {
+.dotPlot {
   position: relative;
-  height: 232px;
-  margin-left: 40px;
-  isolation: isolate;
+  height: 128px;
+  margin-left: 32px;
+  color: var(--chart-verified);
 }
-
-.plot svg {
+.dotPlot > svg {
   display: block;
-  overflow: visible;
   width: 100%;
-  height: 100%;
-  pointer-events: none;
+  height: 128px;
+  overflow: visible;
 }
-
-.grid,
-.line,
-.guide,
-.dot {
-  vector-effect: non-scaling-stroke;
-}
-
-.grid {
-  stroke: var(--trend-grid);
+.zero {
+  stroke: var(--system-border);
   stroke-width: 1;
 }
-
-.line {
-  fill: none;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.dotArea {
+  color: var(--chart-verified);
 }
-
-.verifiedLine {
-  stroke: var(--trend-verified);
-}
-
 .pendingLine {
-  stroke: var(--trend-pending);
-  stroke-width: 2;
-  stroke-dasharray: 5 5;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+  vector-effect: non-scaling-stroke;
 }
-
-.cursor {
-  transform: translateX(calc(var(--inspect-x, 0) * 1px));
-}
-
-.guide {
-  stroke: color-mix(in srgb, var(--system-text) 22%, transparent);
-  stroke-dasharray: 3 5;
-}
-
-.verifiedMarker {
-  color: var(--trend-verified);
-  transform: translate(
-    calc(var(--inspect-x, 0) * 1px),
-    calc(var(--verified-y, 208) * 1px)
-  );
-}
-
-.pendingMarker {
-  color: var(--trend-pending);
-  transform: translate(
-    calc(var(--inspect-x, 0) * 1px),
-    calc(var(--pending-y, 208) * 1px)
-  );
-}
-
-.dot {
-  fill: currentColor;
-  stroke: var(--system-panel, #fff);
-  stroke-width: 2;
-}
-
-:global(html[data-system-theme="dark"]) .dot {
-  stroke: var(--system-panel, #151617);
-}
-
-.halo {
-  fill: currentColor;
-  opacity: 0.12;
-}
-
 .axis {
   position: absolute;
-  inset: 0 auto 0 -40px;
-  width: 32px;
+  inset: 0 auto 0 -32px;
+  width: 27px;
+  color: var(--system-muted);
+  font-size: 10px;
+  font-family: var(--mono);
 }
-
 .axis span {
   position: absolute;
-  right: 0;
+  right: 2px;
   transform: translateY(-50%);
-  font-size: 11px;
-  color: var(--system-muted);
 }
-
-.targets {
-  position: absolute;
-  inset: 8px 0 12px;
-  display: grid;
-}
-
-.targets button[data-chart-month] {
-  display: block;
-  min-width: 0;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  box-shadow: none;
-  cursor: crosshair;
-  touch-action: pan-y;
-}
-
-.targets button[data-chart-month]:is(:hover, :active, [aria-pressed="true"]) {
-  background: transparent;
-  box-shadow: none;
-}
-
-.targets button[data-chart-month]:focus-visible {
-  outline: 2px solid var(--trend-verified);
-  outline-offset: -2px;
-}
-
-.months {
-  display: grid;
-  margin-left: 40px;
-  min-height: 20px;
-  text-align: center;
-  color: var(--system-muted);
-  font-size: 11px;
-  line-height: 20px;
-}
-
-.months [data-selected="true"] {
-  color: var(--system-text);
-  font-weight: 600;
-}
-
-.empty {
+.plotEmpty {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  margin: 0;
-  text-align: center;
-  background: var(--coo-panel, var(--system-panel));
   color: var(--system-muted);
   font-size: 13px;
 }
-
-.details {
-  margin-top: 20px;
+.inspectLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  left: calc(var(--inspect-x, 0) * 1px);
+  border-left: 1px dashed var(--system-border);
+  pointer-events: none;
+}
+.inspectLine i {
+  position: absolute;
+  left: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--system-text);
+  transform: translateY(-50%);
+}
+.verifiedPoint {
+  top: calc(var(--verified-y, 144) * 1px);
+}
+.inspectLine .pendingPoint {
+  top: calc(var(--pending-y, 144) * 1px);
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+}
+.months {
+  display: grid;
+  margin-left: 32px;
+  min-height: 34px;
+}
+.months button {
+  min-height: 44px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 0;
   color: var(--system-muted);
-  font-size: 12px;
-}
-
-.details summary,
-.pendingDetails {
-  min-height: 28px;
-  line-height: 28px;
-}
-
-.details summary {
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 11px;
   cursor: pointer;
 }
-
-.tableScroll {
-  overflow-x: auto;
-  margin-top: 12px;
+.months button[aria-pressed="true"] {
+  color: var(--system-text);
+  font-weight: 700;
+}
+.months button:hover {
+  color: var(--system-text);
+}
+.months button small {
+  display: block;
+  font-size: 9px;
+}
+.months > span {
+  display: grid;
+  place-items: center;
+}
+.chartFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 24px;
+  color: var(--system-muted);
+  font-size: 10px;
+}
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--system-text);
+}
+.legend .legendPending {
+  margin-left: 8px;
+  background: var(--accent);
+}
+.exactFigures {
+  margin-top: 6px;
+  color: var(--system-muted);
+  font-size: 11px;
 }
 
+.skeleton {
+  height: 318px;
+  display: grid;
+  place-items: center;
+  color: var(--system-muted);
+}
+.chartFoot {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.exactFigures > summary {
+  min-height: 30px;
+  cursor: pointer;
+}
+.tableScroll {
+  overflow: auto;
+}
 .tableScroll table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
 }
-
-.tableScroll th,
-.tableScroll td {
-  padding: 10px 8px;
-  border-bottom: 1px solid var(--trend-grid);
-  white-space: nowrap;
+.tableScroll :is(th, td) {
   text-align: right;
+  padding: 10px 3px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--system-border);
 }
-
 .tableScroll th:first-child {
   text-align: left;
 }
-
 .tableScroll td {
+  font-family: var(--mono);
   color: var(--system-text);
-}
-
-.placeholder {
-  display: block;
-  width: 9ch;
-  min-height: 20px;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--system-text) 7%, transparent);
-}
-
-.series dd.placeholder {
-  height: 28px;
-}
-
-@media (max-width: 600px) {
-  .readout {
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  .selectedMonth {
-    flex-basis: 100%;
-  }
-
-  .series {
-    justify-content: space-between;
-    flex: 1;
-    gap: 16px;
-  }
-
-  .series dt {
-    font-size: 11px;
-    gap: 6px;
-  }
-
-  .series dd {
-    font-size: 18px;
-  }
-
-  .plot {
-    height: 208px;
-    margin-left: 32px;
-  }
-
-  .axis {
-    inset-inline-start: -32px;
-    width: 26px;
-  }
-
-  .months {
-    margin-left: 32px;
-    font-size: 10px;
-  }
-
-  .months:has(> :nth-child(12)) > :nth-child(even):not(:last-child) {
-    visibility: hidden;
-  }
 }

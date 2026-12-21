@@ -1,6 +1,6 @@
 "use client";
 
-import MessagesLoading from "@/components/MessagesLoading";
+import MessagesLoading from "@/app/system/_role-designs/finance_officer/components/MessagesLoading";
 import { useEffect, useRef, useState } from "react";
 import { useMe } from "@/lib/useMe";
 import { groupMessageSchema } from "@freshphones/contracts";

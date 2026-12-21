@@ -394,6 +394,52 @@
   cursor: wait;
   opacity: 0.6;
 }
+.actionCell .deleteAction {
+  color: #b42335;
+}
+.actionCell .deleteAction:hover:not(:disabled) {
+  border-color: #b42335;
+  color: #b42335;
+}
+.actionCell .deleteAction:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.deleteConfirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.deleteConfirm > span {
+  flex-basis: 100%;
+  color: var(--system-muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+.actionCell .deleteConfirm button + button {
+  margin-left: 0;
+}
+.actionCell .confirmDelete {
+  border-color: #b42335;
+  background: #b42335;
+  color: #fff;
+}
+.actionCell .confirmDelete:hover:not(:disabled) {
+  border-color: #94202f;
+  background: #94202f;
+  color: #fff;
+}
+:global(html[data-system-theme="dark"]) .actionCell .deleteAction {
+  color: #ff9aaa;
+}
+:global(html[data-system-theme="dark"])
+  .actionCell
+  .deleteAction:hover:not(:disabled) {
+  border-color: #ff9aaa;
+  color: #ff9aaa;
+}
 .emptyCell {
   padding: 32px !important;
   color: var(--system-muted);

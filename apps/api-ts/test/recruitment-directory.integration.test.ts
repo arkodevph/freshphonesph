@@ -661,6 +661,145 @@ test("reviews preserve captured versions and complete detail responses, reject c
   );
 });
 
+test("job deletion requires a current version, refuses openings with applicants and audits removal", async () => {
+  const deletable = await db.jobOpening.create({
+    data: {
+      title: `Deletable ${suffix}`,
+      description: "Unused opening",
+      location: "Cebu",
+      employmentType: "Full-time",
+      isOpen: true,
+    },
+  });
+
+  const occupied = await db.jobOpening.create({
+    data: {
+      title: `Occupied ${suffix}`,
+      description: "Opening with an applicant",
+      isOpen: true,
+    },
+  });
+
+  await db.applicant.create({
+    data: {
+      jobId: occupied.id,
+      fullName: "Existing candidate",
+      email: `existing-${suffix}@example.test`,
+    },
+  });
+
+  const remove = (role: Role | null, id: string, query = "") => {
+    return request(role, `/recruitment/jobs/${id}${query}`, undefined, "DELETE");
+  };
+
+  for (const role of roles.filter((role) => {
+    return !rolePermissions[role].includes("RECRUITMENT_MANAGE");
+  })) {
+    assert.equal(
+      (await remove(role, deletable.id, `?version=${deletable.version}`))
+        .status,
+      403,
+      role,
+    );
+  }
+
+  assert.equal(
+    (await remove(null, deletable.id, `?version=${deletable.version}`))
+      .status,
+    401,
+  );
+
+  for (const query of [
+    "",
+    "?version=0",
+    "?version=-1",
+    "?version=1junk",
+    "?version=1.5",
+    `?version=${deletable.version}&extra=1`,
+  ]) {
+    assert.equal(
+      (await remove("SYSTEM_ADMIN", deletable.id, query)).status,
+      400,
+      query,
+    );
+  }
+
+  assert.equal(
+    (await remove("SYSTEM_ADMIN", randomUUID(), "?version=1")).status,
+    404,
+  );
+
+  assert.equal(
+    (
+      await remove(
+        "SYSTEM_ADMIN",
+        deletable.id,
+        `?version=${deletable.version + 1}`,
+      )
+    ).status,
+    409,
+  );
+
+  const blocked = await remove(
+    "SYSTEM_ADMIN",
+    occupied.id,
+    `?version=${occupied.version}`,
+  );
+
+  assert.equal(blocked.status, 409);
+
+  assert.match((await blocked.json()).message, /applicants/);
+
+  assert.ok(await db.jobOpening.findUnique({ where: { id: occupied.id } }));
+
+  const removed = await remove(
+    "SYSTEM_ADMIN",
+    deletable.id,
+    `?version=${deletable.version}`,
+  );
+
+  assert.equal(removed.status, 200);
+
+  assert.deepEqual(await removed.json(), { id: deletable.id });
+
+  assert.equal(
+    await db.jobOpening.findUnique({ where: { id: deletable.id } }),
+    null,
+  );
+
+  assert.equal(
+    (await request("SYSTEM_ADMIN", `/recruitment/jobs/${deletable.id}`))
+      .status,
+    404,
+  );
+
+  assert.equal(
+    (await remove("SYSTEM_ADMIN", deletable.id, `?version=${deletable.version}`))
+      .status,
+    404,
+  );
+
+  const audit = await db.auditEntry.findFirstOrThrow({
+    where: {
+      entity: "job_opening",
+      recordId: deletable.id,
+      action: "job.deleted",
+    },
+  });
+
+  assert.equal(audit.actorId, sessions.get("SYSTEM_ADMIN")!.id);
+
+  assert.equal((audit.before as { title: string }).title, deletable.title);
+
+  assert.equal(audit.after, null);
+
+  assert.ok(
+    await db.changeEvent.findFirst({
+      where: { entity: "job_opening", recordId: deletable.id },
+    }),
+  );
+});
+
 test("revoked recruitment access immediately blocks details, pages, counts, files and a stale service actor inside the write transaction", async () => {
   const actor = await db.user.findUniqueOrThrow({
     where: { id: sessions.get("HR_PAYROLL")!.id },

@@ -17,6 +17,7 @@ export async function createIdentity(
     { createAuthEndpoint },
     { setSessionCookie },
     { dash },
+    { passkey },
   ] = await Promise.all([
     import("better-auth"),
     import("better-auth/adapters/prisma"),
@@ -24,6 +25,7 @@ export async function createIdentity(
     import("better-auth/api"),
     import("better-auth/cookies"),
     import("@better-auth/infra"),
+    import("@better-auth/passkey"),
   ]);
 
   return betterAuth({
@@ -124,6 +126,12 @@ export async function createIdentity(
     },
     plugins: [
       dash(),
+      passkey({
+        rpID: new URL(config.WEB_ORIGIN).hostname,
+        rpName: "Fresh Phones PH",
+        origin: new URL(config.WEB_ORIGIN).origin,
+        schema: { passkey: { modelName: "AuthPasskey" } },
+      }),
       twoFactor({
         issuer: "Fresh Phones PH",
         twoFactorTable: "AuthTwoFactor",

@@ -150,16 +150,18 @@ after(async () => {
   }
 });
 
-test("calendar setup retains batch creation authorization and rejects report-only and scoped users", async () => {
+test("calendar setup permits CEO and COO creation and rejects scoped users", async () => {
   const body = { ...plan, agentId };
 
   assert.equal((await request("/batches", body, null)).status, 401);
 
-  for (const role of ["CEO", "FINANCE_OFFICER", "BATCH_HANDLER"] as const) {
+  for (const role of ["FINANCE_OFFICER", "BATCH_HANDLER"] as const) {
     assert.equal((await request("/batches", body, role)).status, 403, role);
   }
 
   assert.equal((await request("/batches", body, "COO")).status, 201);
+
+  assert.equal((await request("/batches", body, "CEO")).status, 201);
 });
 
 test("issued calendar dates and exact amounts match the shared preview and earnings report", async () => {

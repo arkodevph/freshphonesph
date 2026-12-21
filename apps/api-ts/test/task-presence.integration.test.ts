@@ -2,16 +2,19 @@ import "reflect-metadata";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { once } from "node:events";
 import type { INestApplication } from "@nestjs/common";
 import type { Redis } from "ioredis";
 import type { Role, TaskPresenceSnapshot, User } from "@freshphones/contracts";
+import { taskScope, taskViewerScope } from "../src/records/scope";
 import { createApp } from "../src/app";
 import { Database } from "../src/database";
 import { hashPassword } from "../src/auth/password";
 import { TaskPresenceService } from "../src/tasks/task-presence.service";
 import { redisConnection } from "../src/redis/connection";
 import type { Config } from "../src/config";
+import { resetLoopbackLoginAttempts } from "./helpers/login-attempts";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
 
@@ -123,6 +126,8 @@ before(async () => {
 
   db = app.get(Database);
 
+  await resetLoopbackLoginAttempts(db);
+
   redis = redisConnection(config);
 
   if (redis.status !== "ready") {
@@ -208,6 +213,41 @@ after(async () => {
   await app?.close();
 
   redis?.disconnect();
+});
+
+test("presence has its own account budget across verbs and replicas, leaving task writes available", async () => {
+  const row = await task();
+  const limits = config.ABUSE_LIMITS!;
+  const previous = { ...limits };
+  try {
+    limits.taskPresence = [[2, 60]];
+    limits.cooWrite = [[1, 60]];
+    limits.accountWrite = [[1, 60]];
+    const input = { sessionId: randomUUID(), state: "viewing" };
+    assert.equal((await request("CEO", row.id, input)).status, 200);
+    assert.equal((await request("CEO", row.id, input, second)).status, 200);
+    const denied = await request("CEO", row.id);
+    assert.equal(denied.status, 429);
+    assert.ok(Number(denied.headers.get("Retry-After")) > 0);
+    assert.equal((await request("COO", row.id)).status, 200);
+    const write = () =>
+      fetch(base + "/api/tasks", {
+        method: "POST",
+        headers: {
+          Origin: origin,
+          Cookie: sessions.get("CEO")!.cookie,
+          "Content-Type": "application/json",
+        },
+        body: "{}",
+      });
+    // Invalid input reaches validation once. A second write hits its own quota.
+    const first = await write();
+    assert.ok([400, 422].includes(first.status), String(first.status));
+    assert.equal((await write()).status, 429);
+  } finally {
+    delete limits.taskPresence;
+    Object.assign(limits, previous);
+  }
 });
 
 test("task presence is visible across replicas, deduplicates tabs and never writes task work", async () => {
@@ -519,3 +559,119 @@ test("missing or unreachable Redis reports unavailable without inventing viewers
     }
   }
 });
+
+test("batched viewers match individual task scope for supervisors, batch managers and other staff", async () => {
+  const row = await task();
+  const staff = await Promise.all(
+    (
+      [
+        "OPERATIONS_COORDINATOR",
+        "PIONEER_AGENT",
+        "BATCH_MANAGER",
+        "BATCH_MANAGER",
+        "HR_PAYROLL",
+        "HR_PAYROLL",
+        "GENERAL_MANAGER",
+        "SYSTEM_ADMIN",
+        "RECORDS",
+      ] as const
+    ).map((role, i) =>
+      db.user.create({
+        data: {
+          role,
+          name: "Synthetic viewer",
+          email: randomUUID() + "@example.test",
+          passwordHash: "disabled",
+          hrConfidentialAccess: i === 4,
+        },
+      }),
+    ),
+  );
+  const [coordinator, pioneer, manager] = staff;
+  await db.user.update({
+    where: { id: pioneer.id },
+    data: { supervisorId: coordinator.id },
+  });
+  await db.user.update({
+    where: { id: row.assigneeId },
+    data: { supervisorId: pioneer.id },
+  });
+  await db.batch.create({
+    data: {
+      code: randomUUID(),
+      model: "Synthetic",
+      startDate: new Date(),
+      endDate: new Date(),
+      managerId: manager.id,
+      handlerId: row.assigneeId,
+    },
+  });
+  const candidates = await db.user.findMany({
+    where: {
+      id: {
+        in: [
+          ...staff.map((p) => p.id),
+          ...Array.from(sessions.values(), (s) => s.id),
+        ],
+      },
+      role: { notIn: ["KPI_OFFICER", "CUSTOMER"] },
+    },
+  });
+  for (const assigneeId of [
+    row.assigneeId,
+    staff[8].id,
+    sessions.get("FINANCE_OFFICER")!.id,
+    staff[7].id,
+    sessions.get("CEO")!.id,
+  ]) {
+    const { assignee } = await db.task.update({
+      where: { id: row.id },
+      data: { assigneeId },
+      select: { assignee: { include: { supervisor: true } } },
+    });
+    const visible = await db.user.findMany({
+      where: {
+        id: { in: candidates.map((p) => p.id) },
+        AND: taskViewerScope(assignee),
+      },
+    });
+    for (const person of candidates) {
+      const allowed = await db.task.findFirst({
+        where: { id: row.id, ...taskScope(person) },
+        select: { id: true },
+      });
+      assert.equal(
+        visible.some((p) => p.id === person.id),
+        !!allowed,
+        person.role + " viewing " + assignee.role,
+      );
+    }
+  }
+});
+
+test(
+  "a stalled Redis connection returns unavailable and presence recovers",
+  {
+    skip: process.env.TEST_REDIS_RESTART_CONTAINER !== "fresh-redis-test",
+  },
+  async () => {
+    const row = await task();
+    const service = app.get(TaskPresenceService);
+    const snapshot = () => service.snapshot(sessions.get("CEO")!.user, row.id);
+    assert.equal((await snapshot()).available, true);
+    execFileSync("docker", ["pause", "fresh-redis-test"], { stdio: "ignore" });
+    try {
+      const start = Date.now();
+      assert.deepEqual(await snapshot(), {
+        available: false,
+        participants: [],
+      });
+      assert.ok(Date.now() - start < 4500);
+    } finally {
+      execFileSync("docker", ["unpause", "fresh-redis-test"], {
+        stdio: "ignore",
+      });
+    }
+    assert.equal((await snapshot()).available, true);
+  },
+);

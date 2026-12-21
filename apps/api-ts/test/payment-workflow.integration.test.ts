@@ -640,19 +640,14 @@ test("company checklist scopes every role and rejects guessed batches and cross-
   for (const role of roles) {
     const response = await saveExpected(input, randomUUID(), 0, role);
 
-    if (["RECORDS", "COO"].includes(role)) {
+    if (["RECORDS", "CEO", "COO"].includes(role)) {
       assert.equal(response.status, 200, role);
     } else {
       assert.ok([403, 404].includes(response.status), role);
     }
   }
 
-  for (const role of [
-    "CUSTOMER",
-    "CEO",
-    "OTHER_MANAGER",
-    "OPERATIONS_COORDINATOR",
-  ]) {
+  for (const role of ["CUSTOMER", "OTHER_MANAGER", "OPERATIONS_COORDINATOR"]) {
     const response = await request(
       role,
       `/submission-checklists?batchId=${fixture.batchId}&from=2050-03-01&to=2050-03-31`,
@@ -660,6 +655,16 @@ test("company checklist scopes every role and rejects guessed batches and cross-
 
     assert.ok([403, 404].includes(response.status), role);
   }
+
+  assert.equal(
+    (
+      await request(
+        "CEO",
+        `/submission-checklists?batchId=${fixture.batchId}&from=2050-03-01&to=2050-03-31`,
+      )
+    ).status,
+    200,
+  );
 
   const other = await submissionFixture();
 

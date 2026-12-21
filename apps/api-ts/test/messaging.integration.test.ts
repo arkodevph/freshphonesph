@@ -14,6 +14,7 @@ import { describe } from "../src/retention/manifest";
 import { MessagingGroupsService } from "../src/messaging/groups.service";
 import { MessagingService } from "../src/messaging/messaging.service";
 import { RealtimeController } from "../src/realtime/realtime.controller";
+import { resetLoopbackLoginAttempts } from "./helpers/login-attempts";
 
 const url = process.env.TEST_DATABASE_URL;
 
@@ -74,6 +75,8 @@ before(async () => {
   base = await app.getUrl();
 
   db = app.get(Database);
+
+  await resetLoopbackLoginAttempts(db);
 
   const batch = await db.batch.create({
     data: {

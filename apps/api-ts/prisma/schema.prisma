@@ -184,6 +184,7 @@ model User {
   authSessions AuthSession[]
   authVerifications AuthVerification[]
   twoFactor AuthTwoFactor?
+  passkeys AuthPasskey[]
   client Client? @relation(fields: [clientId], references: [id], onDelete: Restrict)
   sessions Session[]
   resets PasswordReset[]
@@ -293,6 +294,22 @@ model AuthTwoFactor {
   verified Boolean @default(false)
   failedVerificationCount Int @default(0)
   lockedUntil DateTime?
+}
+model AuthPasskey {
+  id String @id @default(uuid()) @db.Uuid
+  name String?
+  publicKey String
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialID String
+  counter Int
+  deviceType String
+  backedUp Boolean
+  transports String?
+  createdAt DateTime @default(now())
+  aaguid String?
+  @@index([userId])
+  @@index([credentialID])
 }
 model PasswordReset {
   id String @id @default(uuid()) @db.Uuid

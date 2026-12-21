@@ -14,12 +14,27 @@ flowchart TD
   ingress --> public{Public route?}
   public -->|Yes| route[Shared public policy budget]
   public -->|No| auth[Current Better Auth session and permissions]
-  auth --> account[Shared account read or write budget]
+  auth -->|Task presence| presence[Shared presence budget per account]
+  presence --> controller
+  auth -->|Other routes| account[Shared account read or write budget]
   account --> specific[Upload, report, email or stream policy where applicable]
   route --> controller[Validation and controller]
   specific --> controller
   specific --> leases[Shared expiring leases for live connections]
 ```
+
+## Task viewers
+
+Opening a task starts polling while the drawer is visible. An idle tab makes about
+24 requests per minute, including six heartbeats. The dedicated account limit
+leaves room for three visible tabs. It replaces the ordinary account and COO/HR
+read and write charges for these two routes only. Authorization still runs on
+every request. A 429 pauses polling for the server's `Retry-After` interval.
+
+The client cancels reads on close and sends at most one departure per advertised
+session until it rejoins. If a departure cannot be sent, the Redis entry expires
+within 30 seconds of its last successful heartbeat. The registry holds up to 64
+sessions per task. Reads and writes have a five-second browser timeout.
 
 ## Defaults
 
@@ -36,6 +51,7 @@ do not extend the expiration. Counters saturate at the maximum plus one.
 | `application` | 5/hour and 20/day | Public job applications, shared across jobs, payloads, attachments and API replicas |
 | `agentLookup` | 30/minute and 300/hour | Both `/api/agents/verify` and `/api/recruitment/agents/verify`, shared across query values and replicas |
 | `accountRead` | 600/minute | Authenticated reads per current account, shared across sessions and routes |
+| `taskPresence` | 90/minute | GET and POST on task presence share one account budget across tasks, tabs and replicas. IP ingress still applies. |
 | `accountWrite` | 120/minute | Authenticated mutations per current account, shared across record IDs and routes |
 | `upload` | 20/minute and 120/hour | All current file-upload controllers, including receipt scanning, payment proofs, documents, task attachments and catalog photos; separate address and account budgets |
 | `download` | 120/minute | All current private file download controllers, including requirements, proofs, task/applicant attachments and staff catalog photos; separate address and account budgets |
