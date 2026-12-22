@@ -135,3 +135,27 @@ export function subscribeLiveRecords(
     }
   };
 }
+
+// Batch bursts without delaying the refresh indefinitely on a busy stream.
+export function subscribeLiveRefresh(
+  reload: () => void,
+  ignoredEntities: readonly string[] = [],
+) {
+  let pending: ReturnType<typeof setTimeout> | undefined;
+  const stop = subscribeLiveRecords((change) => {
+    if (
+      pending !== undefined ||
+      (change && ignoredEntities.includes(change.entity))
+    ) {
+      return;
+    }
+    pending = setTimeout(() => {
+      pending = undefined;
+      reload();
+    }, 100);
+  });
+  return () => {
+    stop();
+    clearTimeout(pending);
+  };
+}

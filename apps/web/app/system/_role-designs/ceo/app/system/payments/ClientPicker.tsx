@@ -1,8 +1,8 @@
 "use client";
 
-import { listClients } from "@/lib/api";
+import { usePaymentClientSearch } from "@/app/system/payments/usePaymentClientSearch";
 import { MagnifyingGlass } from "@phosphor-icons/react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef } from "react";
 import { inputCls } from "@/app/system/_role-designs/ceo/components/FormField";
 import { ClientChoice } from "@/app/system/_role-designs/ceo/app/system/payments/payment-view";
 import { DropdownTooltip } from "@/app/system/_role-designs/ceo/components/dropdown/DropdownTooltip";
@@ -33,86 +33,20 @@ export function ClientPicker({
 
   const tooltipId = `${listId}-tooltip`;
 
-  const searchVersion = useRef(0);
-
-  const [query, setQuery] = useState("");
-
-  const [results, setResults] = useState<ClientChoice[]>([]);
-
-  const [loading, setLoading] = useState(false);
-
-  const [open, setOpen] = useState(false);
-
+  const {
+    query,
+    results,
+    loading,
+    open,
+    setOpen,
+    active,
+    setActive,
+    searchError,
+    selectedText,
+    changeQuery,
+    retrySearch,
+  } = usePaymentClientSearch(selected, onSelect);
   useDropdownMenu(list, open);
-
-  const [active, setActive] = useState(-1);
-
-  const [searchError, setSearchError] = useState(false);
-
-  const [retry, setRetry] = useState(0);
-
-  const selectedText = selected
-    ? `${selected.full_name}${selected.batch_number ? ` · ${selected.batch_number}` : ""}`
-    : "";
-
-  useEffect(() => {
-    if (selected) {
-      setQuery(selectedText);
-    }
-  }, [selected, selectedText]);
-
-  useEffect(() => {
-    const term = query.trim();
-
-    if (selected || term.length < 2) {
-      setResults([]);
-
-      setLoading(false);
-
-      setSearchError(false);
-
-      return;
-    }
-
-    const requestVersion = searchVersion.current;
-
-    let cancelled = false;
-
-    const timer = setTimeout(() => {
-      setLoading(true);
-
-      setSearchError(false);
-
-      void listClients({ q: term })
-        .then((page) => {
-          if (cancelled || requestVersion !== searchVersion.current) {
-            return;
-          }
-
-          setResults(page.results);
-
-          setOpen(true);
-
-          setActive(-1);
-        })
-        .catch(() => {
-          if (!cancelled && requestVersion === searchVersion.current) {
-            setSearchError(true);
-          }
-        })
-        .finally(() => {
-          if (!cancelled && requestVersion === searchVersion.current) {
-            setLoading(false);
-          }
-        });
-    }, 250);
-
-    return () => {
-      cancelled = true;
-
-      clearTimeout(timer);
-    };
-  }, [query, retry, selected]);
 
   useEffect(() => {
     if (!open || active < 0 || !keyboardNavigation.current) {
@@ -225,23 +159,7 @@ export function ClientPicker({
           onChange={(event) => {
             dismiss();
 
-            searchVersion.current += 1;
-
-            setQuery(event.target.value);
-
-            if (selected) {
-              onSelect(null);
-            }
-
-            setResults([]);
-
-            setLoading(false);
-
-            setSearchError(false);
-
-            setActive(-1);
-
-            setOpen(event.target.value.trim().length >= 2);
+            changeQuery(event.target.value);
           }}
           onKeyDown={(event) => {
             if (event.key === "ArrowDown" && results.length) {
@@ -296,13 +214,7 @@ export function ClientPicker({
                 onMouseDown={(event) => {
                   return event.preventDefault();
                 }}
-                onClick={() => {
-                  searchVersion.current += 1;
-
-                  setRetry((current) => {
-                    return current + 1;
-                  });
-                }}
+                onClick={retrySearch}
               >
                 Try again
               </button>

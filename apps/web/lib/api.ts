@@ -341,21 +341,15 @@ export function adjustPayment(
 }
 
 export function listPayments(params: Record<string, string> = {}) {
-  const qs = new URLSearchParams(params).toString();
+  const normalized = new URLSearchParams(params);
 
-  {
-    const normalized = new URLSearchParams(params);
-
-    if (normalized.get("status")) {
-      normalized.set("status", normalized.get("status")!.toUpperCase());
-    }
-
-    return tsRequest<Page<TsPayment>>(`/payments?${normalized}`).then(
-      (page) => {
-        return toPage(page, toPayment);
-      },
-    );
+  if (normalized.get("status")) {
+    normalized.set("status", normalized.get("status")!.toUpperCase());
   }
+
+  return tsRequest<Page<TsPayment>>(`/payments?${normalized}`).then((page) => {
+    return toPage(page, toPayment);
+  });
 }
 
 export function createPayment(body: {

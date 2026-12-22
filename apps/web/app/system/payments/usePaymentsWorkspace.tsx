@@ -16,7 +16,7 @@ import {
   type Balance,
   type Payment,
 } from "@/lib/api";
-import { useLiveRecords } from "@/lib/useLiveRecords";
+import { subscribeLiveRefresh } from "@/lib/live-records";
 import { can, useMe } from "@/lib/useMe";
 import type {
   PaymentDuplicateMatch,
@@ -36,7 +36,8 @@ import { today } from "@/lib/date";
 import { ApiError } from "@/lib/ts-api";
 import { safeFinanceReturn } from "@/lib/finance-navigation";
 import type { FinancePaymentLocation } from "@/lib/finance-workspace";
-import { ClientChoice, duplicateKey, ReviewDecision } from "./payment-view";
+import { type ClientChoice, duplicateKey } from "@/lib/payment-utils";
+import type { ReviewDecision } from "./payment-view";
 import { useHandlerReceiptFlow } from "./useHandlerReceiptFlow";
 
 export function usePaymentsWorkspace({
@@ -460,9 +461,15 @@ export function usePaymentsWorkspace({
     load();
   }, [load]);
 
-  useLiveRecords(() => {
-    void load();
-  }, canRead);
+  useEffect(() => {
+    if (canRead) {
+      return subscribeLiveRefresh(load, [
+        "task",
+        "staff-message",
+        "staff-group",
+      ]);
+    }
+  }, [canRead, load]);
 
   useEffect(() => {
     if (!canVerify) {

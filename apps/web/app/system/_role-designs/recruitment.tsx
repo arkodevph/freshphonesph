@@ -1,6 +1,5 @@
 "use client";
 
-import CooPage from "@/app/system/_role-designs/coo/app/system/recruitment/page";
 import dynamic from "next/dynamic";
 import { useMe } from "@/lib/useMe";
 import { workspaceDesignRole } from "@/lib/workspace-design-role";
@@ -17,7 +16,10 @@ const views = {
     },
     { loading: RoleDesignLoading },
   ),
-  coo: CooPage,
+  coo: dynamic(
+    () => import("@/app/system/_role-designs/coo/app/system/recruitment/page"),
+    { loading: RoleDesignLoading },
+  ),
   hr_payroll: dynamic(
     () => {
       return import("@/app/system/_role-designs/hr_payroll/app/system/recruitment/page");

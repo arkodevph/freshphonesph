@@ -82,11 +82,15 @@ export default function SystemLayout({
 
   useStaffPresence(!!me && me.role !== "customer");
 
+  if (!me) return <WorkspaceSessionPending />;
+
   return (
-    <HandlerDropdownScope enabled={isBatchHandler(me?.role)}>
-      <WorkspaceModalMotion />
-      <StandardSystemLayout>{children}</StandardSystemLayout>
-    </HandlerDropdownScope>
+    <CurrentUserContext.Provider value={me}>
+      <HandlerDropdownScope enabled={isBatchHandler(me?.role)}>
+        <WorkspaceModalMotion />
+        <StandardSystemLayout>{children}</StandardSystemLayout>
+      </HandlerDropdownScope>
+    </CurrentUserContext.Provider>
   );
 }
 
@@ -96,8 +100,6 @@ function StandardSystemLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   const me = useMe();
-
-  const [ready, setReady] = useState(false);
 
   const [openPanel, setOpenPanel] = useState<
     "search" | "notifications" | "profile" | null
@@ -112,10 +114,6 @@ function StandardSystemLayout({ children }: { children: React.ReactNode }) {
   const actionsRef = useRef<HTMLDivElement>(null);
 
   const sidebarSearchRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setReady(true);
-  }, [router]);
 
   useEffect(() => {
     if (me?.account_type === "customer") {
@@ -147,7 +145,11 @@ function StandardSystemLayout({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!me || !can(me, "NOTIFICATION_READ")) {
+    if (
+      !me ||
+      me.account_type === "employee" ||
+      !can(me, "NOTIFICATION_READ")
+    ) {
       return;
     }
 
@@ -317,7 +319,7 @@ function StandardSystemLayout({ children }: { children: React.ReactNode }) {
     void transition.finished.then(finish, finish);
   }
 
-  if (!ready || !me) {
+  if (!me) {
     return <WorkspaceSessionPending />;
   }
 
@@ -690,19 +692,17 @@ function StandardSystemLayout({ children }: { children: React.ReactNode }) {
               </Link>
             </section>
           ) : availableRoute(pathname) ? (
-            <CurrentUserContext.Provider value={me}>
-              <LegalGate
-                fallback={
-                  me.role === "ceo" && pathname === "/system" ? (
-                    <CeoDashboardSkeleton name={me.full_name} />
-                  ) : me.role === "coo" && pathname === "/system" ? (
-                    <CooDashboardSkeleton me={me} />
-                  ) : undefined
-                }
-              >
-                {children}
-              </LegalGate>
-            </CurrentUserContext.Provider>
+            <LegalGate
+              fallback={
+                me.role === "ceo" && pathname === "/system" ? (
+                  <CeoDashboardSkeleton name={me.full_name} />
+                ) : me.role === "coo" && pathname === "/system" ? (
+                  <CooDashboardSkeleton me={me} />
+                ) : undefined
+              }
+            >
+              {children}
+            </LegalGate>
           ) : (
             <section className="glass rounded-3xl p-10 text-center">
               <h1 className="font-display text-xl font-700 text-blue-ink">
