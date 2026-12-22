@@ -34,11 +34,45 @@ const passwordBody = z
 
 const codeBody = z.object({ code: z.string().regex(/^\d{6}$/) }).strict();
 
+const passkeyName = z.string().trim().min(1).max(64);
+
+const passkeyIdBody = z.object({ id: z.string().uuid() }).strict();
+
+const renamePasskeyBody = passkeyIdBody.extend({ name: passkeyName });
+
+const passkeyLoginBody = z
+  .object({
+    response: z.object({
+      id: z.string().min(1),
+      rawId: z.string().min(1),
+      type: z.literal("public-key"),
+      response: z.object({
+        clientDataJSON: z.string().min(1),
+        authenticatorData: z.string().min(1),
+        signature: z.string().min(1),
+        userHandle: z.string().nullable().optional(),
+      }),
+    }),
+  })
+  .strict();
+
 const passkeyRegisterBody = z
   .object({
-    response: z.record(z.string(), z.unknown()),
-    name: z.string().trim().min(1).max(64).optional(),
-    })
+    response: z
+      .object({
+        id: z.string().min(1),
+        rawId: z.string().min(1),
+        type: z.literal("public-key"),
+        response: z
+          .object({
+            clientDataJSON: z.string().min(1),
+            attestationObject: z.string().min(1),
+          })
+          .passthrough(),
+      })
+      .passthrough(),
+    name: passkeyName.optional(),
+  })
   .strict();
 
 @LegalExempt()
@@ -127,6 +161,64 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     return this.auth.generatePasskeyOptions(req, res);
+  }
+
+  @Post("passkeys/register/verify")
+  @HttpCode(200)
+  @SetMetadata("mfaExempt", false)
+  @SetMetadata("legalExempt", false)
+  verifyPasskeyRegistration(
+    @Body(new Validate(passkeyRegisterBody))
+    body: z.infer<typeof passkeyRegisterBody>,
+    @Req() req: Request,
+  ) {
+    return this.auth.verifyPasskeyRegistration(body.response, body.name, req);
+  }
+
+  @Post("passkeys/login/options")
+  @HttpCode(200)
+  @Public()
+  passkeyLoginOptions(
+    @Body(new Validate(z.object({}).strict())) _body: Record<string, never>,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.auth.passkeyLoginOptions(req, res);
+  }
+
+  @Post("passkeys/login/verify")
+  @HttpCode(200)
+  @Public()
+  verifyPasskeyLogin(
+    @Body(new Validate(passkeyLoginBody))
+    body: z.infer<typeof passkeyLoginBody>,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.auth.verifyPasskeyLogin(body.response, req, res);
+  }
+
+  @Post("passkeys/rename")
+  @HttpCode(200)
+  @SetMetadata("mfaExempt", false)
+  @SetMetadata("legalExempt", false)
+  renamePasskey(
+    @CurrentUser() user: User,
+    @Body(new Validate(renamePasskeyBody))
+    body: z.infer<typeof renamePasskeyBody>,
+  ) {
+    return this.auth.renamePasskey(user.id, body.id, body.name);
+  }
+
+  @Post("passkeys/delete")
+  @HttpCode(200)
+  @SetMetadata("mfaExempt", false)
+  @SetMetadata("legalExempt", false)
+  deletePasskey(
+    @CurrentUser() user: User,
+    @Body(new Validate(passkeyIdBody)) body: z.infer<typeof passkeyIdBody>,
+  ) {
+    return this.auth.deletePasskey(user.id, body.id);
   }
 
   @Post("profile-photo")

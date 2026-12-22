@@ -344,17 +344,62 @@ export class AuthService {
         throw new UnauthorizedException("Email or password is incorrect.");
       }
 
-      const data = (await result.clone().json()) as {
-        twoFactorRedirect?: boolean;
-      };
+      return this.finishLogin(headers, result, res);
+    });
+  }
 
-      if (data.twoFactorRedirect) {
-        this.forward(result, res);
+  private async finishLogin(
+    headers: Headers,
+    result: globalThis.Response,
+    res: Response,
+  ) {
+    const data = (await result.clone().json()) as {
+      twoFactorRedirect?: boolean;
+    };
 
-        return { twoFactorRedirect: true as const };
-      }
+    if (data.twoFactorRedirect) {
+      this.forward(result, res);
 
-      return this.completed(headers, result, res);
+      return { twoFactorRedirect: true as const };
+    }
+
+    return this.completed(headers, result, res);
+  }
+
+  async passkeyLoginOptions(req: Request, res: Response) {
+    await this.limit(`passkey-options:${addressGroup(req.ip)}`, 50);
+
+    const headers = identityHeaders(req);
+
+    headers.delete("cookie");
+
+    const result = await this.call(
+      "/passkey/generate-authenticate-options",
+      headers,
+    );
+
+    this.forward(result, res);
+
+    return { ...(await result.json()), userVerification: "required" };
+  }
+
+  async verifyPasskeyLogin(
+    response: Record<string, unknown>,
+    req: Request,
+    res: Response,
+  ) {
+    await this.limit(`login-ip:${addressGroup(req.ip)}`, 50);
+
+    const headers = identityHeaders(req);
+
+    return this.locked(async () => {
+      const result = await this.call(
+        "/passkey/verify-authentication",
+        headers,
+        { response },
+      );
+
+      return this.finishLogin(headers, result, res);
     });
   }
   async localDemoLogin(email: string, req: Request, res: Response) {
@@ -632,44 +677,78 @@ export class AuthService {
     });
   }
 
-
   listPasskeys(userId: string) {
     return this.store.authPasskey.findMany({
       where: { userId },
-      select: { id: true,
-                name: true, 
-                createdAt: true 
-              },
+      select: { id: true, name: true, createdAt: true },
       orderBy: { createdAt: "desc" },
     });
   }
 
   async generatePasskeyOptions(req: Request, res: Response) {
     const result = await this.call(
-      "/passkey/generate-register-options", 
-      identityHeaders(req)
+      "/passkey/generate-register-options",
+      identityHeaders(req),
     );
 
-  this.forward(result, res);
+    this.forward(result, res);
 
-  return result.json();
-}
+    return result.json();
+  }
 
-async verifiedPasskeyRegistration(
-  response: Record<string, unknown>,
-  name: string | undefined,
-  req: Request,
-){
-  await this.call(
-    "/passkey/verify-registration",
-    identityHeaders(req),
-  {
-    response,
-    name,
-    },
-  );
-  return { ok: true };
-}
+  async verifyPasskeyRegistration(
+    response: Record<string, unknown>,
+    name: string | undefined,
+    req: Request,
+  ) {
+    return this.locked(async () => {
+      const result = await this.call(
+        "/passkey/verify-registration",
+        identityHeaders(req),
+        {
+          response,
+          name,
+        },
+      );
+
+      const { userId } = (await result.json()) as { userId: string };
+
+      await this.audit(userId, "passkey.registered");
+
+      return { ok: true };
+    });
+  }
+
+  async renamePasskey(userId: string, id: string, name: string) {
+    return this.db.$transaction(async (tx) => {
+      const result = await tx.authPasskey.updateMany({
+        where: { id, userId },
+        data: { name },
+      });
+
+      if (!result.count) {
+        throw new NotFoundException("Passkey not found.");
+      }
+
+      await this.audit(userId, "passkey.renamed", tx);
+
+      return { ok: true };
+    });
+  }
+
+  async deletePasskey(userId: string, id: string) {
+    return this.db.$transaction(async (tx) => {
+      const result = await tx.authPasskey.deleteMany({ where: { id, userId } });
+
+      if (!result.count) {
+        throw new NotFoundException("Passkey not found.");
+      }
+
+      await this.audit(userId, "passkey.deleted", tx);
+
+      return { ok: true };
+    });
+  }
 
   async security(req: Request) {
     const session = await this.authenticate(req.headers.cookie ?? "");
@@ -809,8 +888,8 @@ async verifiedPasskeyRegistration(
       return user;
     });
   }
-  private async audit(userId: string, action: string) {
-    await this.store.auditEntry.create({
+  private async audit(userId: string, action: string, db = this.store) {
+    await db.auditEntry.create({
       data: { actorId: userId, action, entity: "account", recordId: userId },
     });
   }

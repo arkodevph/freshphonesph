@@ -14,7 +14,7 @@ export async function createIdentity(
     { betterAuth },
     { prismaAdapter },
     { twoFactor },
-    { createAuthEndpoint },
+    { createAuthEndpoint, APIError },
     { setSessionCookie },
     { dash },
     { passkey },
@@ -27,6 +27,29 @@ export async function createIdentity(
     import("@better-auth/infra"),
     import("@better-auth/passkey"),
   ]);
+
+  const mfa = twoFactor({
+    issuer: "Fresh Phones PH",
+    twoFactorTable: "AuthTwoFactor",
+    skipVerificationOnEnable: false,
+    accountLockout: {
+      enabled: true,
+      maxFailedAttempts: 10,
+      durationSeconds: 900,
+    },
+  });
+
+  // Better Auth 1.7 only matches password sign-ins. Reuse its pending MFA
+  // challenge and session cleanup for passkeys as well.
+  const signIn = mfa.hooks.after[0]!;
+
+  const matchesPassword = signIn.matcher;
+
+  signIn.matcher = (ctx) => {
+    return (
+      ctx.path === "/passkey/verify-authentication" || matchesPassword(ctx)
+    );
+  };
 
   return betterAuth({
     appName: "Fresh Phones PH",
@@ -112,14 +135,22 @@ export async function createIdentity(
     databaseHooks: {
       session: {
         create: {
-          before: async (session) => {
+          before: async (session, ctx) => {
             const user = await db.user.findUnique({
               where: { id: session.userId },
             });
 
-            return user?.active && !user.retentionErasedAt
-              ? { data: session }
-              : false;
+            if (user?.active && !user.retentionErasedAt) {
+              return { data: session };
+            }
+
+            if (ctx?.path === "/passkey/verify-authentication") {
+              throw new APIError("UNAUTHORIZED", {
+                message: "Unable to sign in with this passkey.",
+              });
+            }
+
+            return false;
           },
         },
       },
@@ -129,19 +160,32 @@ export async function createIdentity(
       passkey({
         rpID: new URL(config.WEB_ORIGIN).hostname,
         rpName: "Fresh Phones PH",
+        authenticatorSelection: {
+          residentKey: "required",
+          userVerification: "required",
+        },
+        registration: {
+          afterVerification({ verification }) {
+            if (!verification.registrationInfo?.userVerified) {
+              throw new APIError("BAD_REQUEST", {
+                message: "Verify your identity on your device.",
+              });
+            }
+          },
+        },
+        authentication: {
+          afterVerification({ verification }) {
+            if (!verification.authenticationInfo.userVerified) {
+              throw new APIError("UNAUTHORIZED", {
+                message: "Verify your identity on your device.",
+              });
+            }
+          },
+        },
         origin: new URL(config.WEB_ORIGIN).origin,
         schema: { passkey: { modelName: "AuthPasskey" } },
       }),
-      twoFactor({
-        issuer: "Fresh Phones PH",
-        twoFactorTable: "AuthTwoFactor",
-        skipVerificationOnEnable: false,
-        accountLockout: {
-          enabled: true,
-          maxFailedAttempts: 10,
-          durationSeconds: 900,
-        },
-      }),
+      mfa,
       {
         id: "fresh-local-demo",
         endpoints: {
