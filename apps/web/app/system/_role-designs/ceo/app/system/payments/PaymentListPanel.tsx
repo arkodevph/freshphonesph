@@ -326,15 +326,7 @@ export default function PaymentListPanel({
         />
       ) : (
         <div className="overflow-x-auto">
-          <table
-            className="w-full min-w-[640px] text-left text-sm"
-            style={{ tableLayout: "fixed", overflowWrap: "anywhere" }}
-          >
-            <colgroup>
-              {[5, 23, 15, 10, 12, 12, 10, 13].map((width, index) => {
-                return <col key={index} style={{ width: `${width}%` }} />;
-              })}
-            </colgroup>
+          <table className="w-full min-w-[960px] text-left text-sm [overflow-wrap:anywhere]">
             <thead className="text-xs uppercase tracking-wide text-ink-soft">
               <tr className="border-b border-white/60">
                 <th className="px-2 py-2">#</th>
@@ -369,7 +361,7 @@ export default function PaymentListPanel({
                 payments.map((p) => {
                   return (
                     <tr key={p.id} className="border-b border-white/40">
-                      <td className="px-2 py-2.5 font-600 text-blue-ink">
+                      <td className="whitespace-nowrap px-2 py-2.5 font-600 text-blue-ink">
                         {String(p.id).slice(0, 8)}
                       </td>
                       <td className="px-2 py-2.5">
@@ -410,14 +402,15 @@ export default function PaymentListPanel({
                           </div>
                         )}
                       </td>
-                      <td className="px-2 py-2.5 text-ink-soft">
+                      <td className="whitespace-nowrap px-2 py-2.5 text-ink-soft">
                         {p.payment_date}
                       </td>
                       <td className="px-2 py-2.5">
                         <span
-                          className={`rounded-full px-2.5 py-1 text-xs font-700 ${STATUS_STYLES[p.status]}`}
+                          className={`whitespace-nowrap text-[13px] font-semibold ${STATUS_STYLES[p.status]}`}
                         >
-                          {p.status.replace("_", " ")}
+                          {p.status[0].toUpperCase() +
+                            p.status.slice(1).replace("_", " ")}
                         </span>
                         {p.status === "pending" && (
                           <span className="mt-1 block text-xs text-ink-soft">

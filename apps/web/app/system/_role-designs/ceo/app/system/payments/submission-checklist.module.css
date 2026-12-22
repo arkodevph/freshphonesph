@@ -12,6 +12,7 @@
   cursor: pointer;
 }
 .body {
+  container-type: inline-size;
   padding: 0 20px 20px;
 }
 .body > p,
@@ -28,6 +29,28 @@
   margin: 18px 0;
   padding: 0;
   border: 0;
+}
+.filters {
+  align-items: end;
+}
+.filters > label {
+  min-width: 0;
+}
+.filters > button {
+  justify-self: start;
+}
+@container (min-width: 900px) {
+  .filters {
+    grid-template-columns: 1.4fr 1fr repeat(2, minmax(162px, 0.8fr)) auto;
+  }
+}
+@container (max-width: 520px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .filters > button {
+    justify-self: stretch;
+  }
 }
 .panel label {
   display: flex;
@@ -143,7 +166,6 @@
   .body {
     padding: 0 16px 16px;
   }
-  .filters,
   .form fieldset {
     grid-template-columns: minmax(0, 1fr);
   }

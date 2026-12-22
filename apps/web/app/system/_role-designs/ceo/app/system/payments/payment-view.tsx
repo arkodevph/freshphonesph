@@ -15,10 +15,10 @@ export const FILTERS: { label: string; value: string }[] = [
 ];
 
 export const STATUS_STYLES: Record<PaymentStatus, string> = {
-  pending: "bg-amber-100 text-amber-700",
-  verified: "bg-emerald-100 text-emerald-700",
-  rejected: "bg-rose-100 text-rose-700",
-  needs_clarification: "bg-violet-100 text-violet-700",
+  pending: "text-amber-800",
+  verified: "text-emerald-700",
+  rejected: "text-rose-700",
+  needs_clarification: "text-violet-700",
 };
 
 export type ReviewDecision = Exclude<PaymentStatus, "pending">;
