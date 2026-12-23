@@ -185,8 +185,7 @@ export function answerFreshphones(input: AssistantQuestion): AssistantReply {
         : []),
     ],
     sources: topic?.sources ?? [],
-    // This endpoint is restricted to CEO/Owner; do not offer operational workspaces
-    // whose permissions these reporting roles do not possess.
+    // Keep the general answer linked to company reports; operational access is checked by each workspace.
     links: [{ label: "Open company reports", href: "/system/reports" }],
     policy: assistantPolicy,
   };

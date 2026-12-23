@@ -7,6 +7,7 @@
 .code-review
 **/node_modules
 **/.next
+**/.next-*
 **/dist
 **/out
 **/build
@@ -14,6 +15,7 @@
 **/.turbo
 **/.local
 **/generated
+!apps/web/generated/jiggicons/**
 **/__pycache__
 **/*.pyc
 **/*.tsbuildinfo

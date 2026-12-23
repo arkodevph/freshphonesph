@@ -1,3 +1,4 @@
+import { operationalRole } from "@freshphones/contracts";
 import {
   BadRequestException,
   ConflictException,
@@ -76,7 +77,10 @@ export async function replayCooWrite<T>(
 
   if (
     !context ||
-    !["COO", "HR_PAYROLL"].includes(context.request.user?.role) ||
+    !context.request.user ||
+    !["COO", "HR_PAYROLL"].includes(
+      operationalRole(context.request.user.role),
+    ) ||
     ["GET", "HEAD", "OPTIONS"].includes(context.request.method) ||
     (context.request.headers["content-type"] !== undefined &&
       !context.request.is("application/json"))

@@ -242,7 +242,7 @@ test("proof filters do not bypass batch scope, authentication or role grants", a
     401,
   );
 
-  assert.equal((await request("ceo", "/payments?proof=missing")).status, 403);
+  assert.equal((await request("ceo", "/payments?proof=missing")).status, 200);
 
   assert.equal((await request("handler", "/payments?proof=any")).status, 400);
 
@@ -824,7 +824,7 @@ test("Handler documents enforce current assignment, verified eligibility and ope
   ]) {
     assert.equal((await request("other", path)).status, 404);
 
-    assert.equal((await request("ceo", path)).status, 403);
+    assert.equal((await request("ceo", path)).status, 200);
 
     assert.equal((await request("anonymous", path)).status, 401);
   }

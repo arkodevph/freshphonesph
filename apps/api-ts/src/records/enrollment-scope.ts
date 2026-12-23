@@ -1,4 +1,4 @@
-import { businessRole, type User } from "@freshphones/contracts";
+import { operationalRole, type User } from "@freshphones/contracts";
 import type { Prisma } from "../generated/prisma/client";
 import { batchScope, staffScope } from "./scope";
 
@@ -6,7 +6,7 @@ import { batchScope, staffScope } from "./scope";
 export function enrollmentScope(
   user: User,
 ): Prisma.EnrollmentRequestWhereInput {
-  const role = businessRole(user.role);
+  const role = operationalRole(user.role);
 
   if (role === "SYSTEM_ADMIN" || role === "COO") {
     return {};

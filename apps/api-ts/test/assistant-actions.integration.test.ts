@@ -1,3 +1,4 @@
+import { effectivePermissions } from "@freshphones/contracts";
 import "reflect-metadata";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
@@ -144,11 +145,11 @@ test("API tools read actual authorized data and expose schemas without accepting
     query: { year: 2026, frequency: "MONTHLY", period: 11 },
   });
 
-  assert.deepEqual(actor.user.permissions, ["REPORT_VIEW"]);
+  assert.deepEqual(actor.user.permissions, effectivePermissions({ role: "COO" }));
 
   assert.equal(
     (
-      await fetch(`${base}/api/recruitment/jobs`, {
+      await fetch(`${base}/api/retention/policies`, {
         headers: { Cookie: actor.headers.cookie!, "X-Fresh-AI-Call": "forged" },
       })
     ).status,
@@ -340,7 +341,7 @@ test("confirmed removal deletes only the selected catalog photo and keeps the li
         headers: { Cookie: actor.headers.cookie! },
       })
     ).status,
-    403,
+    200,
   );
 });
 
@@ -352,13 +353,13 @@ test("delegation tokens bind exact path and body, are consumed once, and cannot 
     actor.user.id,
     actor.headers.cookie!,
     "POST",
-    "/api/recruitment/jobs",
+    "/api/retention/requests",
     body,
-    ["RECRUITMENT_MANAGE"],
+    ["RETENTION_MANAGE"],
   );
 
   const call = (payload: unknown) => {
-    return fetch(`${base}/api/recruitment/jobs`, {
+    return fetch(`${base}/api/retention/requests`, {
       method: "POST",
       headers: {
         Origin: origin,
@@ -380,7 +381,7 @@ test("delegation tokens bind exact path and body, are consumed once, and cannot 
     })
   ).json();
 
-  assert.deepEqual(me.permissions, ["REPORT_VIEW"]);
+  assert.deepEqual(me.permissions, effectivePermissions({ role: "COO" }));
 });
 
 test("partial job edits preserve fields, await confirmation and reject a stale proposal", async () => {

@@ -1,5 +1,5 @@
 import {
-  businessRole,
+  operationalRole,
   enrollmentAnswersSchema,
   enrollmentFormDefinitionSchema,
   type PublicEnrollmentApplication,
@@ -24,7 +24,7 @@ export const applicationInclude = {
 export function applicationScope(
   user: User,
 ): Prisma.PublicEnrollmentApplicationWhereInput {
-  const role = businessRole(user.role);
+  const role = operationalRole(user.role);
 
   if (role === "COO" || role === "SYSTEM_ADMIN") {
     return {};

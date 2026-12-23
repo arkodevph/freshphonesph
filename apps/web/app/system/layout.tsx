@@ -6,6 +6,7 @@ import {
   isBatchHandler,
 } from "@/lib/handler-workspace";
 import SystemSidebar from "./SystemSidebar";
+import { useStaffPresence } from "@/lib/useStaffPresence";
 import AccountAvatar from "@/components/AccountAvatar";
 import {
   systemNavigation,
@@ -79,11 +80,17 @@ export default function SystemLayout({
 }) {
   const me = useMe();
 
+  useStaffPresence(!!me && me.role !== "customer");
+
+  if (!me) return <WorkspaceSessionPending />;
+
   return (
-    <HandlerDropdownScope enabled={isBatchHandler(me?.role)}>
-      <WorkspaceModalMotion />
-      <StandardSystemLayout>{children}</StandardSystemLayout>
-    </HandlerDropdownScope>
+    <CurrentUserContext.Provider value={me}>
+      <HandlerDropdownScope enabled={isBatchHandler(me?.role)}>
+        <WorkspaceModalMotion />
+        <StandardSystemLayout>{children}</StandardSystemLayout>
+      </HandlerDropdownScope>
+    </CurrentUserContext.Provider>
   );
 }
 
@@ -93,8 +100,6 @@ function StandardSystemLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   const me = useMe();
-
-  const [ready, setReady] = useState(false);
 
   const [openPanel, setOpenPanel] = useState<
     "search" | "notifications" | "profile" | null
@@ -109,10 +114,6 @@ function StandardSystemLayout({ children }: { children: React.ReactNode }) {
   const actionsRef = useRef<HTMLDivElement>(null);
 
   const sidebarSearchRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setReady(true);
-  }, [router]);
 
   useEffect(() => {
     if (me?.account_type === "customer") {
@@ -144,7 +145,11 @@ function StandardSystemLayout({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!me || !can(me, "NOTIFICATION_READ")) {
+    if (
+      !me ||
+      me.account_type === "employee" ||
+      !can(me, "NOTIFICATION_READ")
+    ) {
       return;
     }
 
@@ -314,7 +319,7 @@ function StandardSystemLayout({ children }: { children: React.ReactNode }) {
     void transition.finished.then(finish, finish);
   }
 
-  if (!ready || !me) {
+  if (!me) {
     return <WorkspaceSessionPending />;
   }
 
@@ -469,108 +474,107 @@ function StandardSystemLayout({ children }: { children: React.ReactNode }) {
                 <Moon className="h-[19px] w-[19px]" />
               )}
             </button>
-            {me.role !== "ceo" &&
-              (me?.account_type === "employee" ? (
-                <StaffAlerts
-                  canWorkflow={can(
-                    me,
-                    "PAYMENT_COMPLETENESS_REVIEW",
-                    "PAYMENT_MANAGER_REVIEW",
-                    "PAYMENT_RECORD",
-                    "PAYMENT_VERIFY",
-                    "GCASH_HISTORY_REVIEW",
-                    "OPERATIONS_MONITOR",
-                  )}
-                  canFinance={can(me, "PAYMENT_VERIFY")}
-                  canResults={
-                    can(me, "PAYMENT_READ") &&
-                    (can(me, "PAYMENT_RECORD") || me.role === "records")
-                  }
-                  canSupport={can(me, "SUPPORT_MANAGE")}
-                  canAccounts={can(me, "ACCOUNT_MANAGE")}
-                  canEnrollments={can(
-                    me,
-                    "ENROLLMENT_SUBMIT",
-                    "ENROLLMENT_REVIEW",
-                  )}
-                  open={openPanel === "notifications"}
-                  onToggle={() => {
+            {me?.account_type === "employee" ? (
+              <StaffAlerts
+                canWorkflow={can(
+                  me,
+                  "PAYMENT_COMPLETENESS_REVIEW",
+                  "PAYMENT_MANAGER_REVIEW",
+                  "PAYMENT_RECORD",
+                  "PAYMENT_VERIFY",
+                  "GCASH_HISTORY_REVIEW",
+                  "OPERATIONS_MONITOR",
+                )}
+                canFinance={can(me, "PAYMENT_VERIFY")}
+                canResults={
+                  can(me, "PAYMENT_READ") &&
+                  (can(me, "PAYMENT_RECORD") || me.role === "records")
+                }
+                canSupport={can(me, "SUPPORT_MANAGE")}
+                canAccounts={can(me, "ACCOUNT_MANAGE")}
+                canEnrollments={can(
+                  me,
+                  "ENROLLMENT_SUBMIT",
+                  "ENROLLMENT_REVIEW",
+                )}
+                open={openPanel === "notifications"}
+                onToggle={() => {
+                  return setOpenPanel(
+                    openPanel === "notifications" ? null : "notifications",
+                  );
+                }}
+                onClose={() => {
+                  return setOpenPanel(null);
+                }}
+              />
+            ) : (
+              <div className="system-popover-anchor">
+                <button
+                  className="system-icon-button"
+                  aria-label="Notifications"
+                  aria-expanded={openPanel === "notifications"}
+                  aria-controls="notifications-panel"
+                  onClick={() => {
                     return setOpenPanel(
                       openPanel === "notifications" ? null : "notifications",
                     );
                   }}
-                  onClose={() => {
-                    return setOpenPanel(null);
-                  }}
-                />
-              ) : (
-                <div className="system-popover-anchor">
-                  <button
-                    className="system-icon-button"
+                >
+                  <Bell className="h-[19px] w-[19px]" />
+                </button>
+                {openPanel === "notifications" && (
+                  <section
+                    id="notifications-panel"
+                    className="system-popover system-notifications-popover"
                     aria-label="Notifications"
-                    aria-expanded={openPanel === "notifications"}
-                    aria-controls="notifications-panel"
-                    onClick={() => {
-                      return setOpenPanel(
-                        openPanel === "notifications" ? null : "notifications",
-                      );
-                    }}
                   >
-                    <Bell className="h-[19px] w-[19px]" />
-                  </button>
-                  {openPanel === "notifications" && (
-                    <section
-                      id="notifications-panel"
-                      className="system-popover system-notifications-popover"
-                      aria-label="Notifications"
-                    >
-                      <div className="system-popover-heading">
-                        <strong>Notifications</strong>
-                        {unread > 0 ? (
-                          <button type="button" onClick={markAllRead}>
-                            Mark all read
-                          </button>
-                        ) : (
-                          <small>All read</small>
-                        )}
-                      </div>
-                      {notifications.length ? (
-                        <div className="system-notification-list">
-                          {notifications.slice(0, 8).map((item) => {
-                            return (
-                              <button
-                                key={item.id}
-                                type="button"
-                                className={item.readAt ? "" : "is-unread"}
-                                onClick={() => {
-                                  return openNotification(item);
-                                }}
-                              >
-                                <span aria-hidden="true" />
-                                <div>
-                                  <strong>{item.title}</strong>
-                                  <p>{item.body}</p>
-                                  <time>
-                                    {new Date(item.createdAt).toLocaleString()}
-                                  </time>
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
+                    <div className="system-popover-heading">
+                      <strong>Notifications</strong>
+                      {unread > 0 ? (
+                        <button type="button" onClick={markAllRead}>
+                          Mark all read
+                        </button>
                       ) : (
-                        <div className="system-notification-empty">
-                          <span>
-                            <Bell />
-                          </span>
-                          <strong>You&apos;re all caught up</strong>
-                          <p>No new staff notifications.</p>
-                        </div>
+                        <small>All read</small>
                       )}
-                    </section>
-                  )}
-                </div>
-              ))}
+                    </div>
+                    {notifications.length ? (
+                      <div className="system-notification-list">
+                        {notifications.slice(0, 8).map((item) => {
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              className={item.readAt ? "" : "is-unread"}
+                              onClick={() => {
+                                return openNotification(item);
+                              }}
+                            >
+                              <span aria-hidden="true" />
+                              <div>
+                                <strong>{item.title}</strong>
+                                <p>{item.body}</p>
+                                <time>
+                                  {new Date(item.createdAt).toLocaleString()}
+                                </time>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="system-notification-empty">
+                        <span>
+                          <Bell />
+                        </span>
+                        <strong>You&apos;re all caught up</strong>
+                        <p>No new staff notifications.</p>
+                      </div>
+                    )}
+                  </section>
+                )}
+              </div>
+            )}
             <div className="system-popover-anchor">
               <button
                 className="system-top-profile system-profile-button"
@@ -688,19 +692,17 @@ function StandardSystemLayout({ children }: { children: React.ReactNode }) {
               </Link>
             </section>
           ) : availableRoute(pathname) ? (
-            <CurrentUserContext.Provider value={me}>
-              <LegalGate
-                fallback={
-                  me.role === "ceo" && pathname === "/system" ? (
-                    <CeoDashboardSkeleton name={me.full_name} />
-                  ) : me.role === "coo" && pathname === "/system" ? (
-                    <CooDashboardSkeleton me={me} />
-                  ) : undefined
-                }
-              >
-                {children}
-              </LegalGate>
-            </CurrentUserContext.Provider>
+            <LegalGate
+              fallback={
+                me.role === "ceo" && pathname === "/system" ? (
+                  <CeoDashboardSkeleton name={me.full_name} />
+                ) : me.role === "coo" && pathname === "/system" ? (
+                  <CooDashboardSkeleton me={me} />
+                ) : undefined
+              }
+            >
+              {children}
+            </LegalGate>
           ) : (
             <section className="glass rounded-3xl p-10 text-center">
               <h1 className="font-display text-xl font-700 text-blue-ink">

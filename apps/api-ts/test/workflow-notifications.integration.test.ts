@@ -266,7 +266,7 @@ test("enrollment alerts enforce every current role and expose no applicant conta
         data.items.some((row) => {
           return row.id === item.id;
         }),
-        ["SYSTEM_ADMIN", "COO", "BATCH_MANAGER"].includes(role),
+        ["SYSTEM_ADMIN", "CEO", "COO", "BATCH_MANAGER"].includes(role),
         role,
       );
 
@@ -539,6 +539,7 @@ test("exact-request links intersect current scope, including an older request be
     ["BATCH_MANAGER", 1],
     ["AGENT", 1],
     ["COO", 1],
+    ["CEO", 1],
     ["MANAGER_B", 0],
     ["AGENT_B", 0],
   ] as const) {

@@ -179,7 +179,7 @@ function WorkSection({
                 return current - 1;
               });
             }}
-            className="rounded-lg bg-white px-3 py-1.5 font-700 text-blue-ink disabled:opacity-40"
+            className="rounded-lg bg-[var(--workspace-control)] px-3 py-1.5 font-700 text-blue-ink disabled:opacity-40"
           >
             Previous
           </button>
@@ -194,7 +194,7 @@ function WorkSection({
                 return current + 1;
               });
             }}
-            className="rounded-lg bg-white px-3 py-1.5 font-700 text-blue-ink disabled:opacity-40"
+            className="rounded-lg bg-[var(--workspace-control)] px-3 py-1.5 font-700 text-blue-ink disabled:opacity-40"
           >
             Next
           </button>

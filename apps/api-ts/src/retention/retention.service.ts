@@ -887,6 +887,8 @@ export class RetentionService {
 
       await tx.authTwoFactor.deleteMany({ where: { userId: id } });
 
+      await tx.authPasskey.deleteMany({ where: { userId: id } });
+
       await tx.authAccount.deleteMany({ where: { userId: id } });
 
       await tx.legalAcknowledgement.deleteMany({ where: { userId: id } });

@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   Headers,
   HttpCode,
   Inject,
@@ -17,12 +18,17 @@ import {
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import type { Response } from "express";
-import type { User } from "@freshphones/contracts";
+import {
+  taskPresenceInputSchema,
+  taskWorkUpdateSchema,
+  type User,
+} from "@freshphones/contracts";
 import { z } from "zod";
 import { CurrentUser, Requires, RequiresAny } from "../auth/access";
 import { Validate } from "../http";
 import type { PrivateUpload } from "../storage/private-storage.service";
 import { TasksService } from "./tasks.service";
+import { TaskPresenceService } from "./task-presence.service";
 
 const pageSchema = z
   .object({ page: z.coerce.number().int().min(1).max(10000).default(1) })
@@ -89,7 +95,32 @@ const reviewSchema = z
 
 @Controller()
 export class TasksController {
-  constructor(@Inject(TasksService) private readonly tasks: TasksService) {}
+  constructor(
+    @Inject(TasksService) private readonly tasks: TasksService,
+    @Inject(TaskPresenceService) private readonly presence: TaskPresenceService,
+  ) {}
+
+  @Get("tasks/:id/presence")
+  @Requires("TASK_READ")
+  @AbusePolicy("taskPresence")
+  @Header("Cache-Control", "private, no-store")
+  viewers(@CurrentUser() user: User, @Param("id", ParseUUIDPipe) id: string) {
+    return this.presence.snapshot(user, id);
+  }
+
+  @Post("tasks/:id/presence")
+  @AbusePolicy("taskPresence")
+  @Requires("TASK_READ")
+  @HttpCode(200)
+  @Header("Cache-Control", "private, no-store")
+  updatePresence(
+    @CurrentUser() user: User,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body(new Validate(taskPresenceInputSchema))
+    input: z.infer<typeof taskPresenceInputSchema>,
+  ) {
+    return this.presence.snapshot(user, id, input);
+  }
 
   @Get("tasks/assignees") @Requires("TASK_ASSIGN") assignees(
     @CurrentUser() user: User,
@@ -142,6 +173,15 @@ export class TasksController {
   ) {
     return this.tasks.cancel(user, id, body.version, body.reason);
   }
+  @Patch("tasks/:id/work-progress") @Requires("TASK_SUBMIT") progressUpdate(
+    @CurrentUser() user: User,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body(new Validate(taskWorkUpdateSchema))
+    body: z.infer<typeof taskWorkUpdateSchema>,
+  ) {
+    return this.tasks.progressUpdate(user, id, body);
+  }
+
   @Post("tasks/:id/submit")
   @HttpCode(200)
   @AbusePolicy("upload")

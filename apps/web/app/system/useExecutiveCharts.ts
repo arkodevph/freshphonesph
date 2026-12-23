@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChartMonths, ExecutiveChartData } from "@freshphones/contracts";
 import { getExecutiveCharts } from "@/lib/api";
 
-export function useExecutiveCharts() {
-  const [months, setMonths] = useState<ChartMonths>(6);
+export function useExecutiveCharts(initialMonths: ChartMonths = 6) {
+  const [months, setMonths] = useState<ChartMonths>(initialMonths);
 
   const [data, setData] = useState<ExecutiveChartData | null>(null);
 

@@ -7,6 +7,7 @@ import type { INestApplication } from "@nestjs/common";
 import { createApp } from "../src/app";
 import { Database } from "../src/database";
 import { hashPassword, tokenHash } from "../src/auth/password";
+import { LegalService } from "../src/legal/legal.service";
 import sharp from "sharp";
 
 const url = process.env.TEST_DATABASE_URL;
@@ -196,6 +197,259 @@ after(async () => {
   if (enforced) {
     await enforced.close();
   }
+});
+
+test("passkeys require a session, staff MFA and current legal acknowledgements", async (t) => {
+  const browser = new Browser();
+
+  async function checkAccess(status: number, target = base) {
+    for (const [path, body] of [
+      ["/auth/passkeys", undefined],
+      ["/auth/passkeys/register/options", {}],
+      ["/auth/passkeys/register/verify", {}],
+      ["/auth/passkeys/rename", {}],
+      ["/auth/passkeys/delete", {}],
+    ] as const) {
+      assert.equal(
+        (await browser.call(path, body, target)).status,
+        status,
+        path,
+      );
+    }
+  }
+
+  await checkAccess(401);
+
+  await browser.login(identity, enforcedBase);
+
+  await checkAccess(412, enforcedBase);
+
+  await browser.login();
+
+  t.mock.method(app.get(LegalService), "hasPending", async () => {
+    return true;
+  });
+
+  await checkAccess(428);
+});
+
+test("passkey registration rejects malformed bodies before consuming the challenge", async () => {
+  const browser = new Browser();
+
+  await browser.login();
+
+  const options = await browser.call("/auth/passkeys/register/options", {});
+
+  assert.equal(options.status, 200);
+
+  const { challenge } = await options.json();
+
+  assert.ok(challenge);
+
+  const path = "/auth/passkeys/register/verify";
+
+  const response = {
+    id: "abcd",
+    rawId: "abcd",
+    type: "public-key",
+    response: { clientDataJSON: "abcd", attestationObject: "abcd" },
+    clientExtensionResults: {},
+  };
+
+  for (const body of [
+    { response: {} },
+    { response: { ...response, response: {} } },
+    { response, createSession: true },
+    { response, userId: randomUUID() },
+    { response, name: "   " },
+  ]) {
+    const result = await browser.call(path, body);
+
+    assert.equal(result.status, 400);
+  }
+
+  assert.equal(
+    await db.authVerification.count({
+      where: { value: { contains: challenge } },
+    }),
+    1,
+  );
+
+  const other = new Browser();
+
+  await other.login();
+
+  const missing = await other.call(path, { response });
+
+  assert.equal(missing.status, 400);
+
+  assert.match((await missing.json()).message, /challenge/i);
+});
+
+test("passkeys list only the signed-in user's metadata, newest first", async () => {
+  const owner = await person();
+
+  const other = await person();
+
+  const browser = new Browser();
+
+  await browser.login(owner);
+
+  const empty = await browser.call("/auth/passkeys");
+
+  assert.equal(empty.status, 200);
+
+  assert.deepEqual(await empty.json(), []);
+
+  const older = {
+    id: randomUUID(),
+    name: null,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  };
+
+  const newer = {
+    id: randomUUID(),
+    name: "Phone",
+    createdAt: "2026-02-01T00:00:00.000Z",
+  };
+
+  await db.authPasskey.createMany({
+    data: [
+      { ...older, userId: owner.id },
+      { ...newer, userId: owner.id },
+      { ...newer, id: randomUUID(), userId: other.id },
+    ].map((key) => {
+      return {
+        ...key,
+        credentialID: randomUUID(),
+        publicKey: "test-key",
+        counter: 0,
+        deviceType: "singleDevice",
+        backedUp: false,
+      };
+    }),
+  });
+
+  const response = await browser.call(`/auth/passkeys?userId=${other.id}`);
+
+  assert.equal(response.status, 200);
+
+  assert.deepEqual(await response.json(), [newer, older]);
+});
+
+test("passkey changes are scoped to the session owner and audited", async () => {
+  const owner = await person();
+
+  const browser = new Browser();
+
+  const other = new Browser();
+
+  await browser.login(owner);
+
+  await other.login();
+
+  const { id } = await db.authPasskey.create({
+    data: {
+      userId: owner.id,
+      name: "Phone",
+      credentialID: randomUUID(),
+      publicKey: "test",
+      counter: 0,
+      deviceType: "singleDevice",
+      backedUp: false,
+    },
+  });
+
+  const rename = "/auth/passkeys/rename";
+
+  const remove = "/auth/passkeys/delete";
+
+  const edit = { id, name: "  Work phone  " };
+
+  assert.equal((await other.call(rename, edit)).status, 404);
+
+  assert.equal((await other.call(remove, { id })).status, 404);
+
+  assert.equal((await browser.call(rename, { id, name: "  " })).status, 400);
+
+  assert.equal(
+    (await browser.call(remove, { id, userId: owner.id })).status,
+    400,
+  );
+
+  assert.equal((await browser.call(rename, edit)).status, 200);
+
+  assert.equal(
+    (await db.authPasskey.findUniqueOrThrow({ where: { id } })).name,
+    "Work phone",
+  );
+
+  assert.equal((await browser.call(remove, { id })).status, 200);
+
+  assert.equal((await browser.call(remove, { id })).status, 404);
+
+  assert.equal(await db.authPasskey.count({ where: { id } }), 0);
+
+  assert.equal(
+    await db.auditEntry.count({
+      where: {
+        actorId: owner.id,
+        action: { in: ["passkey.renamed", "passkey.deleted"] },
+      },
+    }),
+    2,
+  );
+});
+
+test("passkey login issues a single-use anonymous challenge without accepting an account id", async () => {
+  const browser = new Browser();
+
+  const start = "/auth/passkeys/login/options";
+
+  const finish = "/auth/passkeys/login/verify";
+
+  assert.equal(
+    (await browser.call(start, { userId: identity.id })).status,
+    400,
+  );
+
+  const options = await browser.call(start, {});
+
+  assert.equal(options.status, 200);
+
+  const data = await options.json();
+
+  assert.ok(data.challenge);
+
+  assert.equal(data.userVerification, "required");
+
+  assert.equal(data.allowCredentials?.length ?? 0, 0);
+
+  assert.match(options.headers.get("set-cookie")!, /HttpOnly/i);
+
+  const response = {
+    id: "abcd",
+    rawId: "abcd",
+    type: "public-key",
+    response: {
+      clientDataJSON: "abcd",
+      authenticatorData: "abcd",
+      signature: "abcd",
+    },
+  };
+
+  assert.equal((await browser.call(finish, { response: {} })).status, 400);
+
+  assert.equal(
+    (await browser.call(finish, { response, userId: identity.id })).status,
+    400,
+  );
+
+  assert.equal((await browser.call(finish, { response })).status, 401);
+
+  assert.equal((await browser.call(finish, { response })).status, 400);
+
+  assert.equal((await browser.call("/auth/me")).status, 401);
 });
 
 test("credentials preserve account IDs and hashes, signed HTTP-only cookies replace JWTs, and CSRF/logout are enforced", async () => {

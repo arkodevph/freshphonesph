@@ -45,8 +45,8 @@ export default function SupportCasesTable({
   openCase,
 }: Props) {
   return (
-    <div className="glass overflow-x-auto rounded-3xl p-5">
-      <table className="w-full min-w-[1000px] text-left text-sm">
+    <div className="glass relative overflow-x-auto rounded-3xl p-5">
+      <table className="w-full text-left text-sm">
         <thead className="text-xs uppercase tracking-wide text-ink-soft">
           <tr className="border-b border-white/60">
             {[

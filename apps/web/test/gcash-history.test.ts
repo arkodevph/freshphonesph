@@ -161,7 +161,7 @@ test("queue filters are encoded and CEO/Finance never gain PDF review or financi
     page: 1,
   });
 
-  assert.equal(rolePermissions.CEO.includes("GCASH_HISTORY_READ"), false);
+  assert.equal(rolePermissions.CEO.includes("GCASH_HISTORY_READ"), true);
 
   assert.equal(
     rolePermissions.FINANCE_OFFICER.includes("GCASH_HISTORY_REVIEW"),
@@ -174,18 +174,18 @@ test("queue filters are encoded and CEO/Finance never gain PDF review or financi
 });
 
 test("GCash workspace follows the current business roles for navigation and direct visits", () => {
-  for (const role of ["BATCH_HANDLER", "RECORDS", "FINANCE_OFFICER", "COO"]) {
-    assert.equal(canOpenWorkspace(role, "/system/gcash-history"), true, role);
-  }
-
   for (const role of [
     "CEO",
     "OWNER",
-    "CUSTOMER",
-    "BATCH_MANAGER",
-    "AGENT",
-    "CSR",
+    "BATCH_HANDLER",
+    "RECORDS",
+    "FINANCE_OFFICER",
+    "COO",
   ]) {
+    assert.equal(canOpenWorkspace(role, "/system/gcash-history"), true, role);
+  }
+
+  for (const role of ["CUSTOMER", "BATCH_MANAGER", "AGENT", "CSR"]) {
     assert.equal(canOpenWorkspace(role, "/system/gcash-history"), false, role);
   }
 

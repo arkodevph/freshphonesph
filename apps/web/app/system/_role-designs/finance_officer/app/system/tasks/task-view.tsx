@@ -20,6 +20,7 @@ export type Task = {
   deadline: string;
   status: Status;
   report: string;
+  workProgress?: import("@freshphones/contracts").TaskWorkProgress | null;
   submittedAt: string | null;
   lateFlag: boolean | null;
   attachment: { fileName: string; size: number } | null;

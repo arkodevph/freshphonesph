@@ -6,6 +6,7 @@ import { canOpenWorkspace } from "@/lib/workspace-access";
 import { availableRoute } from "@/lib/backend";
 import { PRESENTATION_MODE } from "@/lib/presentation";
 import {
+  ArrowRightUp,
   Box,
   UserCircle,
   Wallet,
@@ -111,8 +112,6 @@ export default function CooDashboardLayout({
     })
     .slice(0, 4);
 
-  const firstName = me.full_name.trim().split(/\s+/)[0];
-
   return (
     <div
       className={styles.dashboard}
@@ -121,11 +120,16 @@ export default function CooDashboardLayout({
     >
       <header className={styles.heading}>
         <div>
-          <h2>{firstName ? `Hello, ${firstName}.` : "Hello."}</h2>
+          <h2>Operations overview</h2>
         </div>
         <div className={styles.headingActions}>
           {PRESENTATION_MODE && (
             <span className={styles.sample}>Sample data</span>
+          )}
+          {canOpenWorkspace(me.role, "/system/reports", me.permissions) && (
+            <Link href="/system/reports" className={styles.reportLink}>
+              <FileText /> Company reports
+            </Link>
           )}
           {canOpenWorkspace(me.role, "/system/payments", me.permissions) && (
             <Link href="/system/payments" className={styles.primaryAction}>
@@ -136,18 +140,17 @@ export default function CooDashboardLayout({
         </div>
       </header>
       <div className={styles.overview}>
+        {can(me, "REPORT_VIEW") && <CooCollections loading={loading} />}
         <CooSummary
           summary={summary}
           error={error}
           pending={pending}
           refresh={refresh}
-          reports={canOpenWorkspace(me.role, "/system/reports", me.permissions)}
         />
-        {can(me, "REPORT_VIEW") && <CooCollections loading={loading} />}
       </div>
       <div className={styles.workArea}>
-        {customerWork && <CooFollowUps me={me} loading={loading} />}
         {taskAccess && <CooTasks loading={loading} />}
+        {customerWork && <CooFollowUps me={me} loading={loading} />}
       </div>
       <section
         className={`${styles.panel} ${styles.toolsPanel}`}
@@ -156,9 +159,7 @@ export default function CooDashboardLayout({
         <header className={styles.panelHeader}>
           <div>
             <h3 id="staff-shortcuts-title">Your workspaces</h3>
-            <p>The tools your team uses every day.</p>
           </div>
-          <span className={styles.toolsNote}>Quick access</span>
         </header>
         <nav className={styles.shortcuts} aria-label="Dashboard shortcuts">
           {links.map(({ href, label, detail, icon: Icon }) => {
@@ -171,6 +172,7 @@ export default function CooDashboardLayout({
                   <strong>{label}</strong>
                   <small>{detail}</small>
                 </span>
+                <ArrowRightUp />
               </Link>
             );
           })}

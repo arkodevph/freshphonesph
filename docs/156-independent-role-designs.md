@@ -10,7 +10,12 @@ For example, edit these independently:
 
 - COO Payments: `_role-designs/coo/app/system/payments/`
 - Finance Payments: `_role-designs/finance_officer/app/system/payments/`
-- Role theme and dialogs: `_role-designs/<role>/workspace.css`
+- Role theme and overrides in `_role-designs/<role>/workspace.css`
+
+Shared shell controls and dialog defaults live in `_role-designs/workspace-base.css`.
+`workspaces.css` loads these defaults first so each role can override them.
+Payment pickers share search behavior through `usePaymentClientSearch` and
+keep their role-specific markup and keyboard interactions.
 
 These are editable source files. Builds do not regenerate them or synchronize
 them with another role. The existing COO page design supplies the initial

@@ -398,7 +398,7 @@ export function CustomerSecuritySettings({
       </div>
       <p>
         <Link className={styles.settingsLink} href="/security">
-          Manage two-factor authentication and sessions{" "}
+          Manage passkeys, two-factor authentication and sessions{" "}
           <ArrowRight aria-hidden="true" />
         </Link>
       </p>

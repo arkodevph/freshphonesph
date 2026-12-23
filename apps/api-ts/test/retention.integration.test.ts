@@ -1055,6 +1055,18 @@ test("inactive employee erasure preserves task facts and disables credentials; u
     },
   });
 
+  await db.authPasskey.create({
+    data: {
+      userId: employee.id,
+      name: "Personal phone",
+      credentialID: randomUUID(),
+      publicKey: "test-key",
+      counter: 0,
+      deviceType: "singleDevice",
+      backedUp: false,
+    },
+  });
+
   const stored = await file("employee-report.pdf");
 
   const task = await db.task.create({
@@ -1117,6 +1129,11 @@ test("inactive employee erasure preserves task facts and disables credentials; u
   assert.equal(erased.active, false);
 
   assert.equal(erased.passwordHash, "ERASED");
+
+  assert.equal(
+    await db.authPasskey.count({ where: { userId: employee.id } }),
+    0,
+  );
 
   assert.ok(erased.retentionErasedAt);
 

@@ -1,5 +1,5 @@
 import { assistantAccess } from "../assistant/access";
-import { businessRole, type User } from "@freshphones/contracts";
+import { operationalRole, type User } from "@freshphones/contracts";
 import type { Prisma } from "../generated/prisma/client";
 
 /** Intersect filters with this scope; a requested handler ID never replaces it. */
@@ -13,7 +13,7 @@ export function batchScope(user: User): Prisma.BatchWhereInput {
     return {};
   }
 
-  switch (businessRole(user.role)) {
+  switch (operationalRole(user.role)) {
     case "SYSTEM_ADMIN":
     case "COO":
     case "RECORDS":
@@ -79,7 +79,7 @@ export function staffScope(
   const role =
     assistantAccess(user, "TASK_READ") || assistantAccess(user, "TASK_ASSIGN")
       ? "COO"
-      : businessRole(user.role);
+      : operationalRole(user.role);
 
   const businessStaff = {
     active: true,
@@ -130,7 +130,7 @@ export function taskScope(
   const role =
     assistantAccess(user, "TASK_READ") || assistantAccess(user, "TASK_ASSIGN")
       ? "COO"
-      : businessRole(user.role);
+      : operationalRole(user.role);
 
   if (role === "SYSTEM_ADMIN") {
     return { assignee: { role: { notIn: ["CEO", "CUSTOMER"] } } };
@@ -158,4 +158,58 @@ export function taskScope(
   }
 
   return { assigneeId: user.id };
+}
+
+// Inverse of taskScope for a single assignee. Intersect with active staff,
+// TASK_READ and the private KPI rule before exposing presence.
+export function taskViewerScope(assignee: {
+  id: string;
+  role: User["role"];
+  active: boolean;
+  supervisorId: string | null;
+  supervisor: { active: boolean; supervisorId: string | null } | null;
+}): Prisma.UserWhereInput {
+  if (["CEO", "CUSTOMER"].includes(assignee.role)) return { id: { in: [] } };
+  const viewers: Prisma.UserWhereInput[] = [
+    { id: assignee.id },
+    { role: "SYSTEM_ADMIN" },
+  ];
+  if (assignee.role !== "SYSTEM_ADMIN") {
+    viewers.push(
+      { role: { in: ["CEO", "OWNER", "COO"] } },
+      { role: "HR_PAYROLL", hrConfidentialAccess: true },
+    );
+  }
+  if (assignee.active && assignee.role !== "SYSTEM_ADMIN") {
+    const managers = ["BATCH_MANAGER", "GENERAL_MANAGER"] as User["role"][];
+    viewers.push({
+      role: { in: managers },
+      managedBatches: { some: { handlerId: assignee.id } },
+    });
+    if (assignee.supervisorId) {
+      viewers.push({
+        id: assignee.supervisorId,
+        role: {
+          in: [
+            ...managers,
+            "OPERATIONS_COORDINATOR",
+            ...(assignee.role === "AGENT" ? ["PIONEER_AGENT" as const] : []),
+          ],
+        },
+      });
+    }
+    if (assignee.supervisor?.active && assignee.supervisor.supervisorId) {
+      viewers.push({
+        id: assignee.supervisor.supervisorId,
+        role: "OPERATIONS_COORDINATOR",
+      });
+    }
+  }
+  if (
+    assignee.active &&
+    ["RECORDS", "FINANCE_OFFICER"].includes(assignee.role)
+  ) {
+    viewers.push({ role: assignee.role });
+  }
+  return { OR: viewers };
 }

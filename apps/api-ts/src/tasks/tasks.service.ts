@@ -1,6 +1,10 @@
 import { replayCooWrite } from "../coo-security/request-replay";
 import { staffScope, taskScope } from "../records/scope";
-import { businessRole } from "@freshphones/contracts";
+import {
+  businessRole,
+  type taskWorkUpdateSchema,
+} from "@freshphones/contracts";
+import type { z } from "zod";
 import {
   BadRequestException,
   ConflictException,
@@ -56,6 +60,15 @@ function view(row: TaskRow, showReview: boolean) {
     cancelledAt: row.cancelledAt?.toISOString() ?? null,
     cancellationReason: row.cancellationReason,
     report: row.report,
+    workProgress: row.progressUpdatedAt
+      ? {
+          note: row.progressNote,
+          percent: row.progressPercent,
+          blocker: row.progressBlocker,
+          workUrl: row.progressWorkUrl,
+          updatedAt: row.progressUpdatedAt.toISOString(),
+        }
+      : null,
     submittedAt: row.submittedAt?.toISOString() ?? null,
     lateFlag: row.lateFlag,
     attachment: row.attachment
@@ -100,7 +113,13 @@ export class TasksService {
       businessRole(user.role) === "KPI_OFFICER" &&
       row.assigneeId !== user.id
     ) {
-      return { ...result, instructions: "", report: "", attachment: null };
+      return {
+        ...result,
+        instructions: "",
+        report: "",
+        attachment: null,
+        workProgress: null,
+      };
     }
 
     return result;
@@ -471,7 +490,16 @@ export class TasksService {
         data: {
           ...fields,
           deadline,
-          ...(reassigned ? { status: "TODO" as const } : {}),
+          ...(reassigned
+            ? {
+                status: "TODO" as const,
+                progressNote: "",
+                progressPercent: null,
+                progressBlocker: "",
+                progressWorkUrl: "",
+                progressUpdatedAt: null,
+              }
+            : {}),
           ...(reassigned || deadline.getTime() !== before.deadline.getTime()
             ? { assignmentRevision: { increment: 1 } }
             : {}),
@@ -589,6 +617,90 @@ export class TasksService {
       );
 
       return this.taskView(actor, row);
+    });
+  }
+
+  async progressUpdate(
+    user: User,
+    id: string,
+    input: z.infer<typeof taskWorkUpdateSchema>,
+  ) {
+    return this.write(user, async (tx, current) => {
+      if (!allowed(current, "TASK_SUBMIT")) {
+        throw new ForbiddenException(
+          "Your task submission access has changed.",
+        );
+      }
+
+      const before = await tx.task.findFirst({
+        where: { id, assigneeId: user.id },
+      });
+
+      if (!before) {
+        throw new NotFoundException("Task not found.");
+      }
+
+      if (
+        before.version !== input.version ||
+        !["TODO", "IN_PROGRESS"].includes(before.status)
+      ) {
+        throw new ConflictException(
+          "Task changed. Load the latest task before sharing an update.",
+        );
+      }
+
+      const changed = await tx.task.updateMany({
+        where: {
+          id,
+          version: input.version,
+          assigneeId: user.id,
+          status: before.status,
+        },
+        data: {
+          progressNote: input.note,
+          progressPercent: input.percent,
+          progressBlocker: input.blocker,
+          progressWorkUrl: input.workUrl,
+          progressUpdatedAt: new Date(),
+          status: "IN_PROGRESS",
+          version: { increment: 1 },
+        },
+      });
+
+      if (!changed.count) {
+        throw new ConflictException(
+          "Task changed. Load the latest task before sharing an update.",
+        );
+      }
+
+      const row = await tx.task.findUniqueOrThrow({
+        where: { id },
+        include: taskInclude,
+      });
+
+      await this.record(
+        tx,
+        user.id,
+        id,
+        "task.work_progress_shared",
+        {
+          note: before.progressNote,
+          percent: before.progressPercent,
+          blocker: before.progressBlocker,
+          workUrl: before.progressWorkUrl,
+          version: before.version,
+        },
+        {
+          note: row.progressNote,
+          percent: row.progressPercent,
+          blocker: row.progressBlocker,
+          workUrl: row.progressWorkUrl,
+          updatedAt: row.progressUpdatedAt,
+          version: row.version,
+        },
+      );
+
+      return this.taskView({ ...user, ...current }, row);
     });
   }
 

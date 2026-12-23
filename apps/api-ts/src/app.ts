@@ -1,3 +1,5 @@
+import { MessagingGroupsController } from "./messaging/groups.controller";
+import { MessagingGroupsService } from "./messaging/groups.service";
 import { MessagingController } from "./messaging/messaging.controller";
 import { MessagingService } from "./messaging/messaging.service";
 import { RecordsOverviewController } from "./records/records-overview.controller";
@@ -84,6 +86,7 @@ import { CustomerWorkController } from "./portal/customer-work.controller";
 import { CustomerWorkService } from "./portal/customer-work.service";
 import { TasksController } from "./tasks/tasks.controller";
 import { TasksService } from "./tasks/tasks.service";
+import { TaskPresenceService } from "./tasks/task-presence.service";
 import { HrActionsController } from "./hr-actions/hr-actions.controller";
 import { HrActionsService } from "./hr-actions/hr-actions.service";
 import { LegalController } from "./legal/legal.controller";
@@ -108,6 +111,7 @@ import { SupportController as OperationsSupportController } from "./support/supp
 import { SupportService as OperationsSupportService } from "./support/support.service";
 import { WorkController } from "./work/work.controller";
 import { WorkService } from "./work/work.service";
+import { PaymentRepository } from "./finance/payment.repository";
 
 @Controller("health")
 @AbusePolicy("health")
@@ -151,6 +155,7 @@ export async function createApp(config: Config = readConfig()) {
       module: AppModule,
       controllers: [
         MessagingController,
+        MessagingGroupsController,
         SubmissionChecklistsController,
         OperationsMonitorController,
         AssistantController,
@@ -192,6 +197,7 @@ export async function createApp(config: Config = readConfig()) {
       ],
       providers: [
         MessagingService,
+        MessagingGroupsService,
         SubmissionChecklistsService,
         OperationsMonitorService,
         AssistantToolsService,
@@ -218,6 +224,7 @@ export async function createApp(config: Config = readConfig()) {
         GcashHistoryService,
         GcashPdfService,
         FinanceService,
+        PaymentRepository,
         FinanceOverviewService,
         FinanceAlertsService,
         ReceiptService,
@@ -230,6 +237,7 @@ export async function createApp(config: Config = readConfig()) {
         DocumentsService,
         CustomerWorkService,
         TasksService,
+        TaskPresenceService,
         HrActionsService,
         PersonnelService,
         StaffAlertsService,

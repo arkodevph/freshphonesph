@@ -341,21 +341,15 @@ export function adjustPayment(
 }
 
 export function listPayments(params: Record<string, string> = {}) {
-  const qs = new URLSearchParams(params).toString();
+  const normalized = new URLSearchParams(params);
 
-  {
-    const normalized = new URLSearchParams(params);
-
-    if (normalized.get("status")) {
-      normalized.set("status", normalized.get("status")!.toUpperCase());
-    }
-
-    return tsRequest<Page<TsPayment>>(`/payments?${normalized}`).then(
-      (page) => {
-        return toPage(page, toPayment);
-      },
-    );
+  if (normalized.get("status")) {
+    normalized.set("status", normalized.get("status")!.toUpperCase());
   }
+
+  return tsRequest<Page<TsPayment>>(`/payments?${normalized}`).then((page) => {
+    return toPage(page, toPayment);
+  });
 }
 
 export function createPayment(body: {
@@ -1837,6 +1831,19 @@ export function updateJob(id: RecordId, body: Partial<JobOpening>) {
       },
     }),
   }).then(toJob);
+}
+
+export function deleteJob(id: RecordId, version?: number) {
+  if (!version) {
+    return Promise.reject(
+      new Error("Refresh this job opening before deleting it."),
+    );
+  }
+
+  return tsRequest<{ id: string }>(
+    `/recruitment/jobs/${id}?version=${version}`,
+    { method: "DELETE" },
+  );
 }
 
 export function listApplicants(params: Record<string, string> = {}) {

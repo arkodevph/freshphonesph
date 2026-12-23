@@ -29,7 +29,7 @@ export function enrollmentAlertRows(userId: string) {
         THEN 'enrollment:' || e.id::text || ':' || u.id::text
         ELSE 'enrollment-review:' || e.id::text END
     WHERE (e.status = 'PENDING' AND e."submittedById" <> u.id
-      AND (u.role IN ('SYSTEM_ADMIN', 'COO')
+      AND (u.role IN ('SYSTEM_ADMIN', 'CEO', 'OWNER', 'COO')
         OR (u.role IN ('BATCH_MANAGER', 'GENERAL_MANAGER') AND b."managerId" = u.id)))
       OR (e.status IN ('APPROVED', 'REJECTED') AND u.role = 'AGENT' AND e."submittedById" = u.id)
   `;
@@ -72,7 +72,7 @@ export function notificationVisibilitySql(userId: string) {
         JOIN "Batch" b ON b.id=c."batchId" JOIN "User" u ON u.id=${userId}::uuid AND u.active
         LEFT JOIN "Agent" a ON a.id=b."agentId"
         WHERE n.link='/system/withdrawals?request=' || w.id::text AND (
-          u.role IN ('COO','FINANCE_OFFICER','SYSTEM_ADMIN')
+          u.role IN ('CEO', 'OWNER', 'COO','FINANCE_OFFICER','SYSTEM_ADMIN')
           OR (u.role IN ('BATCH_MANAGER','GENERAL_MANAGER') AND b."managerId"=u.id)
           OR (u.role='AGENT' AND a.active AND u."agentProfileId"=a.id)
         )

@@ -5,6 +5,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  type OnModuleDestroy,
 } from "@nestjs/common";
 import type {
   StaffConversation,
@@ -14,6 +15,9 @@ import type {
 import { Database } from "../database";
 import type { Prisma } from "../generated/prisma/client";
 import { randomUUID } from "node:crypto";
+import { CONFIG, type Config } from "../config";
+import { namespace, redisConnection } from "../redis/connection";
+import type { Redis } from "ioredis";
 
 const personSelect = {
   id: true,
@@ -50,8 +54,90 @@ type ConversationRow = Prisma.StaffConversationGetPayload<{
 }>;
 
 @Injectable()
-export class MessagingService {
-  constructor(@Inject(Database) private readonly db: Database) {}
+export class MessagingService implements OnModuleDestroy {
+  private presence?: Redis;
+
+  constructor(
+    @Inject(Database) private readonly db: Database,
+    @Inject(CONFIG) private readonly config: Config,
+  ) {}
+
+  onModuleDestroy() {
+    this.presence?.disconnect();
+  }
+
+  async heartbeat(user: User) {
+    await this.staff(user);
+
+    const now = new Date();
+
+    await this.db.user.updateMany({
+      where: {
+        id: user.id,
+        active: true,
+        role: { not: "CUSTOMER" },
+        OR: [
+          { lastActiveAt: null },
+          { lastActiveAt: { lt: new Date(now.getTime() - 20000) } },
+        ],
+      },
+      data: { lastActiveAt: now },
+    });
+
+    return { ok: true };
+  }
+
+  async colleaguePresence(user: User, id: string) {
+    const row = await this.conversation(user, id);
+
+    if (!(await this.access(user, row)).canSend) {
+      return { online: null, lastActiveAt: null };
+    }
+
+    const colleague = await this.db.user.findUnique({
+      where: { id: row.aId === user.id ? row.bId : row.aId },
+      select: { lastActiveAt: true, active: true, role: true },
+    });
+
+    const lastActiveAt =
+      colleague?.active && colleague.role !== "CUSTOMER"
+        ? colleague.lastActiveAt
+        : null;
+
+    return {
+      online: lastActiveAt ? Date.now() - lastActiveAt.getTime() < 60000 : null,
+      lastActiveAt: lastActiveAt?.toISOString() ?? null,
+    };
+  }
+
+  async typing(user: User, id: string, active?: boolean) {
+    const row = await this.conversation(user, id);
+
+    if (!(await this.access(user, row)).canSend || !this.config.REDIS_URL) {
+      return { typing: false };
+    }
+
+    this.presence ??= redisConnection(this.config);
+
+    const prefix = `${namespace(this.config)}:typing:${id}:`;
+
+    try {
+      if (active !== undefined) {
+        if (active) {
+          await this.presence.set(prefix + user.id, "1", "EX", 6);
+        } else {
+          await this.presence.del(prefix + user.id);
+        }
+      }
+
+      const colleague = row.aId === user.id ? row.bId : row.aId;
+
+      return { typing: (await this.presence.exists(prefix + colleague)) === 1 };
+    } catch {
+      // Presence is best effort; it must never prevent sending a message.
+      return { typing: false };
+    }
+  }
 
   private async staff(user: User, db: Prisma.TransactionClient = this.db) {
     const actor = await db.user.findUnique({
@@ -155,7 +241,7 @@ export class MessagingService {
         accessState: "BLOCKED",
         OR: [{ aId: user.id }, { bId: user.id }],
       },
-      select: { aId: true, bId: true },
+      select: { id: true, aId: true, bId: true, blockedBy: true },
     });
 
     const tasks = await this.db.task.findMany({
@@ -174,7 +260,7 @@ export class MessagingService {
           return r.aId === person.id || r.bId === person.id;
         });
 
-        const blocked = blocks.some((r) => {
+        const blocked = blocks.find((r) => {
           return r.aId === person.id || r.bId === person.id;
         });
 
@@ -182,9 +268,9 @@ export class MessagingService {
           !blocked &&
           (row
             ? (await this.access(user, row)).canSend ||
-              (actor.role === "CEO" &&
+              (["CEO", "COO"].includes(actor.role) &&
                 !["BLOCKED", "REVOKED", "DECLINED"].includes(row.accessState))
-            : actor.role === "CEO" ||
+            : ["CEO", "COO"].includes(actor.role) ||
               (person.role !== "CEO" &&
                 (actor.supervisorId === person.id ||
                   person.supervisorId === actor.id)));
@@ -192,19 +278,26 @@ export class MessagingService {
         return {
           ...this.person(person),
           canStart,
-          tasks:
-            blocked || actor.role === "CEO" || person.role === "CEO"
-              ? []
-              : tasks
-                  .filter((task) => {
-                    return (
-                      task.creatorId === person.id ||
-                      task.assigneeId === person.id
-                    );
-                  })
-                  .map(({ id, title }) => {
-                    return { id, title };
-                  }),
+          ...(blocked
+            ? {
+                blockedConversation: {
+                  id: blocked.id,
+                  byMe: blocked.blockedBy === user.id,
+                },
+              }
+            : {}),
+          tasks: blocked
+            ? []
+            : tasks
+                .filter((task) => {
+                  return (
+                    task.creatorId === person.id ||
+                    task.assigneeId === person.id
+                  );
+                })
+                .map(({ id, title }) => {
+                  return { id, title };
+                }),
         };
       }),
     );
@@ -257,23 +350,20 @@ export class MessagingService {
         }
 
         // Context access expires on reassignment or closure; it never grants general DMs.
-        canSend =
-          row.a.role !== "CEO" &&
-          row.b.role !== "CEO" &&
-          Boolean(
-            await db.task.findFirst({
-              where: {
-                id: row.taskId,
-                cancelledAt: null,
-                status: { in: ["TODO", "IN_PROGRESS", "SUBMITTED"] },
-                OR: [
-                  { creatorId: row.aId, assigneeId: row.bId },
-                  { creatorId: row.bId, assigneeId: row.aId },
-                ],
-              },
-              select: { id: true },
-            }),
-          );
+        canSend = Boolean(
+          await db.task.findFirst({
+            where: {
+              id: row.taskId,
+              cancelledAt: null,
+              status: { in: ["TODO", "IN_PROGRESS", "SUBMITTED"] },
+              OR: [
+                { creatorId: row.aId, assigneeId: row.bId },
+                { creatorId: row.bId, assigneeId: row.aId },
+              ],
+            },
+            select: { id: true },
+          }),
+        );
       } else if (["ACCEPTED", "INVITED"].includes(row.accessState)) {
         // User.version includes name/avatar edits; consent is bound to roles.
         canSend = row.aRole === row.a.role && row.bRole === row.b.role;
@@ -334,7 +424,7 @@ export class MessagingService {
 
       const actor = await tx.user.findUniqueOrThrow({ where: { id: user.id } });
 
-      if (!task || actor.role === "CEO" || recipient.role === "CEO") {
+      if (!task) {
         throw new ForbiddenException("An active assigned task is required.");
       }
     }
@@ -569,15 +659,22 @@ export class MessagingService {
       const actor = row.aId === user.id ? row.a : row.b;
 
       if (
-        actor.role === "CEO" &&
+        ["CEO", "COO"].includes(actor.role) &&
         !taskId &&
         (await this.access(user, row, tx)).state !== "BLOCKED" &&
         !["REVOKED", "DECLINED"].includes(row.accessState)
       ) {
-        await this.record(tx, user.id, row, "INVITED", {
-          requestedBy: user.id,
-          reason: "CEO invitation",
-        });
+        if (
+          row.accessState !== "INVITED" ||
+          row.requestedBy !== user.id ||
+          row.aRole !== row.a.role ||
+          row.bRole !== row.b.role
+        ) {
+          await this.record(tx, user.id, row, "INVITED", {
+            requestedBy: user.id,
+            reason: `${actor.role} invitation`,
+          });
+        }
       } else if (!(await this.access(user, row, tx)).canSend) {
         throw new ForbiddenException(
           "Request messaging access before starting this conversation.",

@@ -34,7 +34,9 @@ export default function MessagingAccessPanel({
             : access.canSend
               ? "Messaging allowed"
               : access.state === "BLOCKED"
-                ? "Messaging blocked"
+                ? access.blockedByMe
+                  ? "You blocked this conversation."
+                  : "This colleague blocked messaging. Only they can unblock it."
                 : "Messaging access required"}
       </div>
       {pending && <p>{access.reason}</p>}
@@ -42,6 +44,7 @@ export default function MessagingAccessPanel({
         {pending && access.incoming && (
           <>
             <button
+              className={styles.primary}
               disabled={busy}
               onClick={() => {
                 return void onDecide("accept");
@@ -81,6 +84,7 @@ export default function MessagingAccessPanel({
         )}
         {access.blockedByMe && (
           <button
+            className={styles.primary}
             disabled={busy}
             onClick={() => {
               return void onDecide("unblock");

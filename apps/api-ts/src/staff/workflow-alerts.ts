@@ -68,7 +68,7 @@ export function workflowAlertRows(user: User, now: Date) {
     LEFT JOIN LATERAL (SELECT s."uploadedById" FROM "GcashHistorySubmission" s
       WHERE o.source = 'STATEMENT' AND s."historyId" = o.id ORDER BY s.revision DESC LIMIT 1) submission ON TRUE
     WHERE ${responsible}
-      OR u.role IN ('COO', 'SYSTEM_ADMIN', 'OPERATIONS_COORDINATOR')
+      OR u.role IN ('CEO', 'OWNER', 'COO', 'SYSTEM_ADMIN', 'OPERATIONS_COORDINATOR')
       OR (o.stage = 'FINANCE' AND u.role = 'FINANCE_OFFICER')
       OR (o.stage = 'COMPLETE' AND b."handlerId" = u.id AND u.role IN ('BATCH_HANDLER', 'CORE_HANDLER'))
   ) SELECT a.id, NULL::uuid AS "paymentId", NULL::uuid AS "caseId", NULL::uuid AS "accountId",

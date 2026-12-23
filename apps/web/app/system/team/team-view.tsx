@@ -17,7 +17,7 @@ export const EMPTY_FORM = {
 
 export const roleDescriptions: Record<string, string> = {
   system_admin: "Technical administration; Finance alone verifies payments.",
-  ceo: "Business Owner / CEO: company overview and reports only.",
+  ceo: "Business Owner / CEO: COO operational access, company reports and Cloud.",
   batch_manager: "Assigned batches, Handlers and enrollment approvals.",
   kpi_officer:
     "Staff targets, factual performance and KPI evaluations; no private payroll files.",

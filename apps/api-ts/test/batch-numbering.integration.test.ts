@@ -463,13 +463,12 @@ test("sequences grow beyond 999, support the full Agent code length, and fail cl
   );
 });
 
-test("roles without batch creation access cannot allocate numbers or read Agent choices", async () => {
+test("scoped roles cannot allocate numbers while CEO and COO can read Agent choices", async () => {
   const representative = await agent("AUTHORIZATION");
 
   const before = await db.batch.count();
 
   for (const role of [
-    "CEO",
     "BATCH_MANAGER",
     "FINANCE_OFFICER",
     "BATCH_HANDLER",
@@ -489,7 +488,7 @@ test("roles without batch creation access cannot allocate numbers or read Agent 
   assert.equal(
     (await request("/records/assignment-options", undefined, "CEO", "GET"))
       .status,
-    403,
+    200,
   );
 
   assert.equal(await db.batch.count(), before);
@@ -499,6 +498,12 @@ test("roles without batch creation access cannot allocate numbers or read Agent 
       where: { agentId: representative.id },
     }),
     null,
+  );
+
+  assert.equal(
+    (await request("/batches", { ...terms, agentId: representative.id }, "CEO"))
+      .status,
+    201,
   );
 
   const options = await request(

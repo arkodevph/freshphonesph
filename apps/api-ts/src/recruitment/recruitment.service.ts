@@ -285,6 +285,71 @@ export class RecruitmentService {
     });
   }
 
+  async deleteJob(user: User, id: string, version: number) {
+    return this.write(user, "RECRUITMENT_MANAGE", async (tx) => {
+      const before = await tx.jobOpening.findUnique({ where: { id } });
+
+      if (!before) {
+        throw new NotFoundException("Job opening not found.");
+      }
+
+      if (before.version !== version) {
+        throw new ConflictException(
+          "This job opening changed. Refresh and try again.",
+        );
+      }
+
+      const applicants = await tx.applicant.count({ where: { jobId: id } });
+
+      if (applicants > 0) {
+        throw new ConflictException(
+          "This job opening has applicants and cannot be deleted. Close the role instead.",
+        );
+      }
+
+      let deleted: { count: number };
+
+      try {
+        deleted = await tx.jobOpening.deleteMany({
+          where: { id, version },
+        });
+      } catch (error) {
+        if (
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === "P2003"
+        ) {
+          throw new ConflictException(
+            "This job opening has applicants and cannot be deleted. Close the role instead.",
+          );
+        }
+
+        throw error;
+      }
+
+      if (!deleted.count) {
+        throw new ConflictException(
+          "This job opening changed. Refresh and try again.",
+        );
+      }
+
+      await tx.auditEntry.create({
+        data: {
+          actorId: user.id,
+          action: "job.deleted",
+          entity: "job_opening",
+          recordId: id,
+          before: json(before),
+        },
+      });
+
+      await tx.changeEvent.create({
+        data: { entity: "job_opening", recordId: id },
+      });
+
+      return { id };
+    });
+  }
+
   async applicants(
     user: User,
     query: z.infer<typeof applicantListQuerySchema>,

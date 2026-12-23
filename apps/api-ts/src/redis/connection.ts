@@ -14,7 +14,11 @@ export const heartbeatKey = (config: Config) => {
 };
 
 /** Producers fail quickly; consumers reconnect indefinitely. Never log connection URLs/errors. */
-export function redisConnection(config: Config, consumer = false) {
+export function redisConnection(
+  config: Config,
+  consumer = false,
+  commandTimeout?: number,
+) {
   if (!config.REDIS_URL) {
     throw new Error("Configure REDIS_URL to run Redis services.");
   }
@@ -23,6 +27,11 @@ export function redisConnection(config: Config, consumer = false) {
     maxRetriesPerRequest: consumer ? null : 1,
     enableOfflineQueue: consumer,
     connectTimeout: 3000,
+    ...(commandTimeout && {
+      commandTimeout,
+      socketTimeout: commandTimeout * 2,
+      autoResendUnfulfilledCommands: false,
+    }),
     retryStrategy: (times) => {
       return Math.min(times * 250, 3000);
     },

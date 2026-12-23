@@ -136,7 +136,7 @@ export default function TeamDashboard() {
 
   const managedActive = accessDraft?.active ?? managed?.status === "active";
 
-  const hrEligible = ["hr_payroll", "coo"].includes(managedRole);
+  const hrEligible = ["ceo", "hr_payroll", "coo"].includes(managedRole);
 
   const managedHrAccess =
     hrEligible &&

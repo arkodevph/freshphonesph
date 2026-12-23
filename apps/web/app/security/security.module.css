@@ -558,3 +558,10 @@
     transition: none;
   }
 }
+
+.sessions .passkeyRow {
+  flex-wrap: wrap;
+}
+.passkeyWarning {
+  overflow-wrap: anywhere;
+}

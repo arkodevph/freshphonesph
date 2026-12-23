@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Inject,
   Param,
@@ -19,6 +20,7 @@ import {
   applicantSchema,
   applicantUpdateSchema,
   jobOpeningSchema,
+  jobOpeningDeleteSchema,
   jobOpeningUpdateSchema,
   listQuerySchema,
   jobOpeningListQuerySchema,
@@ -102,6 +104,15 @@ export class RecruitmentController {
     body: z.infer<typeof jobOpeningUpdateSchema>,
   ) {
     return this.recruitment.updateJob(user, id, body.record, body.version);
+  }
+
+  @Delete("recruitment/jobs/:id") @Requires("RECRUITMENT_MANAGE") deleteJob(
+    @CurrentUser() user: User,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Query(new Validate(jobOpeningDeleteSchema))
+    query: z.infer<typeof jobOpeningDeleteSchema>,
+  ) {
+    return this.recruitment.deleteJob(user, id, query.version);
   }
 
   @Get("recruitment/applicants")

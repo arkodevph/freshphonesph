@@ -38,7 +38,6 @@ function CooTasksView({
               </span>
             )}
           </h3>
-          <p>To do and in progress</p>
         </div>
         <Link href="/system/tasks" className={styles.textLink}>
           View all
@@ -96,7 +95,10 @@ function CooTasksView({
                       </time>
                     </small>
                   </span>
-                  <span className={styles.status}>
+                  <span
+                    className={styles.status}
+                    data-progress={task.status === "IN_PROGRESS"}
+                  >
                     {task.status === "IN_PROGRESS" ? "In progress" : "To do"}
                   </span>
                 </Link>
