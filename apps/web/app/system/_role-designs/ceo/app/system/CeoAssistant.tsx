@@ -446,7 +446,7 @@ export default function CeoAssistant({
           ) : (
             <div className={styles.welcome}>
               <span className={styles.assistantMark}>
-                <CloudMark />
+                <CloudMark interactive />
               </span>
               <h2>What’s on your mind?</h2>
             </div>
