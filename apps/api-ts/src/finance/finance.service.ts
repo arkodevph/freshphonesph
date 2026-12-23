@@ -42,11 +42,8 @@ import {
   paymentReadEvidence,
   type PaymentReadEvidence,
 } from "./payment-read-evidence";
-import {
-  financePaymentFrom,
-  financePaymentWhere,
-  financePaymentOrder,
-} from "./finance-workspace-query";
+
+import { PaymentRepository } from "./payment.repository";
 
 const pageSize = 20;
 
@@ -140,6 +137,8 @@ export class FinanceService {
     @Inject(Database) private readonly db: Database,
     @Inject(PrivateStorageService)
     private readonly storage: PrivateStorageService,
+    @Inject(PaymentRepository)
+    private readonly paymentsRepository: PaymentRepository,
   ) {}
 
   private async write<T>(
@@ -412,18 +411,15 @@ export class FinanceService {
 
       const financeQuery = { ...query, financeQueue: query.financeQueue };
 
-      const predicate = financePaymentWhere(financeQuery);
 
       return this.db.$transaction(
         async (tx) => {
-          const ids = await tx.$queryRaw<
-            { id: string }[]
-          >`SELECT p.id ${financePaymentFrom} ${predicate}
-          ${financePaymentOrder(financeQuery)} LIMIT ${pageSize} OFFSET ${(query.page - 1) * pageSize}`;
-
-          const [count] = await tx.$queryRaw<
-            { total: bigint }[]
-          >`SELECT COUNT(*) AS total ${financePaymentFrom} ${predicate}`;
+          const { ids, count } =
+            await this.paymentsRepository.findFinanceQueuePage(
+          tx,
+          financeQuery,
+          pageSize,
+      );
 
           const rows = await tx.payment.findMany({
             where: {

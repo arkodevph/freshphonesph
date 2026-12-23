@@ -588,6 +588,27 @@
   color: var(--login-ink);
 }
 
+button.accessLink {
+  cursor: pointer;
+}
+button.accessLink:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+.accountHelp {
+  display: inline-flex;
+  justify-self: center;
+  align-items: center;
+  gap: 6px;
+  color: var(--login-ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+.accountHelp svg {
+  width: 16px;
+  height: 16px;
+}
+
 .accessLink:hover {
   background: #f0f5ff;
 }

@@ -8,15 +8,17 @@ ENV NEXT_PUBLIC_PRESENTATION_MODE=false
 RUN npm install --global pnpm@9.12.0 \
     && npm cache clean --force
 
-COPY package*.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package*.json pnpm-lock.yaml pnpm-workspace.yaml .pnpmfile.cjs ./
 COPY apps/web/package.json ./apps/web/package.json
 COPY packages/contracts/package.json ./packages/contracts/package.json
 
 RUN pnpm --filter @fresh/web... install --frozen-lockfile
 
 COPY tsconfig.base.json ./
+COPY scripts/check-client-secrets.mjs ./scripts/check-client-secrets.mjs
 COPY packages/contracts ./packages/contracts
 COPY apps/web ./apps/web
+COPY apps/landing/app ./apps/landing/app
 
 ARG NEXT_PUBLIC_API_URL
 ARG NEXT_PUBLIC_LANDING_URL

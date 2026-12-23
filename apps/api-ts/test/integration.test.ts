@@ -5098,7 +5098,7 @@ test("batch assignments restrict every handler read and filter, preserve schedul
     balance,
   );
 
-  // Existing inactive assignments stay intact; they cannot be selected for a different batch.
+  // Inactive assignments remain historical but cannot be retained or newly assigned.
   assert.equal(
     (
       await owner.request(
@@ -5119,7 +5119,7 @@ test("batch assignments restrict every handler read and filter, preserve schedul
         patch({ ...assignment, version: 2 }),
       )
     ).status,
-    200,
+    400,
   );
 
   assert.equal(
@@ -6117,17 +6117,13 @@ test("staff alerts enforce assignee isolation for every role and deny Finance/cu
     const { user, session } = await alertAccount(`staff-matrix-${role}`, role);
 
     const own =
-      role !== "CUSTOMER" && role !== "CEO"
+      role !== "CUSTOMER"
         ? await alertTask(user.id, `Own alert ${role}`)
         : null;
 
     const list = await session.request("/staff/alerts");
 
-    assert.equal(
-      list.status,
-      role === "CUSTOMER" || role === "CEO" ? 403 : 200,
-      role,
-    );
+    assert.equal(list.status, role === "CUSTOMER" ? 403 : 200, role);
 
     if (own) {
       const snapshot: StaffAlertPage = await list.json();
@@ -6185,7 +6181,7 @@ test("staff alerts enforce assignee isolation for every role and deny Finance/cu
           post({ scope: "tasks" }),
         )
       ).status,
-      role === "CUSTOMER" || role === "CEO" ? 403 : 200,
+      role === "CUSTOMER" ? 403 : 200,
       role,
     );
 
@@ -7336,7 +7332,7 @@ test("Finance result details and reads enforce every role, recipient, current ac
       role,
     );
 
-    if (role !== "CUSTOMER" && role !== "CEO") {
+    if (role !== "CUSTOMER") {
       const all = await staffAlertSnapshot(session);
 
       assert.equal(all.resultCount, permitted ? 1 : 0, role);
@@ -9697,7 +9693,7 @@ test("Support alerts route new cases to active heads, isolate recipients and enf
       role,
     );
 
-    if (role !== "CUSTOMER" && role !== "CEO") {
+    if (role !== "CUSTOMER") {
       const queue = await staffAlertSnapshot(session);
 
       const own = queue.items.filter((a) => {
@@ -10744,7 +10740,10 @@ test("Account alerts and detail reads enforce every role, recipient isolation, s
   });
 
   const owners = await db.user.findMany({
-    where: { active: true, role: { in: ["SYSTEM_ADMIN", "COO"] } },
+    where: {
+      active: true,
+      role: { in: ["SYSTEM_ADMIN", "CEO", "OWNER", "COO"] },
+    },
     select: { id: true },
   });
 
@@ -10770,7 +10769,7 @@ test("Account alerts and detail reads enforce every role, recipient isolation, s
 
     assert.equal(
       (await session.request("/staff/alerts?scope=accounts")).status,
-      ["SYSTEM_ADMIN", "COO"].includes(role) ? 200 : 403,
+      ["SYSTEM_ADMIN", "CEO", "COO"].includes(role) ? 200 : 403,
       role,
     );
 
@@ -10781,7 +10780,7 @@ test("Account alerts and detail reads enforce every role, recipient isolation, s
           post({ scope: "accounts" }),
         )
       ).status,
-      ["SYSTEM_ADMIN", "COO"].includes(role) ? 200 : 403,
+      ["SYSTEM_ADMIN", "CEO", "COO"].includes(role) ? 200 : 403,
       role,
     );
 
@@ -10792,17 +10791,17 @@ test("Account alerts and detail reads enforce every role, recipient isolation, s
           post({ entity: "account" }),
         )
       ).status,
-      role === "SYSTEM_ADMIN" ? 200 : role === "COO" ? 404 : 403,
+      role === "SYSTEM_ADMIN" ? 200 : ["CEO", "COO"].includes(role) ? 404 : 403,
       role,
     );
 
     assert.equal(
       (await session.request(`/accounts/${subject.id}`)).status,
-      ["SYSTEM_ADMIN", "COO"].includes(role) ? 200 : 403,
+      ["SYSTEM_ADMIN", "CEO", "COO"].includes(role) ? 200 : 403,
       role,
     );
 
-    if (role !== "CUSTOMER" && role !== "CEO") {
+    if (role !== "CUSTOMER") {
       const queue = await staffAlertSnapshot(session);
 
       assert.equal(
@@ -10815,7 +10814,7 @@ test("Account alerts and detail reads enforce every role, recipient isolation, s
 
       assert.equal(
         queue.accountCount,
-        ["SYSTEM_ADMIN", "COO"].includes(role) ? 1 : 0,
+        ["SYSTEM_ADMIN", "CEO", "COO"].includes(role) ? 1 : 0,
         role,
       );
     }

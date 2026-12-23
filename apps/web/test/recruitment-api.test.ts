@@ -210,3 +210,37 @@ test("job edits without a current version cannot overwrite a listing", async () 
     /Refresh this job opening/,
   );
 });
+
+test("job deletions send the current optimistic version and require one", async () => {
+  const requests: {
+    path: string;
+    method?: string;
+    body?: unknown;
+  }[] = [];
+
+  globalThis.fetch = async (input, options) => {
+    const url = new URL(String(input));
+
+    requests.push({
+      path: `${url.pathname}${url.search}`,
+      method: options?.method,
+      body: options?.body,
+    });
+
+    return Response.json({ id: "job-id" });
+  };
+
+  const { deleteJob } = await import("../lib/api");
+
+  assert.deepEqual(await deleteJob("job-id", 4), { id: "job-id" });
+
+  await assert.rejects(deleteJob("job-id"), /Refresh this job opening/);
+
+  assert.deepEqual(requests, [
+    {
+      path: "/api/recruitment/jobs/job-id?version=4",
+      method: "DELETE",
+      body: undefined,
+    },
+  ]);
+});

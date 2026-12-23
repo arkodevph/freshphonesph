@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import type { useMessaging } from "@/lib/useMessaging";
+import MessagesLoading from "@/app/system/_role-designs/system_admin/components/MessagesLoading";
 import styles from "./messages.module.css";
 
 export default function MessageThread({
@@ -119,10 +120,10 @@ export default function MessageThread({
         </button>
       )}
       {inbox.threadLoading && (
-        <p className={styles.loading} role="status">
-          <i />
-          Loading conversation…
-        </p>
+        <MessagesLoading
+          label="Loading conversation…"
+          inline={inbox.messages.length > 0}
+        />
       )}
       {inbox.threadError && (
         <div role="alert" className={styles.feedback}>
@@ -148,6 +149,10 @@ export default function MessageThread({
       )}
       <ol
         className={styles.messages}
+        style={{
+          minHeight:
+            inbox.threadLoading && !inbox.messages.length ? 0 : undefined,
+        }}
         role="log"
         aria-label="Conversation messages"
         aria-relevant="additions"

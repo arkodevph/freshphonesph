@@ -4,7 +4,10 @@
   --message-muted: var(--system-muted, #606963);
   --message-border: var(--system-border, #dce2dd);
   --message-inset: var(--system-surface-inset, #f4f6f4);
-  --message-accent: var(--workspace-action, #286247);
+  --message-accent: #0f62fe;
+  --workspace-action: #0f62fe;
+  --workspace-action-hover: #0043ce;
+  --workspace-on-action: #fff;
   display: grid;
   grid-template-columns: minmax(300px, 32%) minmax(0, 1fr);
   width: 100%;
@@ -731,4 +734,11 @@
 }
 .messages:empty {
   display: none;
+}
+
+.activity {
+  min-height: 20px;
+  padding: 0 26px;
+  color: var(--message-muted);
+  font-size: 12px;
 }

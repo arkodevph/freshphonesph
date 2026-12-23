@@ -552,9 +552,17 @@ export async function describe(
       where: { requestedBy: row.id, reason: { not: "" } },
     });
 
-    if (staffMessages || messagingReasons) {
+    const groupMessages = await tx.staffGroupMessage.count({
+      where: { senderId: row.id },
+    });
+
+    const createdGroups = await tx.staffGroup.count({
+      where: { creatorId: row.id },
+    });
+
+    if (staffMessages || messagingReasons || groupMessages || createdGroups) {
       blockers.push(
-        "Authored staff messages or messaging request reasons require a separate approved disposition.",
+        "Authored staff messages, created groups or messaging request reasons require a separate approved disposition.",
       );
     }
 
@@ -592,6 +600,8 @@ export async function describe(
       analyses,
       staffMessages,
       messagingReasons,
+      groupMessages,
+      createdGroups,
       openCreated,
       gcashHistoryRecords,
       gcashCorrections,

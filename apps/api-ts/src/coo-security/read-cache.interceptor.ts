@@ -1,3 +1,4 @@
+import { operationalRole } from "@freshphones/contracts";
 import {
   Inject,
   Injectable,
@@ -32,7 +33,12 @@ export class CooReadCacheInterceptor implements NestInterceptor {
       context.getClass(),
     ]);
 
-    if (!enabled || request.method !== "GET" || request.user?.role !== "COO") {
+    if (
+      !enabled ||
+      request.method !== "GET" ||
+      !request.user ||
+      operationalRole(request.user.role) !== "COO"
+    ) {
       return next.handle();
     }
 

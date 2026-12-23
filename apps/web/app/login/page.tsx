@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  loginWithPasskey,
+  passkeyError,
+  supportsPasskeys,
+} from "@/lib/passkeys";
 import { landingHref } from "@/lib/site-links";
 import { publicSiteHref, type PublicSiteBase } from "@/lib/public-site-links";
 import { fetchMe, login, MfaChallenge } from "@/lib/api";
@@ -13,6 +18,7 @@ import {
   ArrowRight,
   Eye,
   EyeSlash,
+  Fingerprint,
   ShieldCheck,
   SpinnerGap,
   WarningCircle,
@@ -47,6 +53,10 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(false);
+
+  const [canUsePasskey, setCanUsePasskey] = useState(false);
+
+  const [passkeyPending, setPasskeyPending] = useState(false);
 
   const [localDemo, setLocalDemo] = useState(false);
 
@@ -86,6 +96,8 @@ export default function LoginPage() {
         ? "/v2"
         : "",
     );
+
+    setCanUsePasskey(supportsPasskeys());
 
     setSupportEntry(
       Boolean(
@@ -150,15 +162,19 @@ export default function LoginPage() {
     }
   }
 
-  async function onSubmit(event: React.FormEvent) {
-    event.preventDefault();
+  async function signIn(withPasskey: boolean) {
+    setPasskeyPending(withPasskey);
 
     setError(null);
 
     setLoading(true);
 
     try {
-      await login(username, password);
+      if (withPasskey) {
+        await loginWithPasskey();
+      } else {
+        await login(username, password);
+      }
 
       const requested = new URLSearchParams(window.location.search).get("next");
 
@@ -180,6 +196,8 @@ export default function LoginPage() {
         setPassword("");
 
         setCode("");
+      } else if (withPasskey) {
+        setError(passkeyError(caughtError));
       } else {
         setError(
           caughtError instanceof Error
@@ -188,6 +206,8 @@ export default function LoginPage() {
         );
       }
     } finally {
+      setPasskeyPending(false);
+
       setLoading(false);
     }
   }
@@ -401,7 +421,11 @@ export default function LoginPage() {
             ) : (
               <>
                 <form
-                  onSubmit={onSubmit}
+                  onSubmit={(event) => {
+                    event.preventDefault();
+
+                    void signIn(false);
+                  }}
                   className={styles.form}
                   aria-busy={loading}
                 >
@@ -502,15 +526,35 @@ export default function LoginPage() {
                     disabled={loading}
                     className={styles.submit}
                   >
-                    {loading && (
+                    {loading && !passkeyPending && (
                       <SpinnerGap
                         className={styles.spinner}
                         aria-hidden="true"
                       />
                     )}
-                    {loading ? "Signing in…" : "Log in"}
+                    {loading && !passkeyPending ? "Signing in…" : "Log in"}
                   </button>
-                  <Link href="/account-access" className={styles.accessLink}>
+                  {canUsePasskey && (
+                    <button
+                      type="button"
+                      className={styles.accessLink}
+                      disabled={loading}
+                      onClick={() => {
+                        return void signIn(true);
+                      }}
+                    >
+                      <Fingerprint aria-hidden="true" />
+                      {passkeyPending
+                        ? "Waiting for your device…"
+                        : "Log in with a passkey"}
+                    </button>
+                  )}
+                  <Link
+                    href="/account-access"
+                    className={
+                      canUsePasskey ? styles.accountHelp : styles.accessLink
+                    }
+                  >
                     Need your account details? <ArrowRight aria-hidden="true" />
                   </Link>
                 </form>

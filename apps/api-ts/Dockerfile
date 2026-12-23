@@ -8,7 +8,7 @@ RUN apt-get update \
     && npm install --global pnpm@9.12.0 \
     && npm cache clean --force
 
-COPY package*.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package*.json pnpm-lock.yaml pnpm-workspace.yaml .pnpmfile.cjs ./
 COPY apps/api-ts/package.json ./apps/api-ts/package.json
 COPY packages/contracts/package.json ./packages/contracts/package.json
 

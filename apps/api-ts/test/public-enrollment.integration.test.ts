@@ -346,7 +346,7 @@ test("only COO/Records manage drafts, and saving is separate from public publica
 
   assert.ok([400, 409].includes(missing.status));
 
-  for (const role of ["agent1", "manager1", "ceo", "finance", "csr"]) {
+  for (const role of ["agent1", "manager1", "finance", "csr"]) {
     assert.equal((await api("/enrollment/form", role)).status, 403, role);
 
     assert.equal(
@@ -365,6 +365,10 @@ test("only COO/Records manage drafts, and saving is separate from public publica
   assert.equal((await api("/enrollment/form")).status, 401);
 
   assert.equal((await api("/enrollment/form", "coo")).status, 200);
+
+  assert.equal((await api("/enrollment/form", "ceo")).status, 200);
+
+  await save(definition(), identities.get("agent1")!.id, "ceo");
 
   await save(definition());
 
@@ -537,7 +541,7 @@ test("public network retries return one reference and reject changed-payload reu
   );
 });
 
-test("assigned Agent and COO can read intake; other Agents, unpublished reviewers and Records cannot", async () => {
+test("assigned Agent, CEO and COO can read intake; other Agents, unpublished reviewers and Records cannot", async () => {
   assert.equal(
     (await api(`/enrollment/applications/${firstApplication}`, "coo")).status,
     200,
@@ -555,7 +559,12 @@ test("assigned Agent and COO can read intake; other Agents, unpublished reviewer
     404,
   );
 
-  for (const role of ["records", "ceo", "finance", "csr"]) {
+  assert.equal(
+    (await api(`/enrollment/applications/${firstApplication}`, "ceo")).status,
+    200,
+  );
+
+  for (const role of ["records", "finance", "csr"]) {
     assert.equal(
       (await api(`/enrollment/applications/${firstApplication}`, role)).status,
       403,

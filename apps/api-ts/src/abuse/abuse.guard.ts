@@ -1,3 +1,4 @@
+import { operationalRole } from "@freshphones/contracts";
 import {
   Inject,
   Injectable,
@@ -60,6 +61,21 @@ export class AccountAbuseGuard implements CanActivate {
     const response = context.switchToHttp().getResponse<Response>(),
       address = addressGroup(request.ip);
 
+    const configured = this.reflector.getAllAndOverride<AbusePolicyName>(
+      "abusePolicy",
+      [context.getHandler(), context.getClass()],
+    );
+
+    // Both verbs are transient presence traffic. Ingress still applies by IP.
+    if (configured === "taskPresence") {
+      await this.abuse.consume(
+        configured,
+        `account:${request.user.id}`,
+        response,
+      );
+      return true;
+    }
+
     await this.abuse.consume(
       ["GET", "HEAD"].includes(request.method) ? "accountRead" : "accountWrite",
       `account:${request.user.id}`,
@@ -67,18 +83,13 @@ export class AccountAbuseGuard implements CanActivate {
     );
 
     // HR uses the same stricter account budgets as COO, including across replicas.
-    if (["COO", "HR_PAYROLL"].includes(request.user.role)) {
+    if (["COO", "HR_PAYROLL"].includes(operationalRole(request.user.role))) {
       await this.abuse.consume(
         ["GET", "HEAD"].includes(request.method) ? "cooRead" : "cooWrite",
         `account:${request.user.id}`,
         response,
       );
     }
-
-    const configured = this.reflector.getAllAndOverride<AbusePolicyName>(
-      "abusePolicy",
-      [context.getHandler(), context.getClass()],
-    );
 
     const policy =
       configured === "auth" && ["GET", "HEAD"].includes(request.method)

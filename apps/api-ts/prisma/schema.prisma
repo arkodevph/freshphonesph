@@ -139,9 +139,13 @@ enum StaffEmailStatus {
   SKIPPED
 }
 model User {
+  lastActiveAt DateTime?
   conversationsAsA StaffConversation[] @relation("ConversationA")
   conversationsAsB StaffConversation[] @relation("ConversationB")
   staffMessages StaffMessage[]
+  staffGroupsCreated StaffGroup[]
+  staffGroupMemberships StaffGroupMember[]
+  staffGroupMessages StaffGroupMessage[]
 
   monitoringEvents OperationsFollowUpEvent[]
   paymentOperationalReviews PaymentOperationalReview[]
@@ -180,6 +184,7 @@ model User {
   authSessions AuthSession[]
   authVerifications AuthVerification[]
   twoFactor AuthTwoFactor?
+  passkeys AuthPasskey[]
   client Client? @relation(fields: [clientId], references: [id], onDelete: Restrict)
   sessions Session[]
   resets PasswordReset[]
@@ -289,6 +294,22 @@ model AuthTwoFactor {
   verified Boolean @default(false)
   failedVerificationCount Int @default(0)
   lockedUntil DateTime?
+}
+model AuthPasskey {
+  id String @id @default(uuid()) @db.Uuid
+  name String?
+  publicKey String
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialID String
+  counter Int
+  deviceType String
+  backedUp Boolean
+  transports String?
+  createdAt DateTime @default(now())
+  aaguid String?
+  @@index([userId])
+  @@index([credentialID])
 }
 model PasswordReset {
   id String @id @default(uuid()) @db.Uuid
@@ -658,6 +679,11 @@ model StoredFile {
   @@index([createdAt])
 }
 model Task {
+  progressNote String @default("") @db.VarChar(5000)
+  progressPercent Int?
+  progressBlocker String @default("") @db.VarChar(1000)
+  progressWorkUrl String @default("") @db.VarChar(2000)
+  progressUpdatedAt DateTime?
   staffConversations StaffConversation[]
   inboxNotifications StaffInboxNotification[]
   attachments TaskAttachment[]
@@ -1678,4 +1704,43 @@ model StaffMessage {
   createdAt DateTime @default(now())
   @@unique([senderId, clientId])
   @@index([conversationId, seq])
+}
+
+model StaffGroup {
+  id String @id @default(uuid()) @db.Uuid
+  name String @db.VarChar(100)
+  creatorId String @db.Uuid
+  creator User @relation(fields: [creatorId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+  members StaffGroupMember[]
+  messages StaffGroupMessage[]
+  @@index([creatorId])
+}
+
+model StaffGroupMember {
+  groupId String @db.Uuid
+  group StaffGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  readSeq BigInt @default(0)
+  @@id([groupId, userId])
+  @@index([userId, groupId])
+}
+
+model StaffGroupMessage {
+  id String @id @default(uuid()) @db.Uuid
+  seq BigInt @unique @default(autoincrement())
+  groupId String @db.Uuid
+  group StaffGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  senderId String @db.Uuid
+  sender User @relation(fields: [senderId], references: [id], onDelete: Restrict)
+  clientId String @db.Uuid
+  body String @db.VarChar(5000)
+  important Boolean @default(false)
+  shareTitle String? @db.VarChar(120)
+  shareUrl String? @db.VarChar(2000)
+  createdAt DateTime @default(now())
+  @@unique([senderId, clientId])
+  @@index([groupId, seq])
 }

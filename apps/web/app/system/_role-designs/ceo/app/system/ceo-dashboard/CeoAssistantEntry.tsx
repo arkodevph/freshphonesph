@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import styles from "@/app/system/_role-designs/ceo/app/system/ceo-portal.module.css";
-import { ChatCircleDots } from "@phosphor-icons/react";
+import styles from "./ledgerline.module.css";
+import { ArrowUpRight } from "@phosphor-icons/react";
 import { CloudMark } from "@/app/system/_role-designs/ceo/app/system/CloudMark";
 import type { ExecutiveChartData } from "@freshphones/contracts";
 import { useCloudTakeaway } from "@/app/system/ceo-dashboard/useCloudTakeaway";
@@ -18,12 +18,9 @@ export default function CeoAssistantEntry({
   const takeaway = useCloudTakeaway(data);
 
   return (
-    <section
-      className={`${styles.panel} ${styles.aiEntry}`}
-      aria-labelledby="fresh-ai-title"
-    >
-      <header className={styles.cloudTakeawayHeader}>
-        <span className={styles.aiEntryMark}>
+    <section className={styles.cloudNote} aria-labelledby="fresh-ai-title">
+      <header className={styles.cloudHeading}>
+        <span className={styles.cloudMark}>
           <CloudMark active={takeaway.thinking} />
         </span>
         <div>
@@ -43,7 +40,7 @@ export default function CeoAssistantEntry({
           </small>
         </div>
       </header>
-      <div className={styles.cloudBubble}>
+      <div className={styles.cloudText}>
         <p aria-live="polite" aria-atomic="true">
           {takeaway.text ??
             (error
@@ -51,14 +48,14 @@ export default function CeoAssistantEntry({
               : "I’m waiting for your report figures. I’ll share a quick takeaway here.")}
         </p>
         {data && (
-          <small>
+          <span className="sr-only">
             {reportingDate(data.dateFrom)} – {reportingDate(data.dateTo)}
-          </small>
+          </span>
         )}
       </div>
-      <Link href="/system/assistant" className={styles.reportButton}>
-        <ChatCircleDots aria-hidden="true" />
+      <Link href="/system/assistant" className={styles.cloudLink}>
         Open Cloud
+        <ArrowUpRight aria-hidden="true" />
       </Link>
     </section>
   );

@@ -276,7 +276,7 @@ export class StaffEmailService {
   ): Promise<string | null> {
     const user = await tx.user.findUnique({ where: { id: row.userId } });
 
-    if (!user?.active || user.role === "CUSTOMER" || user.role === "CEO") {
+    if (!user?.active || user.role === "CUSTOMER") {
       return "Recipient no longer has active staff access.";
     }
 

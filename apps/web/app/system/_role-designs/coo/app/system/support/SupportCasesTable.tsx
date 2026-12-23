@@ -45,15 +45,21 @@ export default function SupportCasesTable({
   openCase,
 }: Props) {
   return (
-    <div className="glass overflow-x-auto rounded-3xl p-5">
+    <div className="glass relative overflow-x-auto rounded-3xl p-5">
       <table
-        className="w-full min-w-[1000px] text-left text-sm"
-        style={{ tableLayout: "fixed", overflowWrap: "anywhere" }}
+        className="w-full text-left text-sm"
+        style={{
+          minWidth: 1660,
+          tableLayout: "fixed",
+          overflowWrap: "anywhere",
+        }}
       >
         <colgroup>
-          {[5, 13, 10, 9, 18, 11, 10, 10, 9, 5].map((width, index) => {
-            return <col key={index} style={{ width: `${width}%` }} />;
-          })}
+          {[90, 180, 130, 110, 240, 130, 170, 190, 240, 180].map(
+            (width, index) => {
+              return <col key={index} style={{ width: `${width}px` }} />;
+            },
+          )}
         </colgroup>
         <thead className="text-xs uppercase tracking-wide text-ink-soft">
           <tr className="border-b border-white/60">

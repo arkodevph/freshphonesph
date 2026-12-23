@@ -3,9 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getDashboard, type DashboardCards } from "@/lib/api";
 import { useExecutiveCharts } from "../useExecutiveCharts";
+import { useCeoOperations } from "./useCeoOperations";
 
 export function useCeoOverview() {
   const charts = useExecutiveCharts();
+
+  const operations = useCeoOperations();
 
   const [summary, setSummary] = useState<DashboardCards | null>(null);
 
@@ -61,13 +64,16 @@ export function useCeoOverview() {
 
   return {
     ...charts,
+    ...operations,
     summary,
     summaryError,
-    pending: charts.pending || summaryPending,
+    pending: charts.pending || summaryPending || operations.monitorPending,
     refreshAll: () => {
       void refreshSummary();
 
       void charts.refresh();
+
+      void operations.refreshMonitor();
     },
   };
 }

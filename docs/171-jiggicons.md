@@ -262,3 +262,24 @@ click-through, native keyboard focus hiding, scrolling and footer clearance.
 Inspected desktop 1705px, 390px and 320px captures plus scrolled/footer views;
 console reports zero messages. No new motion; the existing reduced-motion path
 remains. Physical devices and user acceptance remain unverified.
+
+## Staff workspace icons and search cleanup — December 13
+
+Light staff workspaces use blue glass, scoped to `.system-shell [data-jigg-icon]`
+in `apps/web/app/globals.css`. Dark mode keeps rose glass. The portal, public
+pages, logo and Cloud mascot retain their own colors. The SVG markup comes from
+the bundled icon library. Keep user data and network responses out of that markup.
+
+The search panel unmounts while the sidebar stays mounted. Previously, clicking
+the close button left its animation in the sidebar's map. That button retained
+the detached panel and its result icons. `useWorkspaceMotion` now disposes
+removed controls and drops their references, including a control removed before
+pointer release. Controls moved within the same root keep their motion.
+
+To check for a regression, use the CEO demo dashboard with reduced motion enabled.
+Open workspace search and click its close button twice to warm up the page.
+Collect garbage in the browser and record DOM nodes and listener counts. Repeat
+two batches of 12 open/close cycles, collecting after each batch. The counts
+should stabilize. Closing only with Escape misses the press animation that
+originally retained the button. Compare the search destinations with the sidebar
+for the same account and verify the API permission matrix independently.

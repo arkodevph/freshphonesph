@@ -1,19 +1,27 @@
 "use client";
 
-import CooPage from "@/app/system/_role-designs/coo/app/system/enrollments/EnrollmentHome";
 import dynamic from "next/dynamic";
 import { useMe } from "@/lib/useMe";
 import { workspaceDesignRole } from "@/lib/workspace-design-role";
 import RoleDesignLoading from "./RoleDesignLoading";
 
 const views = {
+  ceo: dynamic(
+    () =>
+      import("@/app/system/_role-designs/ceo/app/system/enrollments/EnrollmentHome"),
+    { loading: RoleDesignLoading },
+  ),
   system_admin: dynamic(
     () => {
       return import("@/app/system/_role-designs/system_admin/app/system/enrollments/EnrollmentHome");
     },
     { loading: RoleDesignLoading },
   ),
-  coo: CooPage,
+  coo: dynamic(
+    () =>
+      import("@/app/system/_role-designs/coo/app/system/enrollments/EnrollmentHome"),
+    { loading: RoleDesignLoading },
+  ),
   batch_manager: dynamic(
     () => {
       return import("@/app/system/_role-designs/batch_manager/app/system/enrollments/EnrollmentHome");

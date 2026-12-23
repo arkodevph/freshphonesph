@@ -25,7 +25,7 @@ import {
   type StaffAlertPage,
   type StaffAlertScope,
 } from "@/lib/api";
-import { useLiveRecords } from "@/lib/useLiveRecords";
+import { subscribeLiveRefresh } from "@/lib/live-records";
 import { ApiError } from "@/lib/ts-api";
 import styles from "./staff-alerts.module.css";
 import WorkspacePopover from "./WorkspacePopover";
@@ -184,32 +184,25 @@ function StandardStaffAlerts({
   currentLoad.current = load;
 
   useEffect(() => {
-    void load();
-
-    return () => {
-      sequence.current++;
-    };
-  }, [load]);
-
-  useEffect(() => {
-    if (open) {
-      void load();
-    }
-  }, [open, load]);
-
-  useLiveRecords(load);
-
-  useEffect(() => {
+    // Let stream readiness supply the initial badge, even if the panel is closed.
+    const refresh = () => void currentLoad.current();
+    const stop = subscribeLiveRefresh(refresh);
+    const fallback = setTimeout(() => {
+      if (sequence.current === 0) refresh();
+    }, 750);
     const timer = setInterval(() => {
-      if (document.visibilityState === "visible") {
-        void load();
-      }
+      if (document.visibilityState === "visible") refresh();
     }, 30_000);
-
     return () => {
-      return clearInterval(timer);
+      stop();
+      clearTimeout(fallback);
+      clearInterval(timer);
     };
-  }, [load]);
+  }, []);
+
+  useEffect(() => {
+    if (open) void load();
+  }, [open, load]);
 
   async function read(alert?: StaffAlert) {
     const key = alert

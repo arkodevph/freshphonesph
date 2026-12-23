@@ -11,6 +11,7 @@ import {
   SlidersHorizontal,
   Key,
   Devices,
+  Fingerprint,
 } from "@phosphor-icons/react";
 import WorkspaceProgress from "@/components/WorkspaceProgress";
 import ProfilePhotoEditor from "@/components/ProfilePhotoEditor";
@@ -213,6 +214,14 @@ export default function PersonalSettingsPage() {
               </span>
             </div>
             <Link href="/security">Manage</Link>
+          </div>
+          <div className={styles.securityRow}>
+            <Fingerprint />
+            <div>
+              <strong>Passkeys</strong>
+              <span>Sign in with your device’s screen lock.</span>
+            </div>
+            <Link href="/security#passkeys">Manage passkeys</Link>
           </div>
           <div className={styles.securityRow}>
             <Devices />

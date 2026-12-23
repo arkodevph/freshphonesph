@@ -1,3 +1,4 @@
+import { operationalRole } from "@freshphones/contracts";
 import {
   BadRequestException,
   ConflictException,
@@ -75,7 +76,11 @@ export class PersonnelService {
   private async current(user: User) {
     const current = await requireCurrentUser(this.db, user, "HR_CONFIDENTIAL");
 
-    if (!["HR_PAYROLL", "COO", "SYSTEM_ADMIN"].includes(current.role)) {
+    if (
+      !["HR_PAYROLL", "COO", "SYSTEM_ADMIN"].includes(
+        operationalRole(current.role),
+      )
+    ) {
       throw new ForbiddenException(
         "Confidential personnel access is required.",
       );
@@ -97,7 +102,7 @@ export class PersonnelService {
 
       if (
         !current?.active ||
-        current.role !== role ||
+        operationalRole(current.role) !== role ||
         !allowed(current, "HR_CONFIDENTIAL") ||
         (role === "COO" && !allowed(current, "ACCOUNT_MANAGE"))
       ) {
@@ -167,7 +172,7 @@ export class PersonnelService {
     });
 
     const profiles =
-      current.role === "COO"
+      operationalRole(current.role) === "COO"
         ? await this.db.agent.findMany({
             where: { active: true, account: { is: null } },
             select: { id: true, name: true, code: true },

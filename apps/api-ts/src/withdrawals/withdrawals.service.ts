@@ -1,3 +1,4 @@
+import { operationalRole } from "@freshphones/contracts";
 import { refundQueuePage } from "../finance/refund-queue-query";
 import { replayCooWrite } from "../coo-security/request-replay";
 import {
@@ -57,7 +58,9 @@ export function withdrawalScope(
     };
   }
 
-  if (["COO", "FINANCE_OFFICER", "SYSTEM_ADMIN"].includes(role)) {
+  if (
+    ["COO", "FINANCE_OFFICER", "SYSTEM_ADMIN"].includes(operationalRole(role))
+  ) {
     return {};
   }
 
@@ -139,7 +142,7 @@ export async function withdrawalNotify(
     ids.push(
       ...(
         await tx.user.findMany({
-          where: { role: "COO", active: true },
+          where: { role: { in: ["CEO", "COO"] }, active: true },
           select: { id: true },
         })
       ).map((x) => {
@@ -1046,7 +1049,7 @@ export class WithdrawalsService {
         where: {
           active: true,
           OR: [
-            { role: "COO" },
+            { role: { in: ["CEO", "COO"] } },
             ...(row.client.batch.managerId
               ? [
                   {

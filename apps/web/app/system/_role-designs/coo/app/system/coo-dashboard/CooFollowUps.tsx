@@ -175,10 +175,9 @@ export default function CooFollowUps({
       <header className={styles.panelHeader}>
         <div>
           <h3 id="staff-followups-title">Customer follow-up</h3>
-          <p>Requests waiting for your team.</p>
         </div>
         <Link href="/system/customer-work" className={styles.textLink}>
-          Open work queue
+          Open queue
         </Link>
       </header>
       <div className={styles.queues}>

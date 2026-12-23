@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import viewStyles from "@/app/system/_role-designs/hr_payroll/app/system/people/people.module.css";
 import {
   createJob,
+  deleteJob,
   getApplicant,
   getRecruitmentSummary,
   listApplicants,
@@ -341,6 +342,33 @@ export function RecruitmentDesk({
     });
   }
 
+  async function removeJob(row: JobOpening) {
+    let removed = false;
+
+    await write(`delete-job-${row.id}`, async () => {
+      await deleteJob(row.id, row.version);
+
+      removed = true;
+
+      if (!mounted.current) {
+        return;
+      }
+
+      if (roleFilter?.id === String(row.id)) {
+        setRoleFilter(null);
+      }
+
+      setFeedback({
+        error: false,
+        text: `"${row.title}" was deleted.`,
+      });
+
+      refresh();
+    });
+
+    return removed;
+  }
+
   async function saveReview() {
     if (!draft || draft.conflict || reviewLoading || !reviewDirty(draft)) {
       return;
@@ -552,6 +580,7 @@ export function RecruitmentDesk({
           jobFilter={jobFilter}
           setJobFilter={setJobFilter}
           toggleJob={toggleJob}
+          removeJob={removeJob}
           busy={busy}
           setRoleFilter={(value) => {
             setRoleFilter(value);

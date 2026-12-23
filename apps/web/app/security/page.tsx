@@ -11,6 +11,8 @@ import { logoutSession } from "@/lib/auth";
 import { ApiError, tsRequest } from "@/lib/ts-api";
 import PasswordChangeForm from "./PasswordChangeForm";
 import SecurityPageShell from "./SecurityPageShell";
+import Passkeys from "./Passkeys";
+import { PRESENTATION_MODE } from "@/lib/presentation";
 import ActiveSessions, { type SecuritySession } from "./ActiveSessions";
 import styles from "./security.module.css";
 
@@ -457,6 +459,10 @@ export default function SecurityPage() {
                   )}
                 </div>
               </section>
+              {!PRESENTATION_MODE &&
+                (!security.required || security.enabled) &&
+                !enrollment &&
+                !codes.length && <Passkeys busy={busy} />}
               <ActiveSessions
                 sessions={security.sessions}
                 busy={busy}

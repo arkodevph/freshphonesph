@@ -951,6 +951,16 @@ body {
   font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Staff glass icons share the light workspace blue. Preserve the SVG masks and highlights. */
+html:not([data-system-theme="dark"]) .system-shell [data-jigg-icon] {
+  --jigg-glass-light: #cde6ff;
+  --jigg-glass-base: #75b2fa;
+  --jigg-glass-core-light: #3376db;
+  --jigg-glass-core-dark: #164994;
+  --jigg-glass-pale: #f1f8ff;
+  --jigg-glass-soft: #a6ceff;
+}
+
 html[data-system-theme="dark"] .system-shell {
   --system-accent: #8b82ff;
   --system-accent-soft: #29263f;

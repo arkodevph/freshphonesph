@@ -277,7 +277,7 @@ after(async () => {
   }
 });
 
-test("every role has the intended read/upload/review boundary, including anonymous and CEO denial", async () => {
+test("every role has the intended read/upload/review boundary, including anonymous denial and CEO read access", async () => {
   assert.equal((await request(null, "/gcash-history")).status, 401);
 
   for (const role of roles) {
@@ -389,7 +389,7 @@ test("unassigned batches, thread IDs, revisions and PDFs stay hidden from anothe
         `/gcash-history/submissions/${firstSubmissionId}/file`,
       )
     ).status,
-    403,
+    200,
   );
 });
 
@@ -1539,7 +1539,7 @@ test("manual correction preserves source bytes/extraction and prior review, reop
 
   assert.equal(
     (await request("CEO", `/gcash-history/${history.id}/activity`)).status,
-    403,
+    200,
   );
 
   assert.deepEqual(
@@ -1614,7 +1614,7 @@ test("correction and archive mutations enforce the existing role matrix and priv
         `/gcash-history/submissions/${history.current.id}/corrections`,
       )
     ).status,
-    403,
+    200,
   );
 
   assert.equal(

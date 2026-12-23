@@ -20,6 +20,9 @@ import MessagingRequestForm from "./MessagingRequestForm";
 import { useMessaging } from "@/lib/useMessaging";
 import { createStyleSpring } from "@/lib/style-spring";
 import MessageThread from "./MessageThread";
+import GroupsWorkspace from "./GroupsWorkspace";
+import MessagesLoading from "@/app/system/_role-designs/analytics/components/MessagesLoading";
+import WorkspaceProgress from "@/app/system/_role-designs/analytics/components/WorkspaceProgress";
 import styles from "./messages.module.css";
 
 export const initials = (name: string) => {
@@ -45,6 +48,39 @@ export const shortDate = (date: string | null) => {
 };
 
 export default function MessagesWorkspace() {
+  const [showGroups, setShowGroups] = useState(false);
+
+  return (
+    <>
+      <DirectMessagesWorkspace
+        enabled={!showGroups}
+        onGroups={() => {
+          return setShowGroups(true);
+        }}
+      />
+      <div
+        className={styles.workspace}
+        style={{ display: showGroups ? undefined : "none" }}
+        inert={!showGroups}
+      >
+        <GroupsWorkspace
+          enabled={showGroups}
+          onBack={() => {
+            return setShowGroups(false);
+          }}
+        />
+      </div>
+    </>
+  );
+}
+
+function DirectMessagesWorkspace({
+  onGroups,
+  enabled,
+}: {
+  onGroups: () => void;
+  enabled: boolean;
+}) {
   const me = useMe();
 
   const search = useSearchParams();
@@ -54,6 +90,7 @@ export default function MessagesWorkspace() {
   const inbox = useMessaging(
     me,
     search.get("view") === "support" && support ? "support" : "staff",
+    enabled,
   );
 
   const [query, setQuery] = useState("");
@@ -130,11 +167,16 @@ export default function MessagesWorkspace() {
   }, [inbox.compose]);
 
   if (!me || me.account_type === "customer") {
-    return <p role="status">Loading messages…</p>;
+    return enabled ? <MessagesLoading page /> : null;
   }
 
   return (
-    <div className={styles.workspace} data-messages-workspace>
+    <div
+      className={styles.workspace}
+      data-messages-workspace
+      style={{ display: enabled ? undefined : "none" }}
+      inert={!enabled}
+    >
       <section
         className={styles.rail}
         aria-label="Messages inbox"
@@ -144,6 +186,9 @@ export default function MessagesWorkspace() {
           <div>
             <h2>Chats</h2>
           </div>
+          <button type="button" className={styles.caseLink} onClick={onGroups}>
+            Groups
+          </button>
           <button
             type="button"
             aria-label="New staff message"
@@ -205,7 +250,11 @@ export default function MessagesWorkspace() {
             }}
             aria-label="Refresh messages"
           >
-            <ArrowsClockwise size={17} />
+            {inbox.loading && inbox.threads.length > 0 ? (
+              <WorkspaceProgress label="Refreshing messages…" />
+            ) : (
+              <ArrowsClockwise size={17} />
+            )}
           </button>
         </div>
         {inbox.error && (
@@ -221,13 +270,8 @@ export default function MessagesWorkspace() {
             </button>
           </div>
         )}
-        {inbox.loading && (
-          <div className={styles.loading} role="status">
-            <i />
-            Refreshing messages…
-          </div>
-        )}
         <div className={styles.conversations}>
+          {inbox.loading && !inbox.threads.length && <MessagesLoading />}
           {inbox.threads
             .filter((thread) => {
               return `${thread.name} ${thread.subtitle} ${thread.preview}`
@@ -367,6 +411,9 @@ export default function MessagesWorkspace() {
               </span>
               <div className={styles.identity}>
                 <h2>{active?.name ?? "Conversation"}</h2>
+                {inbox.mode === "staff" && inbox.presenceLabel && (
+                  <span role="status">{inbox.presenceLabel}</span>
+                )}
                 <span>
                   {active?.access?.taskTitle ??
                     active?.subtitle ??
@@ -391,6 +438,9 @@ export default function MessagesWorkspace() {
               />
             )}
             <MessageThread inbox={inbox} />
+            <div className={styles.activity} role="status" aria-live="polite">
+              {inbox.typing ? `${active?.name ?? "Colleague"} is typing…` : ""}
+            </div>
             <form
               className={styles.composer}
               onSubmit={(event) => {
@@ -420,6 +470,7 @@ export default function MessagesWorkspace() {
                   <div className={styles.composerBox}>
                     <textarea
                       ref={composer}
+                      onBlur={inbox.stopTyping}
                       id="message-body"
                       placeholder={
                         inbox.mode === "support"
@@ -472,10 +523,12 @@ export default function MessagesWorkspace() {
                     </button>
                   </div>
                   <div className={styles.composerMeta}>
-                    <span>
-                      {inbox.mode === "support"
-                        ? "Visible to the customer"
-                        : "Only you and this colleague"}
+                    <span role="status">
+                      {inbox.sending
+                        ? "Sending…"
+                        : inbox.mode === "support"
+                          ? "Visible to the customer"
+                          : "Only you and this colleague"}
                     </span>
                     <span>Enter to send · Shift+Enter for a new line</span>
                   </div>
@@ -562,6 +615,17 @@ export default function MessagesWorkspace() {
             }}
             onRequest={inbox.requestAccess}
             onTask={inbox.start}
+            onOpenConversation={(id) => {
+              if (inbox.mode !== "staff") {
+                inbox.setMode("staff");
+              }
+
+              inbox.select(id);
+
+              inbox.setCompose(false);
+
+              setRequestPerson(null);
+            }}
           />
         )}
         <div className={styles.people} hidden={!!requestPerson}>
@@ -587,11 +651,15 @@ export default function MessagesWorkspace() {
                     <strong>{person.name}</strong>
                     <span className={styles.rowMeta}>
                       {person.role.replaceAll("_", " ").toLowerCase()} ·{" "}
-                      {person.canStart
-                        ? "Message"
-                        : person.role === "CEO"
-                          ? "Request escalation"
-                          : "Request access"}
+                      {person.blockedConversation
+                        ? person.blockedConversation.byMe
+                          ? "Blocked by you"
+                          : "Messaging blocked"
+                        : person.canStart
+                          ? "Message"
+                          : person.role === "CEO"
+                            ? "Request escalation"
+                            : "Request access"}
                     </span>
                   </span>
                 </button>

@@ -1,3 +1,4 @@
+import { operationalRole } from "@freshphones/contracts";
 import { replayCooWrite } from "../coo-security/request-replay";
 import { assistantAccess } from "../assistant/access";
 import { requireOpenMembership } from "../withdrawals/withdrawal-tools";
@@ -300,7 +301,9 @@ export class RecordsService {
 
     const global =
       assistantAccess(user, "BATCH_READ") ||
-      ["SYSTEM_ADMIN", "COO", "RECORDS", "FINANCE_OFFICER"].includes(user.role);
+      ["SYSTEM_ADMIN", "COO", "RECORDS", "FINANCE_OFFICER"].includes(
+        operationalRole(user.role),
+      );
 
     const [handlers, agents, managers] = await this.db.$transaction([
       this.db.user.findMany({
@@ -328,7 +331,7 @@ export class RecordsService {
       this.db.user.findMany({
         where: {
           role: { in: ["BATCH_MANAGER", "GENERAL_MANAGER"] },
-          ...(["SYSTEM_ADMIN", "COO"].includes(user.role)
+          ...(["SYSTEM_ADMIN", "COO"].includes(operationalRole(user.role))
             ? {}
             : { id: user.id }),
         },
@@ -367,7 +370,7 @@ export class RecordsService {
       if (
         input.managerId !== undefined &&
         input.managerId !== before.managerId &&
-        !["SYSTEM_ADMIN", "COO"].includes(current.role)
+        !["SYSTEM_ADMIN", "COO"].includes(operationalRole(current.role))
       ) {
         throw new ForbiddenException("COO assigns batch managers.");
       }

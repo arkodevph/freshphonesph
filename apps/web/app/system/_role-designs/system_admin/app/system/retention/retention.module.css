@@ -47,17 +47,17 @@
   gap: 12px;
 }
 .tabs button[aria-current] {
-  background: #302363;
-  color: #fff;
-  border-color: #302363;
+  background: var(--workspace-control-hover);
+  color: var(--system-text);
+  border-color: transparent;
 }
 .page button {
-  border: 1px solid #c8c1e8;
+  border: 1px solid var(--system-border);
   border-radius: 9px;
   padding: 10px 14px;
   font-weight: 650;
-  background: #f7f5ff;
-  color: #34285c;
+  background: var(--workspace-control);
+  color: var(--system-text);
   cursor: pointer;
 }
 .page button:disabled {
@@ -68,7 +68,7 @@
 .page input:focus-visible,
 .page select:focus-visible,
 .page textarea:focus-visible {
-  outline: 3px solid #9b8add;
+  outline: 2px solid var(--workspace-focus);
   outline-offset: 2px;
 }
 .page label {
@@ -161,15 +161,15 @@
   padding: 18px 0;
 }
 :global([data-system-theme="dark"]) .card {
-  background: #252331;
-  border-color: #403c52;
-  color: #f0edf9;
+  background: var(--system-surface);
+  border-color: var(--system-border);
+  color: var(--system-text);
 }
 :global([data-system-theme="dark"]) .page input,
 :global([data-system-theme="dark"]) .page select,
 :global([data-system-theme="dark"]) .page textarea {
-  background: #302d40;
-  border-color: #57506c;
+  background: var(--workspace-control);
+  border-color: var(--system-border);
 }
 @media (max-width: 640px) {
   .card {
@@ -181,4 +181,10 @@
   .filters {
     align-items: stretch;
   }
+}
+
+:global([data-system-theme="dark"]) .notice {
+  background: var(--system-surface);
+  color: var(--system-text);
+  border-color: var(--system-border);
 }

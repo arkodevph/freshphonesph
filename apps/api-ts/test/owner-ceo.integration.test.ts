@@ -121,18 +121,16 @@ after(async () => {
   await app?.close();
 });
 
-test("Owner and CEO have one report-only permission set, label and current business choice", () => {
+test("Owner and CEO have the COO permission set, label and current business choice", () => {
   for (const role of ["CEO", "OWNER"] as const) {
     assert.deepEqual(
       effectivePermissions({ role, hrConfidentialAccess: true }),
-      ["REPORT_VIEW"],
+      effectivePermissions({ role: "COO", hrConfidentialAccess: true }),
     );
 
     assert.equal(roleLabels[role], "Owner / CEO");
 
     for (const permission of [
-      "ACCOUNT_MANAGE",
-      "HR_CONFIDENTIAL",
       "PAYMENT_VERIFY",
       "PAYMENT_RECORD",
       "RETENTION_MANAGE",
@@ -195,7 +193,7 @@ test("business Owner/CEO can read all reports but cannot recover former technica
 
   assert.equal(me.role, "CEO");
 
-  assert.deepEqual(me.permissions, ["REPORT_VIEW"]);
+  assert.deepEqual(me.permissions, effectivePermissions({ role: "COO" }));
 
   for (const path of [
     "/reports/payments",
@@ -208,17 +206,7 @@ test("business Owner/CEO can read all reports but cannot recover former technica
     assert.equal((await request("CEO", path)).status, 200, path);
   }
 
-  for (const path of [
-    "/accounts",
-    "/audit",
-    "/staff/directory",
-    "/batches",
-    "/clients",
-    "/payments",
-    "/hr-actions",
-    "/tasks",
-    "/retention/policies",
-  ]) {
+  for (const path of ["/audit", "/hr-actions", "/retention/policies"]) {
     assert.equal((await request("CEO", path)).status, 403, path);
   }
 
@@ -230,7 +218,7 @@ test("business Owner/CEO can read all reports but cannot recover former technica
         periodEnd: "2045-01-31",
       })
     ).status,
-    403,
+    201,
   );
 });
 

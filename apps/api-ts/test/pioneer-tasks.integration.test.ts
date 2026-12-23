@@ -684,7 +684,7 @@ test("Agent sees terminal cancellation and cannot start, submit, complete or rea
   );
 });
 
-test("write services reject stale submission permissions after the HTTP identity was captured", async () => {
+test("task writes reject a captured staff identity after account deactivation", async () => {
   const user = (await body(await request("agent", "/auth/me"))) as User;
 
   const task = await db.task.create({
@@ -696,14 +696,16 @@ test("write services reject stale submission permissions after the HTTP identity
     },
   });
 
-  await db.user.update({ where: { id: user.id }, data: { role: "CEO" } });
+  assert.ok(user.permissions.includes("TASK_SUBMIT"));
+
+  await db.user.update({ where: { id: user.id }, data: { active: false } });
 
   try {
     const service = app.get(TasksService);
 
     await assert.rejects(
       service.start(user, task.id, task.version),
-      /submission access/i,
+      /staff access required/i,
     );
 
     await assert.rejects(
@@ -713,7 +715,7 @@ test("write services reject stale submission permissions after the HTTP identity
         task.version,
         "Unauthorized stale submission",
       ),
-      /submission access/i,
+      /staff access required/i,
     );
 
     assert.equal(
@@ -721,6 +723,6 @@ test("write services reject stale submission permissions after the HTTP identity
       "TODO",
     );
   } finally {
-    await db.user.update({ where: { id: user.id }, data: { role: "AGENT" } });
+    await db.user.update({ where: { id: user.id }, data: { active: true } });
   }
 });

@@ -788,14 +788,20 @@ for (const [name, first, second] of [
         ? (await redis.keys(`${config.REDIS_NAMESPACE}:{abuse}:*`))[0]
         : undefined;
 
-    const reset =
+    // PostgreSQL stores this expiry without a time zone. Measure the TTL
+    // on the same database clock that enforces it.
+    const [bucket] =
       first === 0
-        ? undefined
-        : (await db.abuseBucket.findFirstOrThrow()).resetsAt;
+        ? []
+        : await db.$queryRaw<
+            { resetsAt: Date; remaining: number }[]
+          >`SELECT "resetsAt",
+        CEIL(EXTRACT(EPOCH FROM ("resetsAt" - statement_timestamp())) * 1000)::int AS "remaining"
+      FROM "AbuseBucket"`;
 
-    const remaining = key
-      ? await redis.pttl(key)
-      : reset!.getTime() - Date.now();
+    const remaining = key ? await redis.pttl(key) : bucket!.remaining;
+
+    assert.ok(remaining > 0 && remaining <= 3000);
 
     assert.equal((await consume(first, "agentLookup", subject)).status, 429);
 
@@ -804,7 +810,7 @@ for (const [name, first, second] of [
     } else {
       assert.equal(
         (await db.abuseBucket.findFirstOrThrow()).resetsAt.getTime(),
-        reset!.getTime(),
+        bucket!.resetsAt.getTime(),
       );
     }
 

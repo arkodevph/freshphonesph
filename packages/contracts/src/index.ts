@@ -197,9 +197,44 @@ const handler: Permission[] = [
   ...ownWork,
 ];
 
+const cooPermissions: readonly Permission[] = [
+  "OPERATIONS_MONITOR",
+  "ENROLLMENT_FORM_MANAGE",
+  "ENROLLMENT_APPLICATION_READ",
+  "ENROLLMENT_APPLICATION_MANAGE",
+  "WITHDRAWAL_READ",
+  "WITHDRAWAL_DECIDE",
+  "WITHDRAWAL_REFUND_DECIDE",
+  "GCASH_HISTORY_READ",
+  ...records,
+  "BATCH_CREATE",
+  "BATCH_MANAGE",
+  "BATCH_ASSIGN",
+  "CLIENT_MANAGE",
+  "AGENT_MANAGE",
+  "CATALOG_MANAGE",
+  "ACCOUNT_MANAGE",
+  "STAFF_READ",
+  "PAYMENT_READ",
+  "REPORT_VIEW",
+  "REPORT_WRITE",
+  "TASK_ASSIGN",
+  "DOCUMENT_READ",
+  "DOCUMENT_REVIEW",
+  "REQUIREMENT_MANAGE",
+  "SUPPORT_MANAGE",
+  "SUPPORT_READ",
+  "SUPPORT_CREATE",
+  "RECRUITMENT_MANAGE",
+  "NOTIFICATION_MANAGE",
+  "AGENT_NETWORK_READ",
+  "ENROLLMENT_REVIEW",
+  ...ownWork,
+];
+
 export const rolePermissions: Record<Role, readonly Permission[]> = {
-  CEO: ["REPORT_VIEW"],
-  OWNER: ["REPORT_VIEW"],
+  CEO: cooPermissions,
+  OWNER: cooPermissions,
   SYSTEM_ADMIN: permissions.filter((permission) => {
     return ![
       "PAYMENT_VERIFY",
@@ -212,40 +247,7 @@ export const rolePermissions: Record<Role, readonly Permission[]> = {
       "WITHDRAWAL_REFUND_PAY",
     ].includes(permission);
   }),
-  COO: [
-    "OPERATIONS_MONITOR",
-    "ENROLLMENT_FORM_MANAGE",
-    "ENROLLMENT_APPLICATION_READ",
-    "ENROLLMENT_APPLICATION_MANAGE",
-    "WITHDRAWAL_READ",
-    "WITHDRAWAL_DECIDE",
-    "WITHDRAWAL_REFUND_DECIDE",
-    "GCASH_HISTORY_READ",
-    ...records,
-    "BATCH_CREATE",
-    "BATCH_MANAGE",
-    "BATCH_ASSIGN",
-    "CLIENT_MANAGE",
-    "AGENT_MANAGE",
-    "CATALOG_MANAGE",
-    "ACCOUNT_MANAGE",
-    "STAFF_READ",
-    "PAYMENT_READ",
-    "REPORT_VIEW",
-    "REPORT_WRITE",
-    "TASK_ASSIGN",
-    "DOCUMENT_READ",
-    "DOCUMENT_REVIEW",
-    "REQUIREMENT_MANAGE",
-    "SUPPORT_MANAGE",
-    "SUPPORT_READ",
-    "SUPPORT_CREATE",
-    "RECRUITMENT_MANAGE",
-    "NOTIFICATION_MANAGE",
-    "AGENT_NETWORK_READ",
-    "ENROLLMENT_REVIEW",
-    ...ownWork,
-  ],
+  COO: cooPermissions,
   BATCH_MANAGER: batchManager,
   GENERAL_MANAGER: batchManager,
   RECORDS: [
@@ -348,7 +350,19 @@ export function reportKindsFor(user: { role: Role }): readonly string[] {
   }
 }
 
-export const confidentialHrRoles = ["COO", "HR_PAYROLL"] as const;
+/** Operational authority is shared; identity and reporting hierarchy keep their own roles. */
+export function operationalRole(role: Role): Role {
+  const canonical = businessRole(role);
+
+  return canonical === "CEO" ? "COO" : canonical;
+}
+
+export const confidentialHrRoles = [
+  "CEO",
+  "OWNER",
+  "COO",
+  "HR_PAYROLL",
+] as const;
 
 export const eligibleForConfidentialHr = (role: Role) => {
   return confidentialHrRoles.some((eligible) => {
@@ -1810,6 +1824,39 @@ export const taskProgressSchema = z
   })
   .strict();
 
+export const taskWorkUpdateSchema = z
+  .object({
+    version: z.number().int().positive(),
+    note: z.string().trim().min(1).max(5000),
+    percent: z.number().int().min(0).max(100).nullable(),
+    blocker: z.string().trim().max(1000).default(""),
+    workUrl: z
+      .string()
+      .trim()
+      .max(2000)
+      .refine((value) => {
+        if (!value) {
+          return true;
+        }
+
+        try {
+          return ["https:", "http:"].includes(new URL(value).protocol);
+        } catch {
+          return false;
+        }
+      }, "Use an http(s) link.")
+      .default(""),
+  })
+  .strict();
+
+export type TaskWorkProgress = {
+  note: string;
+  percent: number | null;
+  blocker: string;
+  workUrl: string;
+  updatedAt: string;
+};
+
 export const taskSubmissionSchema = z
   .object({ version: z.number().int().positive() })
   .strict();
@@ -1897,6 +1944,12 @@ export const jobOpeningUpdateSchema = z
   .object({
     version: z.number().int().positive(),
     record: jobOpeningSchema,
+  })
+  .strict();
+
+export const jobOpeningDeleteSchema = z
+  .object({
+    version: z.coerce.number().int().positive(),
   })
   .strict();
 
@@ -2126,3 +2179,5 @@ export * from "./submission-checklists";
 export * from "./agent-network";
 
 export * from "./records-overview";
+
+export * from "./task-presence";

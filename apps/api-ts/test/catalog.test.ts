@@ -103,7 +103,7 @@ test("existing catalog management is preserved through business role aliases", (
   for (const role of roles) {
     assert.equal(
       rolePermissions[role].includes("CATALOG_MANAGE"),
-      ["SYSTEM_ADMIN", "COO", "BATCH_MANAGER", "RECORDS"].includes(
+      ["SYSTEM_ADMIN", "CEO", "COO", "BATCH_MANAGER", "RECORDS"].includes(
         businessRole(role),
       ),
       role,

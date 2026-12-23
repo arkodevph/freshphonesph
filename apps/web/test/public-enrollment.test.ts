@@ -198,7 +198,7 @@ test("public form requests omit staff session credentials and preserve the exact
   }
 });
 
-test("Records can reach the form editor while private applications and CEO mutation remain denied", () => {
+test("Records can reach the form editor while private applications remain denied for Records", () => {
   const records = effectivePermissions({ role: "RECORDS" });
 
   assert.equal(
@@ -214,7 +214,7 @@ test("Records can reach the form editor while private applications and CEO mutat
 
   const ceo = effectivePermissions({ role: "CEO" });
 
-  assert.equal(canOpenWorkspace("ceo", "/system/enrollments", ceo), false);
+  assert.equal(canOpenWorkspace("ceo", "/system/enrollments", ceo), true);
 
   const manager = effectivePermissions({ role: "BATCH_MANAGER" });
 
