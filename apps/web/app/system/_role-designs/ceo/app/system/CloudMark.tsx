@@ -5,8 +5,24 @@ import { mountCloudMascot } from "@/lib/cloud-mascot";
 import styles from "./cloud-mark.module.css";
 
 /** A live 3D character, with one shared GPU renderer and reduced-motion support. */
-export function CloudMark({ active = false }: { active?: boolean }) {
+export function CloudMark({
+  active = false,
+  interactive = false,
+}: {
+  active?: boolean;
+  interactive?: boolean;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
+
+  const button = useRef<HTMLButtonElement>(null);
+  const waveTimer = useRef<number | undefined>(undefined);
+  const [waving, setWaving] = useState(false);
+
+  function wave() {
+    window.clearTimeout(waveTimer.current);
+    setWaving(true);
+    waveTimer.current = window.setTimeout(() => setWaving(false), 1100);
+  }
 
   const activity = useRef(active);
 
@@ -19,18 +35,23 @@ export function CloudMark({ active = false }: { active?: boolean }) {
       return;
     }
 
-    const dispose = mountCloudMascot(canvas.current, () => {
-      return activity.current;
-    });
+    const dispose = mountCloudMascot(
+      canvas.current,
+      () => {
+        return activity.current;
+      },
+      button.current,
+    );
 
     setReady(Boolean(dispose));
 
     return () => {
-      return dispose?.();
+      window.clearTimeout(waveTimer.current);
+      dispose?.();
     };
-  }, []);
+  }, [interactive]);
 
-  return (
+  const mark = (
     <span
       className={styles.mark}
       data-active={active}
@@ -43,5 +64,24 @@ export function CloudMark({ active = false }: { active?: boolean }) {
         <i />
       </span>
     </span>
+  );
+
+  return interactive ? (
+    <button
+      ref={button}
+      type="button"
+      className={styles.companion}
+      onClick={wave}
+      data-waving={waving}
+      aria-label="Wave to Cloud"
+      title="Wave to Cloud"
+    >
+      {mark}
+      <span className="sr-only" role="status">
+        {waving ? "Cloud waves back!" : ""}
+      </span>
+    </button>
+  ) : (
+    mark
   );
 }

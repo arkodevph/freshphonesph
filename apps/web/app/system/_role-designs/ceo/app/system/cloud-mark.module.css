@@ -46,3 +46,68 @@
     animation: none !important;
   }
 }
+
+.companion {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.companion:focus-visible {
+  outline: 2px solid #66ae9b;
+  outline-offset: 3px;
+}
+.companion::before {
+  content: "";
+  position: absolute;
+  inset: 85% 21% 3%;
+  background: radial-gradient(ellipse, rgb(66 125 108 / 30%), transparent 70%);
+}
+.companion .mark {
+  pointer-events: none;
+}
+.companion .fallback {
+  isolation: isolate;
+  box-shadow: inset -4px -10px 16px #52786e55;
+}
+.companion[data-waving="true"] .fallback i {
+  height: 6%;
+  background: transparent;
+  border-top: 3px solid #283431;
+}
+.companion .fallback::before,
+.companion .fallback::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 45%;
+  width: 30%;
+  height: 20%;
+  border-radius: 50%;
+  background: linear-gradient(#e2efe5, #9ebbb0);
+}
+.companion .fallback::before {
+  left: -9%;
+  transform: rotate(-55deg);
+}
+.companion .fallback::after {
+  left: 86%;
+  transform-origin: left center;
+  transform: rotate(55deg);
+}
+.companion[data-waving="true"] .fallback::after {
+  transform: rotate(-48deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .companion .fallback::after {
+    transition: transform 200ms ease-out;
+  }
+}

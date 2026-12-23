@@ -5,7 +5,7 @@ void main() { gl_Position = vec4(position, 0., 1.); }`;
 
 const fragment = `precision highp float;
 uniform vec2 resolution;
-uniform float time, yaw, pitch, work, blink, press;
+uniform float time, yaw, pitch, work, blink, press, companion, joy, wave;
 mat2 rotate(float a) { float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
 float ellipsoid(vec3 p, vec3 r) {
   float a=length(p/r), b=length(p/(r*r));
@@ -15,19 +15,33 @@ float blend(float a,float b,float k) {
   float h=clamp(.5+.5*(b-a)/k,0.,1.);
   return mix(b,a,h)-k*h*(1.-h);
 }
-vec2 scene(vec3 p) {
+vec3 localPoint(vec3 p) {
+  p.y -= companion*(.045*sin(time*1.95)+.105*joy-.05*press);
+  p.xy = rotate(companion*(.035*sin(time*1.3)-yaw*.22-.11*joy))*p.xy;
   p.y -= sin(time*2.1)*.055*work;
-  p.xz = rotate(yaw+sin(time*1.4)*.14*work)*p.xz;
-  p.yz = rotate(pitch+sin(time*1.8)*.055*work)*p.yz;
-  float breathing=sin(time*2.4)*.03*work;
-  p /= vec3(1.+breathing+press*.06,1.-breathing-press*.08,1.+breathing);
+  p.xz = rotate(-yaw+sin(time*1.4)*.14*work)*p.xz;
+  p.yz = rotate(-pitch+sin(time*1.8)*.055*work)*p.yz;
+  float breathing=sin(time*2.4)*.03*work+.016*sin(time*2.35)*companion;
+  p /= vec3(1.+breathing+press*.13,1.-breathing-press*.16,1.+breathing);
+  return p;
+}
+vec2 scene(vec3 p) {
+  p=localPoint(p);
   float d=ellipsoid(p-vec3(0.,-.05,0.),vec3(.77,.72,.57));
   d=blend(d,ellipsoid(p-vec3(-.3,-.64,.1),vec3(.22,.2,.27)),.16);
   d=blend(d,ellipsoid(p-vec3(.3,-.64,.1),vec3(.22,.2,.27)),.16);
   vec3 tuft=p-vec3(.045,.68,-.02);
   tuft.xy=rotate(-.5)*tuft.xy;
   d=blend(d,ellipsoid(tuft,vec3(.14,.22,.17)),.15);
-  float eyeHeight=mix(.104,.014,blink);
+  if(companion>0.) {
+    float lift=step(0.,p.x)*joy;
+    vec3 paw=vec3(abs(p.x),p.yz)-vec3(.62+.075*lift,-.09,.12);
+    paw.xy=rotate(-.98+lift*(1.95+.45*wave))*paw.xy;
+    d=blend(d,ellipsoid(paw-vec3(.155+.042*lift,0.,0.),vec3(.216+.03*lift,.127,.15)),.085);
+  }
+  float eyeHeight=mix(.104+.013*companion,.018,max(blink,joy));
+  float eyeOffset=(abs(p.x)-.245)/.065;
+  p.y-=joy*(.035-.064*min(eyeOffset*eyeOffset,1.));
   float eye1=ellipsoid(p-vec3(-.245,.13,.527),vec3(.067,eyeHeight,.06));
   float eye2=ellipsoid(p-vec3(.245,.13,.527),vec3(.067,eyeHeight,.06));
   float eyes=min(eye1,eye2);
@@ -59,7 +73,14 @@ void main() {
   color+=vec3(1.,.98,.9)*specular*.12;
   float rim=pow(1.-max(dot(n,-rd),0.),3.);
   color+=vec3(.1,.13,.12)*rim;
-  if(hit.y>.5) { color=vec3(.035,.041,.046)*(.75+diffuse*.3)+vec3(.9)*specular*.7; }
+  if(companion>0.) {
+    vec3 face=localPoint(p);
+    vec2 cheek=(vec2(abs(face.x),face.y)-vec2(.39,-.06))/vec2(.16,.09);
+    float blush=(1.-smoothstep(.1,1.,length(cheek)))*smoothstep(.2,.4,face.z);
+    color=mix(color,vec3(1.,.57,.54),blush*(.22+.5*joy+.28*press));
+  }
+  if(hit.y>.5) { color=vec3(.035,.041,.046)*(.75+diffuse*.3)+vec3(.9)*specular*.7;
+    color+=vec3(.94)*(1.-smoothstep(.12,.29,length(n.xy-vec2(-.28,.38))))*(1.-joy); }
   color=pow(clamp(color,0.,1.),vec3(.85));
   gl_FragColor=vec4(color,1.);
 }`;
@@ -69,7 +90,9 @@ type Instance = {
   context: CanvasRenderingContext2D;
   active: () => boolean;
   visible: boolean;
-  hover: boolean;
+  button?: HTMLButtonElement | null;
+  nextDraw: number;
+  reduced: boolean;
   dirty: boolean;
   lookX: number;
   lookY: number;
@@ -77,7 +100,7 @@ type Instance = {
   lastBlink: boolean;
   previousActive: boolean;
   motion: Record<
-    "yaw" | "pitch" | "work" | "press",
+    "yaw" | "pitch" | "work" | "press" | "joy",
     { position: number; velocity: number }
   >;
 };
@@ -172,11 +195,20 @@ function getRenderer() {
   gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
 
   const uniforms = Object.fromEntries(
-    ["resolution", "time", "yaw", "pitch", "work", "blink", "press"].map(
-      (name) => {
-        return [name, gl.getUniformLocation(program, name)];
-      },
-    ),
+    [
+      "resolution",
+      "time",
+      "yaw",
+      "pitch",
+      "work",
+      "blink",
+      "press",
+      "companion",
+      "joy",
+      "wave",
+    ].map((name) => {
+      return [name, gl.getUniformLocation(program, name)];
+    }),
   );
 
   renderer = { surface, gl, uniforms };
@@ -206,6 +238,17 @@ function tick(now: number) {
 
     const active = item.active();
 
+    if (reduced !== item.reduced) {
+      item.reduced = reduced;
+      item.lookX = item.lookY = 0;
+      item.dirty = true;
+    }
+
+    const greeting = item.button?.dataset.waving === "true";
+    if (reduced && item.motion.joy.position !== Number(greeting)) {
+      item.dirty = true;
+    }
+    const idle = item.button && !reduced;
     const blinkCycle = now % 5300;
 
     const blinking = !reduced && blinkCycle < 180;
@@ -217,11 +260,12 @@ function tick(now: number) {
       pitch: reduced ? 0 : item.lookY * 0.18,
       work: active && !reduced ? 1 : 0,
       press: item.down && !reduced ? 1 : 0,
+      joy: greeting ? 1 : 0,
     };
 
-    for (const key of ["yaw", "pitch", "work", "press"] as const) {
+    for (const key of ["yaw", "pitch", "work", "press", "joy"] as const) {
       item.motion[key] = reduced
-        ? { position: 0, velocity: 0 }
+        ? { position: targets[key], velocity: 0 }
         : advanceMenuSpring(item.motion[key], targets[key], elapsed);
 
       moving ||=
@@ -233,7 +277,7 @@ function tick(now: number) {
       !item.dirty &&
       !moving &&
       !(active && !reduced) &&
-      !item.hover &&
+      !(idle && (greeting || now >= item.nextDraw)) &&
       !blinking &&
       !item.lastBlink &&
       item.previousActive === active
@@ -242,6 +286,7 @@ function tick(now: number) {
     }
 
     item.dirty = false;
+    item.nextDraw = now + 1000 / 24;
 
     item.lastBlink = blinking;
 
@@ -253,22 +298,25 @@ function tick(now: number) {
         256,
         Math.ceil(
           item.canvas.getBoundingClientRect().width *
-            Math.min(devicePixelRatio, 2),
+            (item.button ? 2 : Math.min(devicePixelRatio, 2)),
         ),
       ),
     );
 
     const { gl, surface, uniforms } = engine;
 
-    surface.width = size;
-
-    surface.height = size;
+    if (surface.width !== size) {
+      surface.width = surface.height = size;
+    }
 
     gl.viewport(0, 0, size, size);
 
     gl.uniform2f(uniforms.resolution, size, size);
 
-    gl.uniform1f(uniforms.time, now / 1000);
+    gl.uniform1f(uniforms.time, reduced ? 0 : now / 1000);
+    gl.uniform1f(uniforms.companion, item.button ? 1 : 0);
+    gl.uniform1f(uniforms.joy, item.motion.joy.position);
+    gl.uniform1f(uniforms.wave, reduced ? 0 : Math.sin(now * 0.019));
 
     gl.uniform1f(uniforms.yaw, item.motion.yaw.position);
 
@@ -289,9 +337,9 @@ function tick(now: number) {
 
     gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-    item.canvas.width = size;
-
-    item.canvas.height = size;
+    if (item.canvas.width !== size) {
+      item.canvas.width = item.canvas.height = size;
+    }
 
     item.context.clearRect(0, 0, size, size);
 
@@ -307,6 +355,7 @@ function tick(now: number) {
 export function mountCloudMascot(
   canvas: HTMLCanvasElement,
   active: () => boolean,
+  button?: HTMLButtonElement | null,
 ) {
   const engine = getRenderer();
 
@@ -321,7 +370,9 @@ export function mountCloudMascot(
     context,
     active,
     visible: true,
-    hover: false,
+    button,
+    nextDraw: 0,
+    reduced: false,
     dirty: true,
     lookX: 0,
     lookY: 0,
@@ -333,6 +384,7 @@ export function mountCloudMascot(
       pitch: { position: 0, velocity: 0 },
       work: { position: 0, velocity: 0 },
       press: { position: 0, velocity: 0 },
+      joy: { position: 0, velocity: 0 },
     },
   };
 
@@ -346,41 +398,49 @@ export function mountCloudMascot(
 
   observer.observe(canvas);
 
+  const events = new AbortController();
+  const options = { signal: events.signal };
+  const target: HTMLElement = button ?? canvas;
+
   function move(event: PointerEvent) {
+    if (!item.visible || item.reduced || !event.isPrimary) return;
     const box = canvas.getBoundingClientRect();
-
-    item.lookX = ((event.clientX - box.left) / box.width) * 2 - 1;
-
-    item.lookY = ((event.clientY - box.top) / box.height) * 2 - 1;
-
-    item.hover = true;
+    const x = event.clientX - box.left - box.width / 2;
+    const y = event.clientY - box.top - box.height / 2;
+    const reach = button ? 110 : box.width / 2;
+    const distance = Math.hypot(x, y);
+    const attention = button
+      ? Math.max(0, Math.min(1, (520 - distance) / 240))
+      : 1;
+    item.lookX = Math.tanh(x / reach) * attention;
+    item.lookY = Math.tanh(y / reach) * attention;
   }
 
   function leave() {
-    item.lookX = 0;
-
-    item.lookY = 0;
-
-    item.hover = false;
-
+    item.lookX = item.lookY = 0;
     item.down = false;
   }
 
-  function down() {
-    item.down = true;
+  if (button) {
+    window.addEventListener("pointermove", move, options);
+    document.documentElement.addEventListener("pointerleave", leave, options);
+  } else {
+    canvas.addEventListener("pointermove", move, options);
+    canvas.addEventListener("pointerleave", leave, options);
   }
-
-  function up() {
-    item.down = false;
-  }
-
-  canvas.addEventListener("pointermove", move);
-
-  canvas.addEventListener("pointerleave", leave);
-
-  canvas.addEventListener("pointerdown", down);
-
-  canvas.addEventListener("pointerup", up);
+  target.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (event.button !== 0 || !event.isPrimary) return;
+      item.down = true;
+      if (button) button.setPointerCapture(event.pointerId);
+    },
+    options,
+  );
+  target.addEventListener("pointerup", leave, options);
+  target.addEventListener("pointercancel", leave, options);
+  target.addEventListener("lostpointercapture", leave, options);
+  window.addEventListener("blur", leave, options);
 
   cancelAnimationFrame(frame);
 
@@ -393,13 +453,7 @@ export function mountCloudMascot(
 
     instances.delete(item);
 
-    canvas.removeEventListener("pointermove", move);
-
-    canvas.removeEventListener("pointerleave", leave);
-
-    canvas.removeEventListener("pointerdown", down);
-
-    canvas.removeEventListener("pointerup", up);
+    events.abort();
 
     if (!instances.size) {
       cancelAnimationFrame(frame);

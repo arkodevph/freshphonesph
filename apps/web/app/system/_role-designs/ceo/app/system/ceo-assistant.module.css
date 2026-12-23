@@ -322,9 +322,9 @@
 }
 .assistantMark {
   display: inline-block;
-  width: 100px;
-  height: 100px;
-  margin-bottom: 20px;
+  width: 146px;
+  height: 146px;
+  margin-bottom: 6px;
 }
 .welcome h2 {
   font-size: clamp(25px, 2.5vw, 32px);
@@ -1196,8 +1196,8 @@
     transform: translateY(calc((1 - var(--dialog-progress)) * 80px));
   }
   .assistantMark {
-    width: 88px;
-    height: 88px;
+    width: 112px;
+    height: 112px;
   }
   .replyMark {
     width: 36px;
